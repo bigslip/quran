@@ -88,7 +88,7 @@
     "title": "บันทึกความคืบหน้าของคุณ"
   },
   "hadith": {
-    "notice": "เฉพาะหะดีษที่อ้างอิงถึงโองการในอัลกุรอานอย่างชัดเจนเท่านั้นที่จะถูกนำมารวมไว้ และการคัดเลือกนี้ไม่ได้ครอบคลุมทั้งหมด เรื่องเล่าต่างๆ ถูกคัดเลือกให้ตรงกับโองการที่เลือกจาก <0>Sahih al-Bukhari</0> และ <1>Sahih Muslim</1> ซึ่งอ้างอิงผ่าน Sunnah.com",
+    "notice": "Only hadith that explicitly reference Quranic verses are included, and this selection is not exhaustive. Narrations are curated from <0>Al-Kafi</0> and <1>Wasa’il al-Shia</1> via Thaqalayn.net.",
     "title": "หะดีษ"
   },
   "hizb-beginning": "จุดเริ่มต้นของฮิซบ์",

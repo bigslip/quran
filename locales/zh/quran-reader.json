@@ -88,7 +88,7 @@
     "title": "保存进度"
   },
   "hadith": {
-    "notice": "仅收录明确引用《古兰经》经文的圣训，且此选集并非详尽无遗。所有传述均经过筛选，以匹配《布哈里圣训实录》和《穆斯林圣训实录》中选定的经文，引自 Sunnah.com。",
+    "notice": "Only hadith that explicitly reference Quranic verses are included, and this selection is not exhaustive. Narrations are curated from <0>Al-Kafi</0> and <1>Wasa’il al-Shia</1> via Thaqalayn.net.",
     "title": "圣训"
   },
   "hizb-beginning": "Hizb的开始",

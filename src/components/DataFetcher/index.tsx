@@ -9,8 +9,8 @@ import { fetcher } from 'src/api';
 import { BaseResponse } from 'types/ApiResponses';
 
 interface Props {
-  queryKey: string;
-  render: (data: BaseResponse) => JSX.Element;
+  queryKey: string | null;
+  render: (data: BaseResponse | null) => JSX.Element | null;
   renderError?: (error: any) => JSX.Element | undefined;
   initialData?: BaseResponse;
   loading?: () => JSX.Element;
@@ -29,7 +29,7 @@ interface Props {
  * 5. Dynamically passing the response data through render-props to the parent.
  *
  * @param {Props} props
- * @returns {JSX.Element}
+ * @returns {JSX.Element | null}
  */
 const DataFetcher: React.FC<Props> = ({
   queryKey,
@@ -40,21 +40,27 @@ const DataFetcher: React.FC<Props> = ({
   fetcher: dataFetcher = fetcher,
   showSpinnerOnRevalidate = true,
   onFetchSuccess,
-}: Props): JSX.Element => {
+}: Props): JSX.Element | null => {
   const { data, error, isValidating, mutate } = useSWRImmutable(
     queryKey,
-    () =>
-      dataFetcher(queryKey)
-        .then((res) => {
-          onFetchSuccess?.(res);
-          return Promise.resolve(res);
-        })
-        .catch((err) => Promise.reject(err)),
+    queryKey
+      ? () =>
+          dataFetcher(queryKey)
+            .then((res) => {
+              onFetchSuccess?.(res);
+              return Promise.resolve(res);
+            })
+            .catch((err) => Promise.reject(err))
+      : null,
     {
       fallbackData: initialData,
       dedupingInterval: STATIC_DEDUPING_INTERVAL,
     },
   );
+
+  if (!queryKey) {
+    return render(data ?? initialData ?? null);
+  }
 
   // if showSpinnerOnRevalidate is true, we should show the spinner if we are revalidating the data.
   // otherwise, we should only show the spinner on initial loads.

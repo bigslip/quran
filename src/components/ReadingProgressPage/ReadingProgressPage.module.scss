@@ -152,7 +152,7 @@ $widget-border-radius: var(--border-radius-large-px);
   align-items: center;
   gap: var(--spacing-small-px);
   background: var(--color-primary-gradient, linear-gradient(135deg, #00f2fe 0%, #4facfe 100%));
-  color: #070a13;
+  color: var(--color-on-primary);
   font-weight: var(--font-weight-bold);
   border-radius: var(--border-radius-pill);
   padding: var(--spacing-small-px) var(--spacing-large-px);
@@ -163,7 +163,7 @@ $widget-border-radius: var(--border-radius-large-px);
 
   svg,
   path {
-    fill: #070a13;
+    fill: var(--color-on-primary);
   }
 
   &:hover {

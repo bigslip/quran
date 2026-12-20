@@ -28,11 +28,11 @@ import {
   getVerseNavigationUrl,
 } from '@/utils/navigation';
 import { formatStringNumber } from '@/utils/number';
+import { getSurahSeoTitle, isAyatulKursi } from '@/utils/seo';
 import {
   REVALIDATION_PERIOD_ON_ERROR_SECONDS,
   ONE_WEEK_REVALIDATION_PERIOD_SECONDS,
 } from '@/utils/staticPageGeneration';
-import { getSurahSeoTitle, isAyatulKursi } from '@/utils/seo';
 import { isRangesStringValid, isValidChapterId, isValidVerseKey } from '@/utils/validator';
 import {
   getChapterNumberFromKey,
@@ -283,14 +283,16 @@ export const getStaticProps: GetStaticProps = async ({ params, locale }) => {
         },
       });
       const metaData = { numberOfVerses };
-
-      versesResponse.metaData = metaData;
-      versesResponse.pagesLookup = pagesLookupResponse;
+      const enrichedVersesResponse: VersesResponse = {
+        ...versesResponse,
+        metaData,
+        pagesLookup: pagesLookupResponse,
+      };
 
       return {
         props: {
           chaptersData,
-          versesResponse,
+          versesResponse: enrichedVersesResponse,
           quranReaderDataType: QuranReaderDataType.Ranges,
         },
         revalidate: ONE_WEEK_REVALIDATION_PERIOD_SECONDS, // chapters will be generated at runtime if not found in the cache, then cached for subsequent requests for 7 days.
@@ -356,15 +358,17 @@ export const getStaticProps: GetStaticProps = async ({ params, locale }) => {
       };
     }
     const metaData = { numberOfVerses };
-
-    versesResponse.metaData = metaData;
-    versesResponse.pagesLookup = pagesLookupResponse;
+    const enrichedVersesResponse: VersesResponse = {
+      ...versesResponse,
+      metaData,
+      pagesLookup: pagesLookupResponse,
+    };
 
     return {
       props: {
         chaptersData,
         chapterResponse: { chapter: { ...getChapterData(chaptersData, chapterId), id: chapterId } },
-        versesResponse,
+        versesResponse: enrichedVersesResponse,
         quranReaderDataType: isValidChapter
           ? QuranReaderDataType.Chapter
           : QuranReaderDataType.Verse,

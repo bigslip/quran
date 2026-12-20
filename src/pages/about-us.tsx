@@ -76,12 +76,7 @@ const AboutUsPage = () => {
               <Trans
                 i18nKey="about:credits.quran-complex"
                 components={[
-                  <a
-                    key={0}
-                    target="_blank"
-                    href="https://qurancomplex.gov.sa/"
-                    rel="noreferrer"
-                  />,
+                  <a key={0} target="_blank" href="https://al-islam.org/" rel="noreferrer" />,
                 ]}
               />
             </li>
@@ -102,12 +97,7 @@ const AboutUsPage = () => {
               <Trans
                 i18nKey="about:credits.quran-enc"
                 components={[
-                  <a
-                    key={0}
-                    target="_blank"
-                    href="https://quranenc.com/en/home"
-                    rel="noreferrer"
-                  />,
+                  <a key={0} target="_blank" href="https://thaqalayn.net/" rel="noreferrer" />,
                 ]}
               />
             </li>

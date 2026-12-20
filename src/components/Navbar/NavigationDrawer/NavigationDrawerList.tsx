@@ -6,10 +6,8 @@ import { useDispatch } from 'react-redux';
 import NavigationDrawerItem from './NavigationDrawerItem';
 
 import useGetContinueReadingUrl from '@/hooks/useGetContinueReadingUrl';
-import IconApps from '@/icons/apps.svg';
-import IconBookmarkFilled from '@/icons/bookmark_filled.svg';
 import IconBookOpen from '@/icons/book-open.svg';
-import IconCode from '@/icons/code.svg';
+import IconBookmarkFilled from '@/icons/bookmark_filled.svg';
 import IconGraduationCap from '@/icons/graduation-cap.svg';
 import IconHeadphonesFilled from '@/icons/headphones-filled.svg';
 import IconMoon from '@/icons/moon.svg';
@@ -18,8 +16,6 @@ import { setIsNavigationDrawerOpen } from '@/redux/slices/navbar';
 import Language from '@/types/Language';
 import { logButtonClick } from '@/utils/eventLogger';
 import {
-  APPS_URL,
-  DEVELOPERS_URL,
   getMyQuranNavigationUrl,
   LEARNING_PLANS_URL,
   RADIO_URL,
@@ -70,18 +66,6 @@ const NavigationDrawerList: React.FC = () => {
       icon: <IconHeadphonesFilled />,
       href: RECITERS_URL,
       eventName: 'navigation_drawer_reciters',
-    },
-    {
-      title: t('quran-apps'),
-      icon: <IconApps />,
-      href: APPS_URL,
-      eventName: 'navigation_drawer_quran_apps',
-    },
-    {
-      title: t('developers'),
-      icon: <IconCode />,
-      href: DEVELOPERS_URL,
-      eventName: 'navigation_drawer_developers',
     },
   ];
 

@@ -166,6 +166,10 @@
   "create-my-goal": "创建我的目标",
   "default-description": "古兰经翻译成多种语言，界面简单易用",
   "delete": "删除",
+  "demo-banner": {
+    "title": "演示版本",
+    "description": "这是 Quran.ir 的预览演示版本，部分功能仍在持续完善中。"
+  },
   "developers": "开发者",
   "display": "展示",
   "donate": "捐",
@@ -485,7 +489,7 @@
   "share": "分享",
   "share-quran-description-line-1": "先知ﷺ说道：",
   "share-quran-description-line-2": "“请代我传达，哪怕只有一节诗。”",
-  "share-quran-description-line-3": "（布哈里 3461）",
+  "share-quran-description-line-3": "(Al-Kafi / Al-Amali)",
   "share-quran-title": "分享古兰经！",
   "shared": "链接已复制到剪贴板！",
   "show-arabic": "显示阿拉伯语",

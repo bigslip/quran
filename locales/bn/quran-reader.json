@@ -88,7 +88,7 @@
     "title": "আপনার অগ্রগতি সংরক্ষণ করুন"
   },
   "hadith": {
-    "notice": "শুধুমাত্র যেসব হাদিসে সরাসরি কুরআনের আয়াত উল্লেখ আছে, সেগুলোই এখানে অন্তর্ভুক্ত করা হয়েছে। এই তালিকা পূর্ণাঙ্গ নয়। নির্বাচিত আয়াতগুলোর সাথে মিল রেখে হাদিসগুলো সংকলন করা হয়েছে <0>সহীহ আল-বুখারি</0> ও <1>সহীহ মুসলিম</1> থেকে, যা Sunnah.com থেকে উদ্ধৃত।",
+    "notice": "Only hadith that explicitly reference Quranic verses are included, and this selection is not exhaustive. Narrations are curated from <0>Al-Kafi</0> and <1>Wasa’il al-Shia</1> via Thaqalayn.net.",
     "title": "হাদিস"
   },
   "hizb-beginning": "হিযবের সূচনা",

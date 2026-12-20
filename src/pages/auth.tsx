@@ -10,10 +10,15 @@ import AuthError from '@/types/AuthError';
 import QueryParam from '@/types/QueryParam';
 import { makeRedirectTokenUrl } from '@/utils/auth/apiPaths';
 import { SSO_ENABLED } from '@/utils/auth/constants';
-import { buildNextPlatformUrl, buildRedirectBackUrl, getSsoPlatformPath } from '@/utils/auth/login';
+import {
+  buildNextPlatformUrl,
+  buildRedirectBackUrl,
+  buildSsoPlatforms,
+  getSsoPlatformPath,
+} from '@/utils/auth/login';
 import { setProxyCookies } from '@/utils/cookies';
 import { ROUTES } from '@/utils/navigation';
-import { resolveSafeRedirect } from '@/utils/url';
+import { normalizeQueryParam, resolveSafeRedirect, safeDecodeURIComponent } from '@/utils/url';
 
 interface AuthProps {
   error?: string;
@@ -68,8 +73,10 @@ const handleTokenRedirection = async (
     setProxyCookies(response, context);
 
     if (silent === '1' && redirectBack) {
-      // Sanitize redirectBack - external URLs are allowed for SSO platform redirects
-      const safeRedirectUrl = resolveSafeRedirect(decodeURIComponent(redirectBack as string));
+      // Sanitize redirectBack - external URLs are allowed only for enabled SSO platform origins
+      const allowedSsoOrigins = buildSsoPlatforms().map((platform) => new URL(platform.url).origin);
+      const decodedRedirectBack = safeDecodeURIComponent(normalizeQueryParam(redirectBack));
+      const safeRedirectUrl = resolveSafeRedirect(decodedRedirectBack, allowedSsoOrigins);
       return {
         props: {},
         redirect: {

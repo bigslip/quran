@@ -166,6 +166,10 @@
   "create-my-goal": "Создать мою цель",
   "default-description": "Коран переведен на многие языки в простом и удобном интерфейсе.",
   "delete": "Удалить",
+  "demo-banner": {
+    "title": "Демо-версия",
+    "description": "Это демонстрационная версия Quran.ir для предварительного просмотра. Некоторые функции всё ещё находятся в разработке."
+  },
   "developers": "Разработчики",
   "display": "Отображать",
   "donate": "Пожертвовать",
@@ -485,7 +489,7 @@
   "share": "Делиться",
   "share-quran-description-line-1": "Пророк ﷺ сказал:",
   "share-quran-description-line-2": "«Передавайте от меня, даже если это всего один аят»",
-  "share-quran-description-line-3": "(Бухари 3461)",
+  "share-quran-description-line-3": "(Al-Kafi / Al-Amali)",
   "share-quran-title": "Поделитесь Кораном!",
   "shared": "Ссылка скопирована в буфер обмена!",
   "show-arabic": "Показать арабский",

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 
 import { useSelector } from 'react-redux';
 import useSWRImmutable from 'swr/immutable';
@@ -8,6 +8,7 @@ import { getPageNumberByPageIndex } from '../utils/page';
 import Page from './Page';
 import ReadingViewSkeleton from './ReadingViewSkeleton';
 
+import Error from '@/components/Error';
 import { getReaderViewRequestKey, verseFetcher } from '@/components/QuranReader/api';
 import useIsLoggedIn from '@/hooks/auth/useIsLoggedIn';
 import useIsUsingDefaultSettings from '@/hooks/useIsUsingDefaultSettings';
@@ -31,7 +32,7 @@ type Props = {
   lang: string;
   wordByWordLocale: string;
   pageIndex: number;
-  setMushafPageToVersesMap: (data: Record<number, Verse[]>) => void;
+  setMushafPageToVersesMap: React.Dispatch<React.SetStateAction<Record<number, Verse[]>>>;
   initialData: VersesResponse;
   readingPreference: ReadingPreference;
 } & React.HTMLAttributes<HTMLDivElement>;
@@ -60,10 +61,7 @@ const getPageVersesRange = (
  * @returns {Verse[]}
  */
 const getInitialVerses = (pageNumber: number, initialVerses: Verse[]): Verse[] =>
-  initialVerses.map((verse) => ({
-    ...verse,
-    words: verse.words.filter((word) => word.pageNumber === pageNumber),
-  }));
+  initialVerses.map((v) => ({ ...v, words: v.words.filter((w) => w.pageNumber === pageNumber) }));
 
 /**
  * A component that will fetch the verses of the current mushaf page
@@ -164,11 +162,15 @@ const PageContainer: React.FC<Props> = ({
       })
     : null;
 
-  const { data: verses } = useSWRImmutable(requestKey, verseFetcher, {
+  const {
+    data: verses,
+    error,
+    isValidating,
+    mutate,
+  } = useSWRImmutable<Verse[], Error>(requestKey, verseFetcher, {
     // CRITICAL: Always provide fallbackData for SSR compatibility
     // This ensures verses render immediately server-side and during hydration
-    fallbackData: shouldUseInitialData ? initialVerses : null,
-    revalidateOnMount: !shouldUseInitialData,
+    fallbackData: shouldUseInitialData ? initialVerses : undefined,
     dedupingInterval: STATIC_DEDUPING_INTERVAL,
   });
 
@@ -177,18 +179,10 @@ const PageContainer: React.FC<Props> = ({
   const effectiveVerses = verses || (shouldUseInitialData ? initialVerses : null);
 
   useEffect(() => {
-    if (effectiveVerses && !Number.isNaN(pageNumber)) {
-      // @ts-ignore
-      setMushafPageToVersesMap((prevMushafPageToVersesMap: Record<number, Verse[]>) => {
-        if (prevMushafPageToVersesMap?.[pageNumber] === effectiveVerses) {
-          return prevMushafPageToVersesMap;
-        }
-        return {
-          ...prevMushafPageToVersesMap,
-          [pageNumber]: effectiveVerses,
-        };
-      });
-    }
+    if (!effectiveVerses || Number.isNaN(pageNumber)) return;
+    setMushafPageToVersesMap((prev) =>
+      prev?.[pageNumber] === effectiveVerses ? prev : { ...prev, [pageNumber]: effectiveVerses },
+    );
   }, [pageNumber, setMushafPageToVersesMap, effectiveVerses]);
 
   // Calculate bookmarks range URL for bulk fetching (memoized to prevent unnecessary recalculations)
@@ -203,10 +197,20 @@ const PageContainer: React.FC<Props> = ({
     );
   }, [effectiveVerses, isLoggedIn, quranReaderStyles.quranFont, quranReaderStyles.mushafLines]);
 
+  const onRetryClicked = useCallback(() => {
+    mutate();
+  }, [mutate]);
+
   // Only show skeleton when we truly have no data.
   // Keep showing existing content while revalidating to prevent header flickering during mode switches.
-  if (!effectiveVerses) {
-    return <ReadingViewSkeleton readingPreference={readingPreference} className={className} />;
+  if (!effectiveVerses?.length) {
+    return error && !isValidating ? (
+      <div className={className} {...props}>
+        <Error error={error} onRetryClicked={onRetryClicked} />
+      </div>
+    ) : (
+      <ReadingViewSkeleton readingPreference={readingPreference} className={className} />
+    );
   }
 
   return (

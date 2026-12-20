@@ -166,6 +166,10 @@
   "create-my-goal": "Criar meu objetivo",
   "default-description": "O Quran traduzido para vários idiomas em uma interface simples e fácil",
   "delete": "Excluir",
+  "demo-banner": {
+    "title": "Versão de demonstração",
+    "description": "Esta é uma versão de demonstração do Quran.ir para visualização. Alguns recursos ainda estão em desenvolvimento."
+  },
   "developers": "Desenvolvedores",
   "display": "Mostrar",
   "donate": "Doar",
@@ -384,7 +388,7 @@
   "popup": {
     "companion-title": "Caro companheiro do Quran,",
     "footnote": "As doações mensais permitem que nos concentremos menos na angariação de fundos",
-    "subtitle": "“Não há dias em que a ação virtuosa seja tão agradável a Allah como nestes dias” [Al-Bukhari 969]",
+    "subtitle": "\"Worship and righteous deeds in the first ten days of Dhul-Hijjah hold immense virtue and reward\" [Wasa’il al-Shia / Bihar al-Anwar]",
     "text-1": "Estamos comprometidos em servir o conhecimento e a tecnologia do Quran, sempre de graça.",
     "text-2": "A oportunidade perfeita para caridade contínua (Sadaqa Jariyah). Invista na sua Vida Futura como doador mensal (ou único).",
     "title": "Doe nos melhores dias!"
@@ -485,7 +489,7 @@
   "share": "Compartilhado",
   "share-quran-description-line-1": "O Profeta ﷺ disse:",
   "share-quran-description-line-2": "\"Transmita de mim, mesmo que seja um verso.\"",
-  "share-quran-description-line-3": "(Bukhari 3461)",
+  "share-quran-description-line-3": "(Al-Kafi / Al-Amali)",
   "share-quran-title": "Compartilhe o Alcorão!",
   "shared": "O link foi copiado para a área de transferência!",
   "show-arabic": "Mostrar em árabe",

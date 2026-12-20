@@ -166,6 +166,10 @@
   "create-my-goal": "Đặt mục tiêu của tôi",
   "default-description": "Kinh Qur'an được dịch sang nhiều ngôn ngữ với giao diện đơn giản và dễ sử dụng.",
   "delete": "Xóa",
+  "demo-banner": {
+    "title": "Phiên bản dùng thử (Demo)",
+    "description": "Đây là phiên bản dùng thử của Quran.ir để xem trước. Một số tính năng vẫn đang được hoàn thiện."
+  },
   "developers": "Các nhà phát triển",
   "display": "Hiển thị",
   "donate": "Quyên góp",
@@ -384,7 +388,7 @@
   "popup": {
     "companion-title": "Thân gửi bạn đồng hành của Kinh Qur'an,",
     "footnote": "Các khoản quyên góp định kỳ hàng tháng cho phép chúng tôi tập trung ít hơn vào việc gây quỹ.",
-    "subtitle": "\"Không có ngày nào mà việc làm thiện lại làm hài lòng Allah hơn những ngày này\" [Al-Bukhari 969]",
+    "subtitle": "\"Worship and righteous deeds in the first ten days of Dhul-Hijjah hold immense virtue and reward\" [Wasa’il al-Shia / Bihar al-Anwar]",
     "text-1": "Chúng tôi cam kết phục vụ toàn thế giới kiến thức và công nghệ về Kinh Qur'an, luôn luôn miễn phí.",
     "text-2": "Cơ hội lý tưởng để làm từ thiện liên tục (Sadaqa Jariyah). Hãy đầu tư cho đời sau của bạn bằng khoản quyên góp hàng tháng hoặc một lần.",
     "title": "Hãy cho đi vào những ngày tuyệt vời nhất!"
@@ -485,7 +489,7 @@
   "share": "Chia sẻ",
   "share-quran-description-line-1": "Nhà tiên tri ﷺ nói:",
   "share-quran-description-line-2": "'Hãy chuyển lời từ tôi, dù chỉ là một câu kinh.'",
-  "share-quran-description-line-3": "(Bukhari 3461)",
+  "share-quran-description-line-3": "(Al-Kafi / Al-Amali)",
   "share-quran-title": "Chia sẻ Thiên Kinh Qur'an!",
   "shared": "Liên kết đã được sao chép vào clipboard!",
   "show-arabic": "Hiển thị tiếng Ả Rập",

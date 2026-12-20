@@ -1,6 +1,6 @@
 {
   "description": "احادیث و روایات معتبر مربوط به آیه را کشف کنید {{ayahNumber}} سوره {{surahName}}به روایات علمی مرتبط با این آیه قرآنی دسترسی پیدا کنید.",
-  "sahih-bukhari": "صحیح بخاری",
-  "sahih-muslim": "صحیح مسلم",
+  "sahih-bukhari": "الکافی",
+  "sahih-muslim": "وسائل‌الشیعه",
   "title": "احادیث {{surahName}} - {{ayahNumber}}"
 }

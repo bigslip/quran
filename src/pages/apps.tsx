@@ -200,13 +200,13 @@ const getAppTiles = (t: (key: string) => string): AppTile[] => [
     categories: ['study-tools', 'quran-reader', 'popular'],
   },
   {
-    id: 'sunnah',
+    id: 'thaqalayn',
     title: t('browse.apps.sunnah.title'),
     description: t('browse.apps.sunnah.description'),
     tagline: t('browse.apps.sunnah.tagline'),
     iconSrc: '/images/app-portal/sunnah_icon_web_optimized.png',
-    iconAlt: 'Sunnah.com',
-    webHref: 'https://sunnah.com',
+    iconAlt: 'Thaqalayn.net',
+    webHref: 'https://thaqalayn.net',
     categories: ['hadith-sunnah', 'popular'],
   },
   {
@@ -485,6 +485,7 @@ const AppPortalPage: NextPage = () => {
   }, [debouncedSearchQuery]);
 
   const filterCounts = useMemo(() => {
+    /* eslint-disable @typescript-eslint/naming-convention */
     return {
       all: appTiles.length,
       'study-tools': appTiles.filter((a) => a.categories.includes('study-tools')).length,
@@ -494,6 +495,7 @@ const AppPortalPage: NextPage = () => {
       community: appTiles.filter((a) => a.categories.includes('community')).length,
       'hadith-sunnah': appTiles.filter((a) => a.categories.includes('hadith-sunnah')).length,
     };
+    /* eslint-enable @typescript-eslint/naming-convention */
   }, [appTiles]);
 
   const filters: AppFilterChip[] = useMemo(
@@ -592,9 +594,7 @@ const AppPortalPage: NextPage = () => {
                 <h2 className={styles.sectionTitle}>
                   {isFiltered ? t('browse.title') : t('browse.title')}
                 </h2>
-                <span className={styles.sectionCount}>
-                  {filteredApps.length}
-                </span>
+                <span className={styles.sectionCount}>{filteredApps.length}</span>
               </div>
             </div>
 

@@ -7,6 +7,8 @@ import classNames from 'classnames';
 import Reference from './Reference';
 import styles from './TranslationText.module.scss';
 
+import { SafeHtml } from '@/utils/sanitizeHtml';
+
 interface Props {
   text: string;
   fontClass: string;
@@ -40,11 +42,11 @@ const TranslationAndReference: React.FC<Props> = ({
       )}
       lang={languageCode}
     >
-      <div
+      <SafeHtml
         onClick={(event) => onTextClicked(event)}
         className={classNames(shouldShowReference && styles.innerText)}
-        // eslint-disable-next-line react/no-danger
-        dangerouslySetInnerHTML={{ __html: shouldShowReference ? `"${text}"` : text }}
+        profile="strictInline"
+        html={shouldShowReference ? `"${text}"` : text}
       />
       {shouldShowReference && chapterName && reference && (
         <>

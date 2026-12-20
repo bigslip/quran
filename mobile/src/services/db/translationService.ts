@@ -8,7 +8,7 @@ export interface TranslationItem {
 }
 
 export const AVAILABLE_TRANSLATIONS: TranslationItem[] = [
-  // 15 Persian Translations from Quran.ir / Tanzil / QDC
+  // 14 Persian Translations from Quran.ir / Tanzil / QDC
   {
     id: 841,
     name: 'Naser Makarem Shirazi',
@@ -114,14 +114,6 @@ export const AVAILABLE_TRANSLATIONS: TranslationItem[] = [
     authorName: 'معزی',
   },
   {
-    id: 135,
-    name: 'IslamHouse.com',
-    nameFa: 'اسلام‌هاوس',
-    languageCode: 'fa',
-    languageNameFa: 'فارسی',
-    authorName: 'اسلام‌هاوس',
-  },
-  {
     id: 29,
     name: 'Hussein Taji Kal Dari',
     nameFa: 'حسین تاجی کل‌داری',
@@ -132,12 +124,20 @@ export const AVAILABLE_TRANSLATIONS: TranslationItem[] = [
 
   // English Translations
   {
-    id: 20,
-    name: 'Saheeh International',
-    nameFa: 'صحیح اینترنشنال (انگلیسی)',
+    id: 860,
+    name: "Ali Quli Qara'i",
+    nameFa: 'علی قلی قرائی (انگلیسی)',
     languageCode: 'en',
     languageNameFa: 'انگلیسی',
-    authorName: 'Saheeh International',
+    authorName: "Ali Quli Qara'i",
+  },
+  {
+    id: 861,
+    name: 'M. H. Shakir',
+    nameFa: 'محمدحبیب شاکر (انگلیسی)',
+    languageCode: 'en',
+    languageNameFa: 'انگلیسی',
+    authorName: 'Mohammad Habib Shakir',
   },
   {
     id: 131,
@@ -165,7 +165,7 @@ export function getTranslationById(id: number): TranslationItem | undefined {
 
 export function searchTranslations(
   query: string,
-  languageCode: 'all' | 'fa' | 'en' = 'all'
+  languageCode: 'all' | 'fa' | 'en' = 'all',
 ): TranslationItem[] {
   const normalizedQuery = query.trim().toLowerCase();
 
@@ -188,16 +188,19 @@ export function searchTranslations(
  * Returns translated text from a Verse object for a given translation ID.
  */
 export function getVerseTranslationText(
-  verse: {
-    translation_fa_makarem?: string;
-    translation_fa_ansarian?: string;
-    translation_en_saheeh?: string;
-  } | null | undefined,
-  translationId: number
+  verse:
+    | {
+        translation_fa_makarem?: string;
+        translation_fa_ansarian?: string;
+        translation_en_saheeh?: string;
+      }
+    | null
+    | undefined,
+  translationId: number,
 ): string | null {
   if (!verse) return null;
   if (translationId === 841) return verse.translation_fa_makarem || null;
   if (translationId === 842) return verse.translation_fa_ansarian || null;
-  if (translationId === 20) return verse.translation_en_saheeh || null;
+  if (translationId === 860 || translationId === 20) return verse.translation_en_saheeh || null;
   return null;
 }

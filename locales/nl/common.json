@@ -166,6 +166,10 @@
   "create-my-goal": "Mijn doel creëren",
   "default-description": "De Koran vertaald in vele talen in een eenvoudige en gemakkelijke interface",
   "delete": "Verwijderen",
+  "demo-banner": {
+    "title": "Demoversie",
+    "description": "Dit is een demoversie van Quran.ir ter voorbeeld. Sommige functies zijn nog in ontwikkeling."
+  },
   "developers": "Ontwikkelaars",
   "display": "Weergave",
   "donate": "Doneren",
@@ -384,7 +388,7 @@
   "popup": {
     "companion-title": "Beste metgezel van de Koran,",
     "footnote": "Dankzij maandelijkse donaties kunnen we ons minder richten op fondsenwerving.",
-    "subtitle": "\"Er zijn geen dagen waarop de rechtvaardige handeling zo aangenaam is voor Allah als deze dagen\" [Al-Bukhari 969]",
+    "subtitle": "\"Worship and righteous deeds in the first ten days of Dhul-Hijjah hold immense virtue and reward\" [Wasa’il al-Shia / Bihar al-Anwar]",
     "text-1": "We zijn toegewijd om de wereld kennis van de Koran en technologie te dienen, altijd gratis.",
     "text-2": "De perfecte gelegenheid voor voortdurende liefdadigheid (Sadaqa Jariyah). Investeer in uw Hiernamaals als maandelijkse (of eenmalige) donateur.",
     "title": "Geef tijdens de beste dagen!"
@@ -485,7 +489,7 @@
   "share": "Deel",
   "share-quran-description-line-1": "De profeet s.a.w. zei:",
   "share-quran-description-line-2": "Draag van mij over, zelfs al is het maar één vers is.",
-  "share-quran-description-line-3": "(Bukhari 3461)",
+  "share-quran-description-line-3": "(Al-Kafi / Al-Amali)",
   "share-quran-title": "Deel de Koran!",
   "shared": "Link is gekopieerd naar het klembord!",
   "show-arabic": "Toon Arabisch",

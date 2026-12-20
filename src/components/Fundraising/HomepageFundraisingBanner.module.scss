@@ -3,7 +3,6 @@
 
 .container {
   @include donationTheme.donationCardThemeVars;
-  --donation-card-cta-height: calc(var(--spacing-medium3-px) + var(--spacing-xxsmall-px));
   --donation-close-icon-size: var(--spacing-medium3-px);
 
   position: relative;
@@ -26,6 +25,14 @@
   inline-size: 100%;
 }
 
+.dismissibleContent {
+  padding-inline-end: var(--spacing-large-px);
+
+  @include breakpoints.tablet {
+    padding-inline: var(--spacing-large-px);
+  }
+}
+
 .title {
   font-weight: var(--font-weight-bold);
   margin: 0;
@@ -37,59 +44,6 @@
   margin-block-end: 0;
   color: var(--donation-card-text);
   line-height: 1.4;
-}
-
-.learnMoreLink {
-  color: var(--color-text-white);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  font-weight: var(--font-weight-medium);
-
-  &:hover,
-  &:focus-visible {
-    color: var(--donation-card-cta-bg);
-  }
-}
-
-.actions {
-  display: flex;
-  margin-block-start: var(--spacing-medium2-px);
-  inline-size: 100%;
-}
-
-.actions .fundraisingCard {
-  margin-inline-start: var(--spacing-small-px);
-}
-
-.actions .donateButton {
-  inline-size: 100%;
-  --button-size: var(--donation-card-cta-height);
-  block-size: var(--donation-card-cta-height);
-  padding-inline: var(--spacing-medium2-px);
-  padding-block: var(--spacing-xxsmall-px);
-  color: var(--donation-card-cta-fg);
-  border-radius: var(--border-radius-small-px);
-  background-color: var(--donation-card-cta-bg);
-  border: var(--spacing-hairline-px) solid var(--donation-card-cta-bg);
-  font-size: var(--font-size-small-px);
-  line-height: var(--line-height-large);
-  font-weight: var(--font-weight-semibold);
-
-  &:hover {
-    background-color: var(--donation-card-cta-bg);
-    border: var(--spacing-hairline-px) solid var(--donation-card-cta-bg);
-    color: var(--donation-card-cta-fg);
-  }
-
-  svg {
-    inline-size: var(--spacing-medium-plus-px);
-    block-size: var(--spacing-medium-plus-px);
-    padding-inline-end: 0;
-
-    path {
-      fill: currentColor;
-    }
-  }
 }
 
 .inline {
@@ -126,15 +80,6 @@
       font-size: var(--font-size-normal-px);
       text-align: center;
     }
-
-    .actions {
-      justify-content: center;
-    }
-
-    .actions .donateButton {
-      inline-size: 281px;
-      font-size: var(--font-size-normal-px);
-    }
   }
 }
 
@@ -149,10 +94,6 @@
   .description {
     font-size: var(--font-size-small-px);
   }
-
-  .actions .donateButton {
-    font-size: var(--font-size-small-px);
-  }
 }
 
 .closeButton {
@@ -162,6 +103,7 @@
   color: var(--donation-card-close);
   background: none;
   border: none;
+  border-radius: var(--border-radius-circle);
   cursor: pointer;
   padding: 0;
   inline-size: 32px;
@@ -169,6 +111,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
 
   svg {
     inline-size: var(--donation-close-icon-size);

@@ -20,7 +20,8 @@ import {
   SearchNavigationType,
 } from '@/types/Search/SearchNavigationResult';
 import { Direction } from '@/utils/locale';
-import { getSearchNavigationResult, sanitizeSearchHighlight } from '@/utils/search';
+import { SafeHtml } from '@/utils/sanitizeHtml';
+import { getSearchNavigationResult } from '@/utils/search';
 import { getVerseAndChapterNumbersFromKey } from '@/utils/verse';
 import ChaptersData from 'types/ChaptersData';
 
@@ -145,13 +146,13 @@ const SearchResultText: React.FC<Props> = ({
   // Two layouts:
   // 1. Bilingual: Arabic line stacked above translation line (for Ayah results)
   // 2. Single line: Just the text (for Surah, Page, Juz, Search Page, etc.)
-  return (
-    <div className={classNames(textClasses.textWrapper)}>
-      {isBilingualResult ? (
-        // Bilingual layout: Arabic on top, translation below
+  if (isBilingualResult) {
+    return (
+      <div className={classNames(textClasses.textWrapper)}>
         <div className={textClasses.columns}>
           <div className={textClasses.arabicColumn} dir={Direction.RTL} lang={Language.AR}>
-            <TextTag
+            <SafeHtml
+              as={TextTag}
               className={classNames(
                 textClasses.resultText,
                 textClasses.arabic,
@@ -159,19 +160,28 @@ const SearchResultText: React.FC<Props> = ({
               )}
               dir={Direction.RTL}
               lang={Language.AR}
-              dangerouslySetInnerHTML={{ __html: sanitizeSearchHighlight(arabicLine ?? '') }}
+              profile="searchHighlight"
+              html={arabicLine ?? ''}
             />
           </div>
           <div className={textClasses.translationColumn}>
-            <TextTag
+            <SafeHtml
+              as={TextTag}
               className={classNames(textClasses.resultText, textClasses.translationText)}
               dir={translationDir}
               lang={lang}
-              dangerouslySetInnerHTML={{ __html: sanitizeSearchHighlight(translationLine ?? '') }}
+              profile="searchHighlight"
+              html={translationLine ?? ''}
             />
           </div>
         </div>
-      ) : isSearchPage ? (
+      </div>
+    );
+  }
+
+  return (
+    <div className={classNames(textClasses.textWrapper)}>
+      {isSearchPage ? (
         <TextTag
           className={classNames(textClasses.resultText, isArabic && textClasses.arabic)}
           dir={singleLineDirection}
@@ -180,12 +190,13 @@ const SearchResultText: React.FC<Props> = ({
           {singleLineText}
         </TextTag>
       ) : (
-        // Single line layout
-        <TextTag
+        <SafeHtml
+          as={TextTag}
           className={classNames(textClasses.resultText, isArabic && textClasses.arabic)}
           dir={singleLineDirection}
           lang={singleLineLanguage}
-          dangerouslySetInnerHTML={{ __html: sanitizeSearchHighlight(singleLineText ?? '') }}
+          profile="searchHighlight"
+          html={singleLineText ?? ''}
         />
       )}
     </div>

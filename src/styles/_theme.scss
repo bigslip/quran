@@ -1,6 +1,10 @@
 @mixin dark {
   @media (prefers-color-scheme: dark) {
-    @content;
+    :where(html:not([data-theme]) body:not([data-theme])) &,
+    [data-theme='auto'] &,
+    &[data-theme='auto'] {
+      @content;
+    }
   }
   [data-theme='dark'] &,
   &[data-theme='dark'] {
@@ -10,7 +14,11 @@
 
 @mixin light {
   @media (prefers-color-scheme: light) {
-    @content;
+    :where(html:not([data-theme]) body:not([data-theme])) &,
+    [data-theme='auto'] &,
+    &[data-theme='auto'] {
+      @content;
+    }
   }
   [data-theme='light'] &,
   &[data-theme='light'] {

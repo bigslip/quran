@@ -2,8 +2,8 @@ import DEFAULT_SETTINGS, { DefaultSettings } from '../defaultSettings';
 
 import { QuranFont } from '@/types/QuranReader';
 
-const DEFAULT_TRANSLATION = 161; // Taisirul Quran
-const DEFAULT_TAFSIR = 'bn-tafsir-ahsanul-bayaan'; // Tafsir Ahsanul Bayaan
+const DEFAULT_TRANSLATION = 860; // Ali Quli Qara'i
+const DEFAULT_TAFSIR = 'fa-tafsir-nemouneh'; // Tafsir Nemuneh
 
 export default {
   ...DEFAULT_SETTINGS,

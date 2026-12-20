@@ -1,6 +1,6 @@
 {
   "description": "اكتشف الأحاديث الصحيحة والروايات المتعلقة بالآية {{ayahNumber}} من سورة {{surahName}}. تعرف على أقوال العلماء حول هذه الآية.",
-  "sahih-bukhari": "صحيح البخاري",
-  "sahih-muslim": "صحيح مسلم",
+  "sahih-bukhari": "الكافي",
+  "sahih-muslim": "وسائل الشيعة",
   "title": "الأحاديث {{surahName}} - {{ayahNumber}}"
 }

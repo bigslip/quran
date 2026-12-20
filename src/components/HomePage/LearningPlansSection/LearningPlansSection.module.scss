@@ -136,8 +136,8 @@
 
     .ctaButton {
       background: var(--color-primary-gradient);
-      color: var(--color-text-white);
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+      color: var(--color-on-primary);
+      box-shadow: 0 4px 12px var(--color-primary-subtle);
     }
   }
 }

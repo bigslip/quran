@@ -63,12 +63,13 @@ const nextConfig = {
       { protocol: 'https', hostname: 'platform-lookaside.fbsbx.com' },
     ],
   },
-  webpack: (webpackConfig) => {
+  webpack: (webpackConfig, { isServer }) => {
     webpackConfig.resolve = {
       ...webpackConfig.resolve,
       alias: {
         ...webpackConfig.resolve.alias,
         'audio-worklet': path.resolve(__dirname, 'src/audioInput/audio-worklet.ts'),
+        ...(!isServer ? { jsdom: false } : {}),
       },
     };
     webpackConfig.module.parser = {
@@ -207,7 +208,7 @@ const nextConfig = {
     ],
   }),
   compiler: {
-    removeConsole: !isDev,
+    removeConsole: !isDev ? { exclude: ['error', 'warn'] } : false,
   },
 };
 

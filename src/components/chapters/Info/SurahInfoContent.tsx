@@ -16,6 +16,7 @@ import FontSizeControl from '@/components/QuranReader/ReadingView/StudyModeModal
 import { selectQuranReaderStyles } from '@/redux/slices/QuranReader/styles';
 import Chapter from '@/types/Chapter';
 import { shouldUseMinimalLayout, toLocalizedNumber } from '@/utils/locale';
+import { SafeHtml } from '@/utils/sanitizeHtml';
 
 interface SurahInfoContentProps {
   chapterId: string;
@@ -122,17 +123,17 @@ const SurahInfoContent: React.FC<SurahInfoContentProps> = ({
       )}
 
       {chapterInfo && (
-        <div
+        <SafeHtml
           className={classNames(
             styles.descriptionContainer,
             styles[`surahInfo-font-size-${quranReaderStyles.surahInfoFontScale}`],
           )}
-          // eslint-disable-next-line react/no-danger
-          dangerouslySetInnerHTML={{
-            __html: chapterInfo.source
+          profile="richText"
+          html={
+            chapterInfo.source
               ? `<p>${chapterInfo.source}</p> ${chapterInfo.text}`
-              : chapterInfo.text,
-          }}
+              : chapterInfo.text
+          }
         />
       )}
     </>

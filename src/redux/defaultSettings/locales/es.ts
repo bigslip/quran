@@ -2,7 +2,7 @@ import DEFAULT_SETTINGS, { DefaultSettings } from '../defaultSettings';
 
 import Language from '@/types/Language';
 
-const DEFAULT_TRANSLATION = 83; // Sheikh Isa Garcia
+const DEFAULT_TRANSLATION = 864; // Raúl González Bórnez
 
 export default {
   ...DEFAULT_SETTINGS,

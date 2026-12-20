@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { GetStaticProps, NextPage } from 'next';
 import { useRouter } from 'next/router';
@@ -55,18 +55,24 @@ const SearchPage: NextPage<SearchPageProps> = (): JSX.Element => {
   useEffect(() => {
     if (!router.isReady) return;
 
-    const query =
-      (router.query[QueryParam.QUERY] || router.query[QueryParam.QUERY_OLD] || '') as string;
+    const query = (router.query[QueryParam.QUERY] ||
+      router.query[QueryParam.QUERY_OLD] ||
+      '') as string;
     const page = Number(router.query[QueryParam.PAGE]) || 1;
 
     setSearchQuery(query);
     setCurrentPage(page);
   }, [router.isReady, router.query]);
 
-  const onPageChange = (page: number) => {
+  const onPageChange = useCallback((page: number) => {
     logEvent('search_page_number_change', { page });
     setCurrentPage(page);
-  };
+  }, []);
+
+  const onSearchKeywordClicked = useCallback((keyword: string) => {
+    setSearchQuery(keyword);
+    setCurrentPage(1);
+  }, []);
 
   const queryParams = useMemo(
     () => ({
@@ -77,17 +83,15 @@ const SearchPage: NextPage<SearchPageProps> = (): JSX.Element => {
   );
   useAddQueryParamsToUrl(navigationUrl, queryParams);
 
-  const REQUEST_PARAMS = getAdvancedSearchQuery(
-    searchQuery,
-    currentPage,
-    PAGE_SIZE,
-    selectedTranslations,
+  const requestParams = useMemo(
+    () => getAdvancedSearchQuery(searchQuery, currentPage, PAGE_SIZE, selectedTranslations),
+    [searchQuery, currentPage, selectedTranslations],
   );
-  const fetcher = async () => {
-    logTextSearchQuery(REQUEST_PARAMS.query, source);
+  const fetcher = useCallback(async () => {
+    logTextSearchQuery(requestParams.query, source);
 
     try {
-      const response = await getNewSearchResults(REQUEST_PARAMS);
+      const response = await getNewSearchResults(requestParams);
       const finalResponse = {
         ...response,
         service: SearchService.KALIMAT,
@@ -111,7 +115,24 @@ const SearchPage: NextPage<SearchPageProps> = (): JSX.Element => {
     } catch (error) {
       throw new Error('Search failed');
     }
-  };
+  }, [requestParams, searchQuery]);
+
+  const renderSearchBody = useCallback(
+    (searchResult: SearchResponse | null) => (
+      <SearchBodyContainer
+        onSearchKeywordClicked={onSearchKeywordClicked}
+        source={source}
+        searchQuery={searchQuery}
+        searchResult={searchResult as SearchResponse}
+        currentPage={currentPage}
+        onPageChange={onPageChange}
+        pageSize={PAGE_SIZE}
+        isSearching={false}
+        hasError={false}
+      />
+    ),
+    [currentPage, onPageChange, onSearchKeywordClicked, searchQuery],
+  );
 
   return (
     <>
@@ -138,22 +159,8 @@ const SearchPage: NextPage<SearchPageProps> = (): JSX.Element => {
         <div className={styles.pageBody}>
           <div className={styles.searchBodyContainer}>
             <DataFetcher
-              queryKey={searchQuery ? makeNewSearchResultsUrl(REQUEST_PARAMS) : null}
-              render={(searchResult) => {
-                return (
-                  <SearchBodyContainer
-                    onSearchKeywordClicked={setSearchQuery}
-                    source={source}
-                    searchQuery={searchQuery}
-                    searchResult={searchResult as SearchResponse}
-                    currentPage={currentPage}
-                    onPageChange={onPageChange}
-                    pageSize={PAGE_SIZE}
-                    isSearching={false}
-                    hasError={false}
-                  />
-                );
-              }}
+              queryKey={searchQuery.trim() ? makeNewSearchResultsUrl(requestParams) : null}
+              render={renderSearchBody}
               fetcher={fetcher}
             />
           </div>

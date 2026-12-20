@@ -2,21 +2,152 @@
 import fs from 'fs/promises';
 import path from 'path';
 
+import { BoundedLruMap } from './boundedLruMap';
 import { handleNavigateQuery, handleSearchQuery } from './search/localSearchEngine';
 
 // Primary and fallback directories for canonical data
-const DATA_DIR = path.join(process.cwd(), 'data/qdc');
-const PUBLIC_DATA_DIR = path.join(process.cwd(), 'public/data/qdc');
+const DATA_DIR = path.resolve(process.cwd(), 'data/qdc');
+const PUBLIC_DATA_DIR = path.resolve(process.cwd(), 'public/data/qdc');
 
-// Helper to resolve existing file path between data/qdc and public/data/qdc
-async function resolveDataFile(relativePath: string): Promise<string> {
-  const primaryPath = path.join(DATA_DIR, relativePath);
-  try {
-    await fs.access(primaryPath);
-    return primaryPath;
-  } catch {
-    return path.join(PUBLIC_DATA_DIR, relativePath);
+const MAX_TRANSLATIONS = 10;
+const MAX_FILTER_KEYS = 50;
+const MAX_CHAPTER_PER_PAGE = 286;
+const MAX_MULTI_SURAH_PER_PAGE = 50;
+const DEFAULT_PER_PAGE = 10;
+
+const realBaseDirCache = new Map<string, string>();
+
+async function getRealBaseDir(baseDir: string): Promise<string> {
+  const cached = realBaseDirCache.get(baseDir);
+  if (cached) {
+    return cached;
   }
+  const realBase = await fs.realpath(baseDir);
+  realBaseDirCache.set(baseDir, realBase);
+  return realBase;
+}
+
+async function resolveWithinBaseDir(baseDir: string, relativePath: string): Promise<string | null> {
+  const resolved = path.resolve(baseDir, relativePath);
+  if (!resolved.startsWith(`${baseDir}${path.sep}`)) {
+    throw new Error('Invalid data path');
+  }
+
+  try {
+    await fs.access(resolved);
+  } catch (err: any) {
+    if (err?.code === 'ENOENT') {
+      return null;
+    }
+    throw err;
+  }
+
+  const [realBase, realResolved] = await Promise.all([
+    getRealBaseDir(baseDir),
+    fs.realpath(resolved),
+  ]);
+  if (!realResolved.startsWith(`${realBase}${path.sep}`)) {
+    throw new Error('Invalid data path');
+  }
+  const stat = await fs.stat(realResolved);
+  if (!stat.isFile()) {
+    throw new Error('Invalid data path');
+  }
+  return realResolved;
+}
+
+// Helper to resolve existing file path between data/qdc and public/data/qdc with strict containment
+export async function resolveDataFile(relativePath: string): Promise<string> {
+  if (
+    !relativePath ||
+    typeof relativePath !== 'string' ||
+    relativePath.includes('\0') ||
+    relativePath.includes('\\') ||
+    path.isAbsolute(relativePath) ||
+    /%(?:00|2e|2f|5c)/i.test(relativePath)
+  ) {
+    throw new Error('Invalid data path');
+  }
+
+  const primary = await resolveWithinBaseDir(DATA_DIR, relativePath);
+  if (primary) {
+    return primary;
+  }
+
+  const fallback = await resolveWithinBaseDir(PUBLIC_DATA_DIR, relativePath);
+  if (fallback) {
+    return fallback;
+  }
+
+  const notFoundError: NodeJS.ErrnoException = new Error(`Data file not found: ${relativePath}`);
+  notFoundError.code = 'ENOENT';
+  throw notFoundError;
+}
+
+function parseStrictPositiveInt(raw: unknown, min: number, max: number): number | null {
+  if (typeof raw !== 'number' && typeof raw !== 'string') {
+    return null;
+  }
+  const trimmed = String(raw).trim();
+  if (!/^\d+$/.test(trimmed)) {
+    return null;
+  }
+  const num = Number(trimmed);
+  if (!Number.isSafeInteger(num) || num < min || num > max) {
+    return null;
+  }
+  return num;
+}
+
+function parseValidVerseKey(
+  raw: unknown,
+): { chapterId: number; verseNumber: number; key: string } | null {
+  if (typeof raw !== 'string') {
+    return null;
+  }
+  const trimmed = raw.trim();
+  const match = /^(\d{1,3}):(\d{1,3})$/.exec(trimmed);
+  if (!match) {
+    return null;
+  }
+  const chapterId = Number(match[1]);
+  const verseNumber = Number(match[2]);
+  if (chapterId < 1 || chapterId > 114 || verseNumber < 1 || verseNumber > MAX_CHAPTER_PER_PAGE) {
+    return null;
+  }
+  return { chapterId, verseNumber, key: `${chapterId}:${verseNumber}` };
+}
+
+const TEMPORARY_CDN_RECITER_PATHS: Record<string, { base: string; padded?: boolean }> = {
+  '1': { base: 'https://download.quranicaudio.com/qdc/abdul_baset/mujawwad' },
+  '2': { base: 'https://download.quranicaudio.com/qdc/abdul_baset/murattal' },
+  '3': { base: 'https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal' },
+  '4': { base: 'https://download.quranicaudio.com/qdc/abu_bakr_shatri/murattal' },
+  '5': { base: 'https://download.quranicaudio.com/qdc/hani_ar_rifai/murattal' },
+  '6': { base: 'https://download.quranicaudio.com/qdc/khalil_al_husary/murattal' },
+  '7': { base: 'https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal' },
+  '9': { base: 'https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal' },
+  '10': { base: 'https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal', padded: true },
+  '12': { base: 'https://download.quranicaudio.com/qdc/khalil_al_husary/muallim' },
+  '97': { base: 'https://download.quranicaudio.com/quran/yasser_ad-dussary', padded: true },
+  '161': { base: 'https://download.quranicaudio.com/qdc/khalifah_taniji/murattal' },
+  '168': { base: 'https://download.quranicaudio.com/qdc/siddiq_minshawi/kids_repeat' },
+  '173': { base: 'https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal' },
+  '202': { base: 'https://download.quranicaudio.com/qdc/khalil_al_husary/murattal' },
+};
+
+// TEMPORARY DEMO WORKAROUND ONLY: Must remain disabled (unset/false) in final production deployments.
+function resolveChapterAudioUrl(
+  reciterId: string,
+  chapterId: number,
+  paddedChapter: string,
+): string {
+  if (process.env.NEXT_PUBLIC_USE_CDN_AUDIO_FALLBACK !== 'true') {
+    return `/audio/reciters/${reciterId}/${paddedChapter}.mp3`;
+  }
+  const cdnConfig = TEMPORARY_CDN_RECITER_PATHS[reciterId] || TEMPORARY_CDN_RECITER_PATHS['9'];
+  const fileSegment = cdnConfig.padded ? paddedChapter : String(chapterId);
+  return `${cdnConfig.base}/${fileSegment}.mp3`;
 }
 
 // In-Memory Global Caches
@@ -35,17 +166,20 @@ interface DataEngineState {
   versesByJuz: Map<number, any[]>;
   versesByHizb: Map<number, any[]>;
   versesByRub: Map<number, any[]>;
-  translationsMap: Map<number, Map<string, any>>;
+  translationsMap: BoundedLruMap<number, Map<string, any>>;
+  missingTranslationIds: BoundedLruMap<number, true>;
   translationsList: any;
   tafsirsList: any;
-  tafsirDataCache: Map<number, any>;
+  tafsirDataCache: BoundedLruMap<number, any>;
   languagesList: any;
   recitersList: any;
-  audioTimestampsByChapter: Map<string, any>;
-  chapterInfoCache: Map<string, any>;
-  wbwTranslationsMap: Map<string, Map<string, string>>;
-  loadedWbwChaptersByLang: Map<string, Set<number>>;
-  fullyLoadedWbwLangs: Set<string>;
+  allowedReciterIds: Set<string>;
+  audioTimestampsByChapter: BoundedLruMap<string, any>;
+  chapterInfoCache: BoundedLruMap<string, any>;
+  wbwTranslationsMap: BoundedLruMap<
+    string,
+    { words: Map<string, string>; loadedChapters: Set<number>; fullyLoaded: boolean }
+  >;
   indopakMap: Map<string, string>;
   loadedIndopakChapters: Set<number>;
   isIndopakFullyLoaded: boolean;
@@ -64,17 +198,20 @@ const state: DataEngineState = {
   versesByJuz: new Map(),
   versesByHizb: new Map(),
   versesByRub: new Map(),
-  translationsMap: new Map(),
+  translationsMap: new BoundedLruMap<number, Map<string, any>>(30),
+  missingTranslationIds: new BoundedLruMap<number, true>(200),
   translationsList: null,
   tafsirsList: null,
-  tafsirDataCache: new Map(),
+  tafsirDataCache: new BoundedLruMap<number, any>(8),
   languagesList: null,
   recitersList: null,
-  audioTimestampsByChapter: new Map(),
-  chapterInfoCache: new Map(),
-  wbwTranslationsMap: new Map(),
-  loadedWbwChaptersByLang: new Map(),
-  fullyLoadedWbwLangs: new Set(),
+  allowedReciterIds: new Set<string>(),
+  audioTimestampsByChapter: new BoundedLruMap<string, any>(120),
+  chapterInfoCache: new BoundedLruMap<string, any>(150),
+  wbwTranslationsMap: new BoundedLruMap<
+    string,
+    { words: Map<string, string>; loadedChapters: Set<number>; fullyLoaded: boolean }
+  >(10),
   indopakMap: new Map(),
   loadedIndopakChapters: new Set(),
   isIndopakFullyLoaded: false,
@@ -106,17 +243,13 @@ export async function initializeLocalDataEngine(): Promise<void> {
               state.chaptersMap.set(chapter.name_simple.toLowerCase(), chapter);
             }
           }
-        } catch (err) {
-          console.warn('[LocalDataEngine] Chapters not loaded:', err);
-        }
+        } catch {}
 
         // 2. Load pages lookup
         try {
           const lookupV2Path = await resolveDataFile('pages-lookup-v2.json');
           state.pagesLookupV2 = JSON.parse(await fs.readFile(lookupV2Path, 'utf-8'));
-        } catch (err) {
-          console.warn('[LocalDataEngine] Pages lookup v2 not loaded:', err);
-        }
+        } catch {}
 
         try {
           const lookupV1Path = await resolveDataFile('pages-lookup-v1.json');
@@ -232,6 +365,11 @@ export async function initializeLocalDataEngine(): Promise<void> {
         try {
           const recitersPath = await resolveDataFile('audio/reciters.json');
           state.recitersList = JSON.parse(await fs.readFile(recitersPath, 'utf-8'));
+          state.allowedReciterIds = new Set(
+            (state.recitersList?.reciters || [])
+              .map((r: any) => String(r?.id ?? '').trim())
+              .filter((id: string) => /^\d{1,5}$/.test(id)),
+          );
         } catch {}
 
         state.isInitialized = true;
@@ -269,27 +407,47 @@ export function _resetStateForTesting(): void {
   state.tafsirDataCache.clear();
   state.languagesList = null;
   state.recitersList = null;
+  state.allowedReciterIds.clear();
   state.audioTimestampsByChapter.clear();
   state.chapterInfoCache.clear();
   state.wbwTranslationsMap.clear();
-  state.loadedWbwChaptersByLang.clear();
-  state.fullyLoadedWbwLangs.clear();
+  state.missingTranslationIds.clear();
   state.indopakMap.clear();
   state.loadedIndopakChapters.clear();
   state.isIndopakFullyLoaded = false;
 }
 
 /**
+ * Expose cache instances for unit test assertions.
+ */
+export function _getCacheStateForTesting() {
+  return {
+    translationsMap: state.translationsMap,
+    tafsirDataCache: state.tafsirDataCache,
+    audioTimestampsByChapter: state.audioTimestampsByChapter,
+    chapterInfoCache: state.chapterInfoCache,
+    wbwTranslationsMap: state.wbwTranslationsMap,
+  };
+}
+
+/**
  * Load a translation dataset by ID into the memory map on-demand.
  */
 async function getTranslationMap(translationId: number): Promise<Map<string, any>> {
-  if (state.translationsMap.has(translationId)) {
-    return state.translationsMap.get(translationId)!;
+  const validId = parseStrictPositiveInt(translationId, 1, 1000000);
+  if (!validId) {
+    return getTranslationMap(860);
+  }
+  if (state.translationsMap.has(validId)) {
+    return state.translationsMap.get(validId)!;
+  }
+  if (validId !== 860 && state.missingTranslationIds.has(validId)) {
+    return getTranslationMap(860);
   }
 
   const map = new Map<string, any>();
   try {
-    const transPath = await resolveDataFile(`translations/${translationId}.json`);
+    const transPath = await resolveDataFile(`translations/${validId}.json`);
     const data = JSON.parse(await fs.readFile(transPath, 'utf-8'));
 
     if (data.byVerseKey && Object.keys(data.byVerseKey).length > 0) {
@@ -310,13 +468,12 @@ async function getTranslationMap(translationId: number): Promise<Map<string, any
     // Translation file may not exist
   }
 
-  if (map.size === 0 && translationId !== 20) {
-    const fallbackMap = await getTranslationMap(20);
-    state.translationsMap.set(translationId, fallbackMap);
-    return fallbackMap;
+  if (map.size === 0 && validId !== 860) {
+    state.missingTranslationIds.set(validId, true);
+    return getTranslationMap(860);
   }
 
-  state.translationsMap.set(translationId, map);
+  state.translationsMap.set(validId, map);
   return map;
 }
 
@@ -348,7 +505,7 @@ function resolveTafsirId(idOrSlug: string): number | null {
   if (idOrSlug === '171' || idOrSlug === 'fa-tafsir-nemouneh') {
     return 171;
   }
-  if (TAFSIR_SLUG_TO_ID[idOrSlug]) {
+  if (Object.prototype.hasOwnProperty.call(TAFSIR_SLUG_TO_ID, idOrSlug)) {
     return TAFSIR_SLUG_TO_ID[idOrSlug];
   }
   return 171;
@@ -359,35 +516,61 @@ function resolveTafsirId(idOrSlug: string): number | null {
  * Throws if the tafsir file cannot be found or the ID is not supported.
  */
 async function getTafsirDataset(tafsirId: number): Promise<any> {
-  if (state.tafsirDataCache.has(tafsirId)) {
-    return state.tafsirDataCache.get(tafsirId);
+  const validTafsirId = parseStrictPositiveInt(tafsirId, 1, 1000000);
+  if (!validTafsirId) {
+    throw new Error(`Tafsir not found: ${tafsirId}`);
+  }
+  if (state.tafsirDataCache.has(validTafsirId)) {
+    return state.tafsirDataCache.get(validTafsirId);
   }
 
   try {
-    const tafsirPath = await resolveDataFile(`tafsirs/${tafsirId}.json`);
+    const tafsirPath = await resolveDataFile(`tafsirs/${validTafsirId}.json`);
     const data = JSON.parse(await fs.readFile(tafsirPath, 'utf-8'));
-    state.tafsirDataCache.set(tafsirId, data);
+    state.tafsirDataCache.set(validTafsirId, data);
     return data;
   } catch (error: any) {
     if (error?.code === 'ENOENT' || error?.message?.includes('ENOENT')) {
-      throw new Error(`Tafsir not found: ${tafsirId}`);
+      throw new Error(`Tafsir not found: ${validTafsirId}`);
     }
     throw error;
   }
 }
 
 /**
- * Parse requested translation IDs from query string or array.
+ * Parse requested translation IDs from query string or array (positive integers, deduplicated, max 10).
  */
 function parseTranslationIds(translationsParam: any): number[] {
   if (!translationsParam) return [];
-  if (Array.isArray(translationsParam)) {
-    return translationsParam.map(Number).filter(Boolean);
+  const rawItems = Array.isArray(translationsParam)
+    ? translationsParam.slice(0, MAX_TRANSLATIONS * 2)
+    : String(translationsParam).slice(0, 1024).split(',');
+
+  const uniqueIds = new Set<number>();
+  for (const item of rawItems) {
+    const parsed = parseStrictPositiveInt(item, 1, 1000000);
+    if (parsed !== null) {
+      uniqueIds.add(parsed);
+      if (uniqueIds.size >= MAX_TRANSLATIONS) {
+        break;
+      }
+    }
   }
-  return String(translationsParam)
-    .split(',')
-    .map((s) => Number(s.trim()))
-    .filter(Boolean);
+  return Array.from(uniqueIds);
+}
+
+function validateReciterId(raw: unknown): string {
+  if (typeof raw !== 'string') {
+    throw new Error('Reciter not found');
+  }
+  const trimmed = raw.trim();
+  if (!/^\d{1,5}$/.test(trimmed)) {
+    throw new Error('Reciter not found');
+  }
+  if (!state.allowedReciterIds.has(trimmed)) {
+    throw new Error(`Reciter not found: ${trimmed}`);
+  }
+  return trimmed;
 }
 
 const LANGUAGE_NAME_TO_ID: Record<string, number> = {
@@ -450,16 +633,18 @@ async function getWbwMapForLanguage(
   isoCode: string,
   chapterId?: number,
 ): Promise<Map<string, string>> {
-  if (!state.wbwTranslationsMap.has(isoCode)) {
-    state.wbwTranslationsMap.set(isoCode, new Map<string, string>());
+  let entry = state.wbwTranslationsMap.get(isoCode);
+  if (!entry) {
+    entry = {
+      words: new Map<string, string>(),
+      loadedChapters: new Set<number>(),
+      fullyLoaded: false,
+    };
+    state.wbwTranslationsMap.set(isoCode, entry);
   }
-  if (!state.loadedWbwChaptersByLang.has(isoCode)) {
-    state.loadedWbwChaptersByLang.set(isoCode, new Set<number>());
-  }
-  const langMap = state.wbwTranslationsMap.get(isoCode)!;
-  const loadedChapters = state.loadedWbwChaptersByLang.get(isoCode)!;
+  const { words: langMap, loadedChapters } = entry;
 
-  if (state.fullyLoadedWbwLangs.has(isoCode)) {
+  if (entry.fullyLoaded) {
     return langMap;
   }
 
@@ -481,14 +666,14 @@ async function getWbwMapForLanguage(
     }
   }
 
-  if (!state.fullyLoadedWbwLangs.has(isoCode)) {
+  if (!entry.fullyLoaded) {
     try {
       const unifiedPath = await resolveDataFile(`wbw/${isoCode}.json`);
       const unifiedData = JSON.parse(await fs.readFile(unifiedPath, 'utf-8'));
       for (const [loc, text] of Object.entries(unifiedData)) {
         langMap.set(loc, text as string);
       }
-      state.fullyLoadedWbwLangs.add(isoCode);
+      entry.fullyLoaded = true;
     } catch {
       try {
         await Promise.all(
@@ -504,7 +689,7 @@ async function getWbwMapForLanguage(
             } catch {}
           }),
         );
-        state.fullyLoadedWbwLangs.add(isoCode);
+        entry.fullyLoaded = true;
       } catch {}
     }
   }
@@ -593,7 +778,14 @@ async function stitchTranslations(
     const map = await getTranslationMap(id);
     const meta = state.translationsList?.translations?.find((t: any) => t.id === id);
     const languageName = meta?.language_name || 'english';
-    const languageId = meta?.language_id || LANGUAGE_NAME_TO_ID[languageName?.toLowerCase()] || 38;
+    const lowerLanguageName = String(languageName).toLowerCase();
+    const fallbackLanguageId = Object.prototype.hasOwnProperty.call(
+      LANGUAGE_NAME_TO_ID,
+      lowerLanguageName,
+    )
+      ? LANGUAGE_NAME_TO_ID[lowerLanguageName]
+      : 38;
+    const languageId = meta?.language_id || fallbackLanguageId;
     const resourceName = meta?.translated_name?.name || meta?.name || meta?.author_name || '';
 
     translationMaps.push({
@@ -615,7 +807,11 @@ async function stitchTranslations(
         ),
       );
 
-  const wbwMeta = wbwLanguage ? WBW_LANGUAGES_META[wbwLanguage.toLowerCase()] : undefined;
+  const normalizedWbwLang = wbwLanguage ? wbwLanguage.toLowerCase() : '';
+  const wbwMeta =
+    normalizedWbwLang && Object.prototype.hasOwnProperty.call(WBW_LANGUAGES_META, normalizedWbwLang)
+      ? WBW_LANGUAGES_META[normalizedWbwLang]
+      : undefined;
   const shouldOverlayWbw = Boolean(wbwMeta && wbwMeta.iso_code !== 'en');
   let wbwMap: Map<string, string> | null = null;
   if (shouldOverlayWbw && wbwMeta) {
@@ -704,19 +900,44 @@ async function stitchTranslations(
   });
 }
 
+function resolvePageNumber(pageParam: any): number {
+  const raw = Number(pageParam);
+  if (!Number.isFinite(raw) || raw < 1) {
+    return 1;
+  }
+  return Math.floor(raw);
+}
+
+function resolvePerPage(perPageParam: any, maxPerPage: number): number {
+  if (perPageParam === 'all' || perPageParam === 'ALL') {
+    return maxPerPage;
+  }
+  const raw = Number(perPageParam);
+  if (!Number.isFinite(raw) || raw <= 0) {
+    return Math.min(DEFAULT_PER_PAGE, maxPerPage);
+  }
+  return Math.min(maxPerPage, Math.max(1, Math.floor(raw)));
+}
+
 /**
- * Create standard pagination metadata object.
+ * Create standard pagination metadata object with bounded per_page.
  */
-function createPagination(totalRecords: number, page: number, perPageParam: any): any {
+function createPagination(
+  totalRecords: number,
+  page: number,
+  perPageParam: any,
+  maxPerPage = MAX_MULTI_SURAH_PER_PAGE,
+): any {
   const isAll = perPageParam === 'all' || perPageParam === 'ALL';
-  const perPage = isAll ? totalRecords : Number(perPageParam) || 10;
-  const currentPage = Number(page) || 1;
-  const totalPages = isAll || perPage <= 0 ? 1 : Math.ceil(totalRecords / perPage);
+  const boundedPerPage = resolvePerPage(perPageParam, maxPerPage);
+  const effectivePerPage = isAll ? Math.min(totalRecords, maxPerPage) : boundedPerPage;
+  const currentPage = resolvePageNumber(page);
+  const totalPages = totalRecords <= 0 ? 1 : Math.ceil(totalRecords / Math.max(1, boundedPerPage));
   const nextPage = currentPage < totalPages ? currentPage + 1 : null;
 
   return {
-    per_page: isAll ? totalRecords : perPage,
-    perPage: isAll ? totalRecords : perPage,
+    per_page: effectivePerPage,
+    perPage: effectivePerPage,
     current_page: currentPage,
     currentPage,
     next_page: nextPage,
@@ -729,13 +950,16 @@ function createPagination(totalRecords: number, page: number, perPageParam: any)
 }
 
 /**
- * Slice array according to page & per_page.
+ * Slice array according to bounded page & per_page.
  */
-function sliceVerses(verses: any[], page: number, perPageParam: any): any[] {
-  const isAll = perPageParam === 'all' || perPageParam === 'ALL';
-  if (isAll) return verses;
-  const perPage = Number(perPageParam) || 10;
-  const currentPage = Number(page) || 1;
+function sliceVerses(
+  verses: any[],
+  page: number,
+  perPageParam: any,
+  maxPerPage = MAX_MULTI_SURAH_PER_PAGE,
+): any[] {
+  const perPage = resolvePerPage(perPageParam, maxPerPage);
+  const currentPage = resolvePageNumber(page);
   const start = (currentPage - 1) * perPage;
   return verses.slice(start, start + perPage);
 }
@@ -793,6 +1017,17 @@ export async function getLocalApiResponse(
   pathname: string,
   query: Record<string, any> = {},
 ): Promise<any> {
+  if (
+    !pathname ||
+    typeof pathname !== 'string' ||
+    pathname.includes('\0') ||
+    pathname.includes('\\') ||
+    /%(?:00|2e|2f|5c)/i.test(pathname) ||
+    /(?:^|\/)\.\.(?:\/|$)/.test(pathname)
+  ) {
+    throw new Error('Invalid API path');
+  }
+
   await initializeLocalDataEngine();
 
   // Normalize path by stripping host, query strings, and leading/trailing slashes
@@ -851,8 +1086,15 @@ export async function getLocalApiResponse(
   }
 
   if (cleanPath.startsWith('chapters/') && cleanPath.endsWith('/info')) {
-    const chapterId = cleanPath.split('/')[1];
-    const cacheKey = `info_${chapterId}_${query.language || 'en'}`;
+    const segments = cleanPath.split('/');
+    if (segments.length !== 3) {
+      throw new Error('Chapter not found');
+    }
+    const chapterId = parseStrictPositiveInt(segments[1], 1, 114);
+    if (!chapterId) {
+      throw new Error('Invalid chapter ID');
+    }
+    const cacheKey = `info_${chapterId}`;
     if (state.chapterInfoCache.has(cacheKey)) {
       return state.chapterInfoCache.get(cacheKey);
     }
@@ -864,8 +1106,8 @@ export async function getLocalApiResponse(
     } catch {
       return {
         chapter_info: {
-          id: Number(chapterId),
-          chapter_id: Number(chapterId),
+          id: chapterId,
+          chapter_id: chapterId,
           language_name: 'english',
           short_text: '',
           text: '',
@@ -874,7 +1116,7 @@ export async function getLocalApiResponse(
     }
   }
 
-  if (cleanPath.startsWith('chapters/')) {
+  if (cleanPath.startsWith('chapters/') && cleanPath.split('/').length === 2) {
     const chapterKey = cleanPath.replace('chapters/', '').toLowerCase();
     const chapter =
       state.chaptersMap.get(Number(chapterKey)) ||
@@ -897,13 +1139,52 @@ export async function getLocalApiResponse(
       let filteredPages = lookup.pages;
       let { lookupRange } = lookup;
 
-      const chapterNum = Number(query.chapter_number || query.chapterNumber);
-      const juzNum = Number(query.juz_number || query.juzNumber);
-      const hizbNum = Number(query.hizb_number || query.hizbNumber);
-      const rubNum = Number(
-        query.rub_el_hizb_number || query.rubElHizbNumber || query.rub_number || query.rubNumber,
-      );
-      const pageNum = Number(query.page_number || query.pageNumber);
+      const rawChapterParam = query.chapter_number ?? query.chapterNumber;
+      const rawJuzParam = query.juz_number ?? query.juzNumber;
+      const rawHizbParam = query.hizb_number ?? query.hizbNumber;
+      const rawRubParam =
+        query.rub_el_hizb_number ?? query.rubElHizbNumber ?? query.rub_number ?? query.rubNumber;
+      const rawPageParam = query.page_number ?? query.pageNumber;
+
+      const chapterNum =
+        rawChapterParam !== undefined && rawChapterParam !== ''
+          ? parseStrictPositiveInt(rawChapterParam, 1, 114)
+          : null;
+      if (rawChapterParam !== undefined && rawChapterParam !== '' && chapterNum === null) {
+        throw new Error('Invalid chapter_number');
+      }
+
+      const juzNum =
+        rawJuzParam !== undefined && rawJuzParam !== ''
+          ? parseStrictPositiveInt(rawJuzParam, 1, 30)
+          : null;
+      if (rawJuzParam !== undefined && rawJuzParam !== '' && juzNum === null) {
+        throw new Error('Invalid juz_number');
+      }
+
+      const hizbNum =
+        rawHizbParam !== undefined && rawHizbParam !== ''
+          ? parseStrictPositiveInt(rawHizbParam, 1, 60)
+          : null;
+      if (rawHizbParam !== undefined && rawHizbParam !== '' && hizbNum === null) {
+        throw new Error('Invalid hizb_number');
+      }
+
+      const rubNum =
+        rawRubParam !== undefined && rawRubParam !== ''
+          ? parseStrictPositiveInt(rawRubParam, 1, 240)
+          : null;
+      if (rawRubParam !== undefined && rawRubParam !== '' && rubNum === null) {
+        throw new Error('Invalid rub_el_hizb_number');
+      }
+
+      const pageNum =
+        rawPageParam !== undefined && rawPageParam !== ''
+          ? parseStrictPositiveInt(rawPageParam, 1, 604)
+          : null;
+      if (rawPageParam !== undefined && rawPageParam !== '' && pageNum === null) {
+        throw new Error('Invalid page_number');
+      }
 
       if (chapterNum) {
         const ch = state.chaptersMap.get(chapterNum);
@@ -981,7 +1262,9 @@ export async function getLocalApiResponse(
         }
       }
 
-      if (query.from || query.to) {
+      const hasFromParam = query.from !== undefined && query.from !== '';
+      const hasToParam = query.to !== undefined && query.to !== '';
+      if (hasFromParam || hasToParam) {
         let baseVerses = state.allVerses;
         if (chapterNum) {
           baseVerses = state.versesByChapter.get(chapterNum) || [];
@@ -995,14 +1278,28 @@ export async function getLocalApiResponse(
           baseVerses = state.versesByPage.get(pageNum) || [];
         }
 
+        const rawFrom =
+          typeof query.from === 'string' || typeof query.from === 'number'
+            ? String(query.from).trim()
+            : '';
+        const rawTo =
+          typeof query.to === 'string' || typeof query.to === 'number'
+            ? String(query.to).trim()
+            : '';
+        if ((hasFromParam && !rawFrom) || (hasToParam && !rawTo)) {
+          throw new Error('Invalid from or to verse key');
+        }
+
         const fromKey =
-          query.from && !String(query.from).includes(':') && chapterNum
-            ? `${chapterNum}:${query.from}`
-            : query.from;
+          rawFrom && !rawFrom.includes(':') && chapterNum ? `${chapterNum}:${rawFrom}` : rawFrom;
         const toKey =
-          query.to && !String(query.to).includes(':') && chapterNum
-            ? `${chapterNum}:${query.to}`
-            : query.to;
+          rawTo && !rawTo.includes(':') && chapterNum ? `${chapterNum}:${rawTo}` : rawTo;
+
+        const validFrom = hasFromParam ? parseValidVerseKey(fromKey) : null;
+        const validTo = hasToParam ? parseValidVerseKey(toKey) : null;
+        if ((hasFromParam && !validFrom) || (hasToParam && !validTo)) {
+          throw new Error('Invalid from or to verse key');
+        }
 
         const rangeVerses = filterVersesByRange(baseVerses, fromKey, toKey);
         if (rangeVerses.length > 0) {
@@ -1034,8 +1331,8 @@ export async function getLocalApiResponse(
               }
             }
           }
-        } else if (query.from && query.to) {
-          lookupRange = { from: String(fromKey), to: String(toKey) };
+        } else if (validFrom && validTo) {
+          lookupRange = { from: validFrom.key, to: validTo.key };
         }
       }
 
@@ -1052,14 +1349,17 @@ export async function getLocalApiResponse(
   // 3. Verses by Page Endpoint
   // -------------------------------------------------------------
   if (cleanPath.startsWith('verses/by_page/')) {
-    const pageId = Number(cleanPath.replace('verses/by_page/', ''));
+    const pageId = parseStrictPositiveInt(cleanPath.replace('verses/by_page/', ''), 1, 604);
+    if (!pageId) {
+      throw new Error('Invalid page ID');
+    }
     const rawVerses = filterVersesByRange(
       state.versesByPage.get(pageId) || [],
       query.from,
       query.to,
     );
     const stitched = await stitchTranslations(rawVerses, translationIds, includeWords, wbwLanguage);
-    const pagination = createPagination(rawVerses.length, pageId, 'all');
+    const pagination = createPagination(rawVerses.length, pageId, 'all', MAX_MULTI_SURAH_PER_PAGE);
 
     return {
       verses: stitched,
@@ -1071,7 +1371,10 @@ export async function getLocalApiResponse(
   // 4. Verses by Chapter Endpoint
   // -------------------------------------------------------------
   if (cleanPath.startsWith('verses/by_chapter/')) {
-    const chapterId = Number(cleanPath.replace('verses/by_chapter/', ''));
+    const chapterId = parseStrictPositiveInt(cleanPath.replace('verses/by_chapter/', ''), 1, 114);
+    if (!chapterId) {
+      throw new Error('Invalid chapter ID');
+    }
     const chapterVerses = filterVersesByRange(
       state.versesByChapter.get(chapterId) || [],
       query.from,
@@ -1079,9 +1382,9 @@ export async function getLocalApiResponse(
     );
 
     const totalRecords = chapterVerses.length;
-    const page = Number(query.page) || 1;
-    const perPage = query.per_page || query.perPage || 10;
-    const sliced = sliceVerses(chapterVerses, page, perPage);
+    const page = resolvePageNumber(query.page);
+    const perPage = query.per_page || query.perPage || DEFAULT_PER_PAGE;
+    const sliced = sliceVerses(chapterVerses, page, perPage, MAX_CHAPTER_PER_PAGE);
     const stitched = await stitchTranslations(
       sliced,
       translationIds,
@@ -1089,7 +1392,7 @@ export async function getLocalApiResponse(
       wbwLanguage,
       chapterId,
     );
-    const pagination = createPagination(totalRecords, page, perPage);
+    const pagination = createPagination(totalRecords, page, perPage, MAX_CHAPTER_PER_PAGE);
 
     return {
       verses: stitched,
@@ -1101,14 +1404,17 @@ export async function getLocalApiResponse(
   // 5. Verses by Juz Endpoint
   // -------------------------------------------------------------
   if (cleanPath.startsWith('verses/by_juz/')) {
-    const juzId = Number(cleanPath.replace('verses/by_juz/', ''));
+    const juzId = parseStrictPositiveInt(cleanPath.replace('verses/by_juz/', ''), 1, 30);
+    if (!juzId) {
+      throw new Error('Invalid juz ID');
+    }
     const juzVerses = filterVersesByRange(state.versesByJuz.get(juzId) || [], query.from, query.to);
     const totalRecords = juzVerses.length;
-    const page = Number(query.page) || 1;
-    const perPage = query.per_page || query.perPage || 10;
-    const sliced = sliceVerses(juzVerses, page, perPage);
+    const page = resolvePageNumber(query.page);
+    const perPage = query.per_page || query.perPage || DEFAULT_PER_PAGE;
+    const sliced = sliceVerses(juzVerses, page, perPage, MAX_MULTI_SURAH_PER_PAGE);
     const stitched = await stitchTranslations(sliced, translationIds, includeWords, wbwLanguage);
-    const pagination = createPagination(totalRecords, page, perPage);
+    const pagination = createPagination(totalRecords, page, perPage, MAX_MULTI_SURAH_PER_PAGE);
 
     return {
       verses: stitched,
@@ -1120,18 +1426,21 @@ export async function getLocalApiResponse(
   // 6. Verses by Hizb Endpoint
   // -------------------------------------------------------------
   if (cleanPath.startsWith('verses/by_hizb/')) {
-    const hizbId = Number(cleanPath.replace('verses/by_hizb/', ''));
+    const hizbId = parseStrictPositiveInt(cleanPath.replace('verses/by_hizb/', ''), 1, 60);
+    if (!hizbId) {
+      throw new Error('Invalid hizb ID');
+    }
     const hizbVerses = filterVersesByRange(
       state.versesByHizb.get(hizbId) || [],
       query.from,
       query.to,
     );
     const totalRecords = hizbVerses.length;
-    const page = Number(query.page) || 1;
-    const perPage = query.per_page || query.perPage || 10;
-    const sliced = sliceVerses(hizbVerses, page, perPage);
+    const page = resolvePageNumber(query.page);
+    const perPage = query.per_page || query.perPage || DEFAULT_PER_PAGE;
+    const sliced = sliceVerses(hizbVerses, page, perPage, MAX_MULTI_SURAH_PER_PAGE);
     const stitched = await stitchTranslations(sliced, translationIds, includeWords, wbwLanguage);
-    const pagination = createPagination(totalRecords, page, perPage);
+    const pagination = createPagination(totalRecords, page, perPage, MAX_MULTI_SURAH_PER_PAGE);
 
     return {
       verses: stitched,
@@ -1143,14 +1452,17 @@ export async function getLocalApiResponse(
   // 7. Verses by Rub el Hizb Endpoint
   // -------------------------------------------------------------
   if (cleanPath.startsWith('verses/by_rub_el_hizb/')) {
-    const rubId = Number(cleanPath.replace('verses/by_rub_el_hizb/', ''));
+    const rubId = parseStrictPositiveInt(cleanPath.replace('verses/by_rub_el_hizb/', ''), 1, 240);
+    if (!rubId) {
+      throw new Error('Invalid rub ID');
+    }
     const rubVerses = filterVersesByRange(state.versesByRub.get(rubId) || [], query.from, query.to);
     const totalRecords = rubVerses.length;
-    const page = Number(query.page) || 1;
-    const perPage = query.per_page || query.perPage || 10;
-    const sliced = sliceVerses(rubVerses, page, perPage);
+    const page = resolvePageNumber(query.page);
+    const perPage = query.per_page || query.perPage || DEFAULT_PER_PAGE;
+    const sliced = sliceVerses(rubVerses, page, perPage, MAX_MULTI_SURAH_PER_PAGE);
     const stitched = await stitchTranslations(sliced, translationIds, includeWords, wbwLanguage);
-    const pagination = createPagination(totalRecords, page, perPage);
+    const pagination = createPagination(totalRecords, page, perPage, MAX_MULTI_SURAH_PER_PAGE);
 
     return {
       verses: stitched,
@@ -1166,22 +1478,39 @@ export async function getLocalApiResponse(
     let fromIdx = 0;
     let toIdx = state.allVerses.length - 1;
 
-    if (from) {
-      const idx = state.allVerses.findIndex((v) => v.verse_key === String(from));
-      if (idx !== -1) fromIdx = idx;
+    if (from !== undefined && from !== '') {
+      const parsedFrom = parseValidVerseKey(from);
+      if (!parsedFrom) {
+        throw new Error('Invalid from verse key');
+      }
+      const idx = state.allVerses.findIndex((v) => v.verse_key === parsedFrom.key);
+      if (idx === -1) {
+        throw new Error('Invalid verse range');
+      }
+      fromIdx = idx;
     }
-    if (to) {
-      const idx = state.allVerses.findIndex((v) => v.verse_key === String(to));
-      if (idx !== -1) toIdx = idx;
+    if (to !== undefined && to !== '') {
+      const parsedTo = parseValidVerseKey(to);
+      if (!parsedTo) {
+        throw new Error('Invalid to verse key');
+      }
+      const idx = state.allVerses.findIndex((v) => v.verse_key === parsedTo.key);
+      if (idx === -1) {
+        throw new Error('Invalid verse range');
+      }
+      toIdx = idx;
+    }
+    if (fromIdx > toIdx) {
+      throw new Error('Invalid verse range');
     }
 
-    const rangeVerses = state.allVerses.slice(fromIdx, toIdx + 1);
+    const rangeVerses = fromIdx <= toIdx ? state.allVerses.slice(fromIdx, toIdx + 1) : [];
     const totalRecords = rangeVerses.length;
-    const page = Number(query.page) || 1;
-    const perPage = query.per_page || query.perPage || 10;
-    const sliced = sliceVerses(rangeVerses, page, perPage);
+    const page = resolvePageNumber(query.page);
+    const perPage = query.per_page || query.perPage || DEFAULT_PER_PAGE;
+    const sliced = sliceVerses(rangeVerses, page, perPage, MAX_MULTI_SURAH_PER_PAGE);
     const stitched = await stitchTranslations(sliced, translationIds, includeWords, wbwLanguage);
-    const pagination = createPagination(totalRecords, page, perPage);
+    const pagination = createPagination(totalRecords, page, perPage, MAX_MULTI_SURAH_PER_PAGE);
 
     return {
       verses: stitched,
@@ -1193,10 +1522,13 @@ export async function getLocalApiResponse(
   // 9. Verses by Key Endpoint
   // -------------------------------------------------------------
   if (cleanPath.startsWith('verses/by_key/')) {
-    const verseKey = cleanPath.replace('verses/by_key/', '');
-    const verse = state.versesByKey.get(verseKey);
+    const parsedKey = parseValidVerseKey(cleanPath.replace('verses/by_key/', ''));
+    if (!parsedKey) {
+      throw new Error('Invalid verse key');
+    }
+    const verse = state.versesByKey.get(parsedKey.key);
     if (!verse) {
-      throw new Error(`Verse not found: ${verseKey}`);
+      throw new Error(`Verse not found: ${parsedKey.key}`);
     }
     const [stitched] = await stitchTranslations([verse], translationIds, includeWords, wbwLanguage);
     return { verse: stitched };
@@ -1207,12 +1539,21 @@ export async function getLocalApiResponse(
   // -------------------------------------------------------------
   if (cleanPath === 'verses/filter') {
     const filtersParam = query.filters;
-    const filterKeys = Array.isArray(filtersParam)
-      ? filtersParam
+    const rawFilterKeys = Array.isArray(filtersParam)
+      ? filtersParam.slice(0, MAX_FILTER_KEYS * 2)
       : String(filtersParam || '')
+          .slice(0, 1024)
           .split(',')
           .map((s) => s.trim())
           .filter(Boolean);
+
+    const filterKeys = Array.from(
+      new Set(
+        rawFilterKeys
+          .map((k) => parseValidVerseKey(String(k))?.key)
+          .filter((k): k is string => Boolean(k)),
+      ),
+    ).slice(0, MAX_FILTER_KEYS);
 
     const filteredVerses: any[] = [];
     for (const key of filterKeys) {
@@ -1232,7 +1573,7 @@ export async function getLocalApiResponse(
 
     return {
       verses: filteredVerses,
-      pagination: createPagination(filteredVerses.length, 1, 'all'),
+      pagination: createPagination(filteredVerses.length, 1, 'all', MAX_FILTER_KEYS),
     };
   }
 
@@ -1263,6 +1604,9 @@ export async function getLocalApiResponse(
   if (tafsirByAyahMatch) {
     const tafsirIdOrSlug = tafsirByAyahMatch[1];
     const verseKey = tafsirByAyahMatch[2];
+    if (!/^\d{1,3}:\d{1,3}$/.test(verseKey)) {
+      throw new Error('Invalid verse key');
+    }
 
     const tafsirId = resolveTafsirId(tafsirIdOrSlug);
     if (!tafsirId) {
@@ -1270,16 +1614,23 @@ export async function getLocalApiResponse(
     }
 
     const dataset = await getTafsirDataset(tafsirId);
-    const verseData = dataset.byVerseKey?.[verseKey];
+    const byVerseKey =
+      dataset?.byVerseKey && typeof dataset.byVerseKey === 'object' ? dataset.byVerseKey : null;
+    const verseData =
+      byVerseKey && Object.prototype.hasOwnProperty.call(byVerseKey, verseKey)
+        ? byVerseKey[verseKey]
+        : null;
     if (!verseData) {
       throw new Error(`Verse not found in tafsir: ${verseKey}`);
     }
 
-    const meta = PERSIAN_TAFSIR_META[tafsirId] ?? {
-      slug: dataset.slug || String(tafsirId),
-      name: dataset.name || String(tafsirId),
-      languageId: 43,
-    };
+    const meta = Object.prototype.hasOwnProperty.call(PERSIAN_TAFSIR_META, tafsirId)
+      ? PERSIAN_TAFSIR_META[tafsirId]
+      : {
+          slug: dataset.slug || String(tafsirId),
+          name: dataset.name || String(tafsirId),
+          languageId: 43,
+        };
 
     const versesMap: Record<string, any> = {};
     const verseKeysToInclude =
@@ -1337,8 +1688,11 @@ export async function getLocalApiResponse(
   // -------------------------------------------------------------
   if (cleanPath === 'audio/reciters') {
     try {
-      const recitersPath = await resolveDataFile('audio/reciters.json');
-      const data = JSON.parse(await fs.readFile(recitersPath, 'utf-8'));
+      let data = state.recitersList;
+      if (!data) {
+        const recitersPath = await resolveDataFile('audio/reciters.json');
+        data = JSON.parse(await fs.readFile(recitersPath, 'utf-8'));
+      }
       const locale = String(query.locale || query.language || '').toLowerCase();
       const availableReciterIds = new Set([7, 9, 201, 202]);
 
@@ -1406,15 +1760,23 @@ export async function getLocalApiResponse(
 
   if (cleanPath.startsWith('audio/reciters/') && cleanPath.endsWith('/audio_files')) {
     const parts = cleanPath.split('/');
-    const reciterId = parts[2];
-    const chapterId = Number(query.chapter) || 1;
+    if (parts.length !== 4 || parts[0] !== 'audio' || parts[1] !== 'reciters') {
+      throw new Error('Reciter not found');
+    }
+    const reciterId = validateReciterId(parts[2]);
+    const hasChapterQuery = query.chapter !== undefined && query.chapter !== '';
+    const chapterId = hasChapterQuery ? parseStrictPositiveInt(query.chapter, 1, 114) : 1;
+    if (!chapterId) {
+      throw new Error('Invalid chapter ID');
+    }
 
     const paddedChapter = String(chapterId).padStart(3, '0');
+    const resolvedAudioUrl = resolveChapterAudioUrl(reciterId, chapterId, paddedChapter);
     try {
       const audioPath = await resolveDataFile(`audio/reciters/${reciterId}/${chapterId}.json`);
       const data = JSON.parse(await fs.readFile(audioPath, 'utf-8'));
       if (data.audio_files && data.audio_files[0]) {
-        data.audio_files[0].audio_url = `/audio/reciters/${reciterId}/${paddedChapter}.mp3`;
+        data.audio_files[0].audio_url = resolvedAudioUrl;
       }
       return data;
     } catch {
@@ -1422,7 +1784,7 @@ export async function getLocalApiResponse(
         const timestampPath = await resolveDataFile(`audio-timestamps/${chapterId}.json`);
         const data = JSON.parse(await fs.readFile(timestampPath, 'utf-8'));
         if (data.audio_files && data.audio_files[0]) {
-          data.audio_files[0].audio_url = `/audio/reciters/${reciterId}/${paddedChapter}.mp3`;
+          data.audio_files[0].audio_url = resolvedAudioUrl;
         }
         return data;
       } catch {
@@ -1433,7 +1795,7 @@ export async function getLocalApiResponse(
               chapter_id: chapterId,
               file_size: 1000000,
               format: 'mp3',
-              audio_url: `/audio/reciters/${reciterId}/${paddedChapter}.mp3`,
+              audio_url: resolvedAudioUrl,
               duration: 60000,
               verse_timings: [],
             },
@@ -1445,10 +1807,15 @@ export async function getLocalApiResponse(
 
   if (cleanPath.startsWith('audio/reciters/') && cleanPath.endsWith('/timestamp')) {
     const parts = cleanPath.split('/');
-    const reciterId = parts[2];
-    const verseKey = String(query.verse_key || '');
-    const [chStr] = verseKey.split(':');
-    const chapterId = Number(chStr) || 1;
+    if (parts.length !== 4 || parts[0] !== 'audio' || parts[1] !== 'reciters') {
+      throw new Error('Reciter not found');
+    }
+    const reciterId = validateReciterId(parts[2]);
+    const parsedKey = parseValidVerseKey(query.verse_key);
+    if (!parsedKey) {
+      throw new Error('Invalid verse_key');
+    }
+    const { chapterId, key: verseKey } = parsedKey;
 
     const cacheKey = `${reciterId}_${chapterId}`;
     let timingsData = state.audioTimestampsByChapter.get(cacheKey);
@@ -1491,8 +1858,8 @@ export async function getLocalApiResponse(
     };
   }
 
-  if (cleanPath.startsWith('audio/reciters/')) {
-    const reciterId = cleanPath.replace('audio/reciters/', '');
+  if (cleanPath.startsWith('audio/reciters/') && cleanPath.split('/').length === 3) {
+    const reciterId = validateReciterId(cleanPath.replace('audio/reciters/', ''));
     try {
       const infoPath = await resolveDataFile(`audio/reciters/${reciterId}/info.json`);
       return JSON.parse(await fs.readFile(infoPath, 'utf-8'));
@@ -1508,10 +1875,17 @@ export async function getLocalApiResponse(
   // 13. Footnotes & Related Verses
   // -------------------------------------------------------------
   if (cleanPath.startsWith('foot_notes/')) {
-    const footnoteId = cleanPath.replace('foot_notes/', '');
+    const footnoteId = parseStrictPositiveInt(
+      cleanPath.replace('foot_notes/', ''),
+      1,
+      Number.MAX_SAFE_INTEGER,
+    );
+    if (!footnoteId) {
+      throw new Error('Invalid footnote ID');
+    }
     return {
       foot_note: {
-        id: Number(footnoteId),
+        id: footnoteId,
         text: '',
         language_name: 'english',
       },
@@ -1530,28 +1904,30 @@ export async function getLocalApiResponse(
   // 14. Advanced Copy Endpoint
   // -------------------------------------------------------------
   if (cleanPath === 'verses/advanced_copy') {
-    const { from, to } = query;
-    let fromIdx = 0;
-    let toIdx = state.allVerses.length - 1;
-
-    if (from) {
-      const idx = state.allVerses.findIndex((v) => v.verse_key === String(from));
-      if (idx !== -1) fromIdx = idx;
+    const parsedFrom = parseValidVerseKey(query.from);
+    const parsedTo = parseValidVerseKey(query.to);
+    if (!parsedFrom || !parsedTo) {
+      throw new Error('Invalid from or to verse key');
     }
-    if (to) {
-      const idx = state.allVerses.findIndex((v) => v.verse_key === String(to));
-      if (idx !== -1) toIdx = idx;
+
+    const fromIdx = state.allVerses.findIndex((v) => v.verse_key === parsedFrom.key);
+    const toIdx = state.allVerses.findIndex((v) => v.verse_key === parsedTo.key);
+    if (fromIdx === -1 || toIdx === -1 || fromIdx > toIdx) {
+      throw new Error('Invalid verse range');
+    }
+    if (toIdx - fromIdx + 1 > MAX_CHAPTER_PER_PAGE) {
+      throw new Error(`Requested range exceeds maximum of ${MAX_CHAPTER_PER_PAGE} verses`);
     }
 
     const rangeVerses = state.allVerses.slice(fromIdx, toIdx + 1);
-    const stitched = await stitchTranslations(rangeVerses, translationIds, true, wbwLanguage);
+    const stitched = await stitchTranslations(rangeVerses, translationIds, false, wbwLanguage);
     const includeTranslatorName =
       query.translator_name === 'true' ||
       query.translator_name === true ||
       query.translatorName === 'true' ||
       query.translatorName === true;
 
-    const firstKey = stitched[0]?.verse_key || String(from || '');
+    const firstKey = stitched[0]?.verse_key || parsedFrom.key;
     const verseBlocks = stitched.map((v) => {
       const blockLines: string[] = [`${v.text_uthmani || ''} (${v.verse_key})`];
       if (Array.isArray(v.translations)) {
@@ -1579,8 +1955,14 @@ export async function getLocalApiResponse(
   // -------------------------------------------------------------
   // 15. Offline Search & Navigation Endpoints
   // -------------------------------------------------------------
+  const getSearchString = (q: Record<string, any>) => {
+    if (typeof q.query === 'string') return q.query;
+    if (typeof q.q === 'string') return q.q;
+    return '';
+  };
+
   if (cleanPath === 'navigate' || cleanPath.startsWith('navigate?')) {
-    const searchQuery = String(query.query || query.q || '');
+    const searchQuery = getSearchString(query);
     const navResults = await handleNavigateQuery(searchQuery);
     return {
       result: {
@@ -1592,7 +1974,7 @@ export async function getLocalApiResponse(
   }
 
   if (cleanPath === 'search' || cleanPath.startsWith('search?')) {
-    const searchQuery = String(query.query || query.q || '');
+    const searchQuery = getSearchString(query);
     const page = Number(query.page) || 1;
     const size = Number(query.size || query.per_page || query.perPage) || 10;
     const highlight =

@@ -6,6 +6,7 @@ import useTranslation from 'next-translate/useTranslation';
 import styles from './StudyModeLayersTab.module.scss';
 
 import ChevronDownIcon from '@/icons/chevron-down.svg';
+import { SafeHtml } from '@/utils/sanitizeHtml';
 
 interface GroupTokenProps {
   isActive: boolean;
@@ -30,10 +31,11 @@ const GroupToken: React.FC<GroupTokenProps> = ({ isActive, selectedOptionHtml, o
         }
       }}
     >
-      <span
+      <SafeHtml
+        as="span"
         className={styles.groupTokenText}
-        // eslint-disable-next-line react/no-danger
-        dangerouslySetInnerHTML={{ __html: selectedOptionHtml }}
+        profile="strictInline"
+        html={selectedOptionHtml}
       />
 
       <ChevronDownIcon className={styles.groupTokenChevron} />

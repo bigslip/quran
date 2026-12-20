@@ -299,7 +299,7 @@
   padding-inline: var(--spacing-large-px);
   padding-block: var(--spacing-small-px);
   background: var(--color-primary-gradient);
-  color: #fff;
+  color: var(--color-on-primary);
   font-size: var(--font-size-small-px);
   font-weight: var(--font-weight-semibold);
   border-radius: var(--border-radius-pill);
@@ -311,7 +311,7 @@
     &:hover {
       transform: translateY(-2px);
       box-shadow: 0 6px 28px var(--color-primary-subtle), 0 0 20px var(--color-accent-gold-subtle);
-      color: #fff;
+      color: var(--color-on-primary);
     }
   }
 

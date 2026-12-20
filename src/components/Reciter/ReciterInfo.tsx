@@ -1,4 +1,3 @@
-/* eslint-disable react/no-danger */
 import React, { useContext, useState, useMemo } from 'react';
 
 import Image from 'next/image';
@@ -12,6 +11,7 @@ import styles from './ReciterInfo.module.scss';
 import PlayIcon from '@/icons/play-arrow.svg';
 import { makeCDNUrl } from '@/utils/cdn';
 import { logEvent } from '@/utils/eventLogger';
+import { SafeHtml } from '@/utils/sanitizeHtml';
 import { stripHtml, truncateHtml } from '@/utils/string';
 import { AudioPlayerMachineContext } from 'src/xstate/AudioPlayerMachineContext';
 import Reciter from 'types/Reciter';
@@ -63,7 +63,7 @@ const ReciterInfo = ({ selectedReciter, ...props }: ReciterInfoProps) => {
       <div>
         <div className={styles.reciterName}>{selectedReciter?.translatedName?.name}</div>
         <div className={styles.reciterBio}>
-          <span dangerouslySetInnerHTML={{ __html: displayBio }} />
+          <SafeHtml as="span" html={displayBio} profile="strictInline" />
           {shouldShowMoreButton && (
             <span
               className={styles.moreLessButton}

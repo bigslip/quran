@@ -132,11 +132,6 @@
 
   @include shades.shades-dangerous;
   @include light.mode;
-
-  // Detect OS dark mode
-  @media (prefers-color-scheme: dark) {
-    @include dark.mode;
-  }
 }
 
 /** Light Theme */
@@ -152,4 +147,18 @@
 /** Sepia Theme */
 [data-theme='sepia'] {
   @include sepia.mode;
+}
+
+/** Auto Theme (OS preference) & pre-hydration SSR fallback */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]),
+  [data-theme='auto'] {
+    @include dark.mode;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  [data-theme='auto'] {
+    @include light.mode;
+  }
 }

@@ -6,9 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 
 import styles from './HomepageFundraisingBanner.module.scss';
 
-import Button, { ButtonSize, ButtonType, ButtonVariant } from '@/components/dls/Button/Button';
 import CloseIcon from '@/icons/close.svg';
-import DiamondIcon from '@/icons/diamond.svg';
 import {
   selectIsHomepageBannerVisible,
   selectIsQuranReaderBannerVisible,
@@ -17,9 +15,7 @@ import {
   setIsQuranReaderBannerVisible,
   setIsQuranReaderFloatingBannerVisible,
 } from '@/redux/slices/fundraisingBanner';
-import { makeDonateUrl, makeDonatePageUrl } from '@/utils/apiPaths';
 import { logButtonClick } from '@/utils/eventLogger';
-import { navigateToExternalUrl } from '@/utils/url';
 
 export enum FundraisingBannerContext {
   Homepage = 'homepage',
@@ -75,16 +71,7 @@ const HomepageFundraisingBanner = ({
     analyticsSource ??
     (context === FundraisingBannerContext.QuranReader
       ? 'quran_reader_floating_banner'
-      : 'homepage_donation_section');
-
-  const onDonateClicked = () => {
-    const href = makeDonatePageUrl(false, true);
-    logButtonClick(`${resolvedAnalyticsSource}_donate`, {
-      layout,
-      ...analyticsParams,
-    });
-    navigateToExternalUrl(href);
-  };
+      : 'homepage_demo_banner');
 
   const onCloseClicked = () => {
     logButtonClick(`${resolvedAnalyticsSource}_dismissed`, {
@@ -100,46 +87,19 @@ const HomepageFundraisingBanner = ({
     }
   };
 
-  const onLearnMoreClicked = () => {
-    logButtonClick(`${resolvedAnalyticsSource}_learn_more`, {
-      layout,
-      ...analyticsParams,
-    });
-  };
-
   return (
     <div
       className={classNames(styles.container, {
         [styles.inline]: layout === FundraisingBannerLayout.Inline,
         [styles.floating]: layout === FundraisingBannerLayout.Floating,
       })}
+      role="region"
+      aria-label={t('demo-banner.title')}
+      data-testid="demo-version-banner"
     >
-      <div className={styles.content}>
-        <h2 className={styles.title}>{t('fundraising-card-v2.title')}</h2>
-        <p className={styles.description}>
-          {t('fundraising.description')}{' '}
-          <a
-            href={makeDonateUrl()}
-            className={styles.learnMoreLink}
-            onClick={onLearnMoreClicked}
-            rel="noreferrer"
-            target="_blank"
-          >
-            {t('learn-more')}
-          </a>
-        </p>
-        <div className={styles.actions}>
-          <Button
-            onClick={onDonateClicked}
-            type={ButtonType.Primary}
-            size={ButtonSize.Small}
-            variant={ButtonVariant.Simplified}
-            className={styles.donateButton}
-          >
-            <DiamondIcon />
-            <span className={styles.fundraisingCard}>{t('fundraising-card-v2.cta')}</span>
-          </Button>
-        </div>
+      <div className={classNames(styles.content, { [styles.dismissibleContent]: isDismissible })}>
+        <h2 className={styles.title}>{t('demo-banner.title')}</h2>
+        <p className={styles.description}>{t('demo-banner.description')}</p>
       </div>
 
       {isDismissible && (
@@ -149,7 +109,7 @@ const HomepageFundraisingBanner = ({
           className={styles.closeButton}
           type="button"
         >
-          <CloseIcon />
+          <CloseIcon aria-hidden="true" />
         </button>
       )}
     </div>

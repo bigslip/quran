@@ -4,10 +4,20 @@ import { fetcher } from '@/api';
 import QueryParam from '@/types/QueryParam';
 import { makeLogoutUrl } from '@/utils/auth/apiPaths';
 import { SSO_ENABLED } from '@/utils/auth/constants';
-import { buildNextPlatformUrl, buildRedirectBackUrl, getSsoPlatformPath } from '@/utils/auth/login';
+import {
+  buildNextPlatformUrl,
+  buildRedirectBackUrl,
+  buildSsoPlatforms,
+  getSsoPlatformPath,
+} from '@/utils/auth/login';
 import { setProxyCookies } from '@/utils/cookies';
 import { ROUTES } from '@/utils/navigation';
-import { getBasePath, resolveSafeRedirect } from '@/utils/url';
+import {
+  getBasePath,
+  normalizeQueryParam,
+  resolveSafeRedirect,
+  safeDecodeURIComponent,
+} from '@/utils/url';
 
 /**
  * Triggers logout for all platforms by redirecting to each platform's logout URL.
@@ -42,7 +52,8 @@ const triggerPlatformLogouts = async (
     };
   }
 
-  const pathname = redirectTo ? resolveSafeRedirect(decodeURIComponent(redirectTo as string)) : '/';
+  const decodedRedirectTo = safeDecodeURIComponent(normalizeQueryParam(redirectTo));
+  const pathname = decodedRedirectTo ? resolveSafeRedirect(decodedRedirectTo) : '/';
   // All platforms are covered, perform logout
   const absolute = new URL(pathname, getBasePath()).toString();
   return performLogout(context, absolute);
@@ -111,13 +122,14 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
       return triggerPlatformLogouts(visitedPlatformIds, context);
     }
 
+    const allowedSsoOrigins = buildSsoPlatforms().map((platform) => new URL(platform.url).origin);
+    const decodedRedirectBack = safeDecodeURIComponent(normalizeQueryParam(redirectBack));
+    const decodedRedirectTo = safeDecodeURIComponent(normalizeQueryParam(redirectTo));
     let finalPath =
-      silent && redirectBack
-        ? resolveSafeRedirect(decodeURIComponent(redirectBack as string))
+      silent && decodedRedirectBack
+        ? resolveSafeRedirect(decodedRedirectBack, allowedSsoOrigins)
         : getBasePath();
-    finalPath = redirectTo
-      ? resolveSafeRedirect(decodeURIComponent(redirectTo as string))
-      : finalPath;
+    finalPath = decodedRedirectTo ? resolveSafeRedirect(decodedRedirectTo) : finalPath;
     // Call the main logout API
     return performLogout(context, finalPath);
   } catch (error) {

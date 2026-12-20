@@ -166,6 +166,10 @@
   "create-my-goal": "میرا ہدف بنائیں",
   "default-description": "قرآن کو کئی زبانوں میں ایک سادہ اور آسان انٹرفیس میں ترجمہ کیا گیا ہے۔",
   "delete": "ڈلیٹ کریں۔",
+  "demo-banner": {
+    "title": "ڈیمو ورژن",
+    "description": "یہ Quran.ir کا پیش نظارہ ڈیمو ورژن ہے۔ کچھ خصوصیات ابھی تکمیل کے مراحل میں ہیں۔"
+  },
   "developers": "ڈویلپرز",
   "display": "ڈسپلے",
   "donate": "عطیہ کریں۔",
@@ -384,7 +388,7 @@
   "popup": {
     "companion-title": "قرآن کے پیارے ساتھی!",
     "footnote": "ماہانہ عطیات ہمیں فنڈ ریزنگ پر کم توجہ دینے کا موقع فراہم کرتے ہیں۔",
-    "subtitle": "’’ان دنوں کے عمل سے زیادہ کسی دن کے عمل میں فضیلت نہیں۔‘‘ (بخاری 969)",
+    "subtitle": "\"Worship and righteous deeds in the first ten days of Dhul-Hijjah hold immense virtue and reward\" [Wasa’il al-Shia / Bihar al-Anwar]",
     "text-1": "ہم دنیا کو قرآن کی تعلیمات اور ٹیکنالوجی مفت فراہم کرنے کے لیے پرعزم ہیں۔",
     "text-2": "صدقۂ جاریہ کا بہترین موقع! ماہانہ یا ایک بار کے ڈونر کے طور پر اپنی آخرت میں سرمایہ کاری کریں۔",
     "title": "بہترین دنوں کے دوران دیں!"
@@ -485,7 +489,7 @@
   "share": "شئیر کریں",
   "share-quran-description-line-1": "نبی کریم ﷺ نے فرمایا:",
   "share-quran-description-line-2": "میرا پیغام لوگوں کو پہنچاؤ ! اگرچہ ایک ہی آیت ہو",
-  "share-quran-description-line-3": "(بخاری ٣٤٦١)",
+  "share-quran-description-line-3": "(Al-Kafi / Al-Amali)",
   "share-quran-title": "قرآن کو شیئر کریں!",
   "shared": "لنک کلپ بورڈ پر کاپی کر دیا گیا!",
   "show-arabic": "عربی دکھائیں",

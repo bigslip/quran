@@ -162,6 +162,10 @@
   "create-my-goal": "ግቤን ፍጠር",
   "default-description": "ቁርዓን በቀላል እና ምቹ በይነገጽ ወደ ብዙ ቋንቋዎች ተተርጉሟል",
   "delete": "ሰርዝ",
+  "demo-banner": {
+    "title": "የሙከራ ሥሪት (Demo)",
+    "description": "ይህ የQuran.ir ቅድመ እይታ የሙከራ ሥሪት ነው። አንዳንድ ባህሪያት አሁንም በመገንባት ላይ ናቸው።"
+  },
   "developers": "ገንቢዎች",
   "display": "ማሳያ",
   "donate": "ይለግሱ",
@@ -480,7 +484,7 @@
   "share": "አጋራ",
   "share-quran-description-line-1": "ነቢዩ የአላህ ሰላትና ሰላም በእርሳቸው ላይ ይስፈንና እንዲህ ብለዋል፡",
   "share-quran-description-line-2": "አንዲትም አንቀጽ ቢሆን ከኔ አስተላልፉ።",
-  "share-quran-description-line-3": "(ቡኻሪ 3461)",
+  "share-quran-description-line-3": "(Al-Kafi / Al-Amali)",
   "share-quran-title": "ቁርዓንን ተጋሩ!",
   "shared": "ሊንኩ ወደ ቅንጥብ ሰሌዳው ተገልብጧል!",
   "show-arabic": "አረብኛ አሳይ",

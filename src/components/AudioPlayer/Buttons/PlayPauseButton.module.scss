@@ -2,7 +2,7 @@
 
 .playPauseButton {
   background: var(--color-primary-gradient) !important;
-  color: #070a13 !important;
+  color: var(--color-on-primary) !important;
   border: 1px solid var(--color-border-iridescent, rgba(0, 242, 254, 0.3)) !important;
   box-shadow: 0 0 16px var(--color-primary-subtle, rgba(0, 242, 254, 0.3)),
     0 2px 8px rgba(0, 0, 0, 0.2) !important;
@@ -25,17 +25,14 @@
   }
 
   @include theme.dark {
-    color: #070a13 !important;
     box-shadow: 0 0 20px rgba(0, 242, 254, 0.35), 0 2px 8px rgba(0, 0, 0, 0.5) !important;
   }
 
   @include theme.light {
-    color: #ffffff !important;
     box-shadow: 0 0 16px rgba(2, 132, 199, 0.25), 0 2px 8px rgba(2, 132, 199, 0.15) !important;
   }
 
   @include theme.sepia {
-    color: #ffffff !important;
     box-shadow: 0 0 16px rgba(27, 94, 32, 0.25), 0 2px 8px rgba(27, 94, 32, 0.15) !important;
   }
 }

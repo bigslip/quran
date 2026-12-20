@@ -11,7 +11,7 @@ import authStyles from '@/styles/auth/auth.module.scss';
 import QueryParam from '@/types/QueryParam';
 import { signUp } from '@/utils/auth/authRequests';
 import { logButtonClick, logEvent } from '@/utils/eventLogger';
-import { resolveSafeRedirect } from '@/utils/url';
+import { normalizeQueryParam, resolveSafeRedirect, safeDecodeURIComponent } from '@/utils/url';
 import SignUpRequest from 'types/auth/SignUpRequest';
 
 enum LoginView {
@@ -25,9 +25,8 @@ const LoginContainer = () => {
   const [signUpData, setSignUpData] = useState<Partial<SignUpRequest> | null>(null);
   const router = useRouter();
   const { query } = useRouter();
-  const redirect = query?.[QueryParam.REDIRECT_TO]
-    ? decodeURIComponent(query?.[QueryParam.REDIRECT_TO]?.toString())
-    : undefined;
+  const rawRedirect = normalizeQueryParam(query?.[QueryParam.REDIRECT_TO]);
+  const redirect = rawRedirect ? safeDecodeURIComponent(rawRedirect) : undefined;
 
   const onBack = () => {
     logButtonClick('login_back');

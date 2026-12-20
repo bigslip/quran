@@ -98,12 +98,15 @@ export const getStaticProps: GetStaticProps = async ({ params, locale }) => {
       to: firstPageOfJuzLookup.to,
     });
     const metaData = { numberOfVerses };
-    juzVersesResponse.metaData = metaData;
-    juzVersesResponse.pagesLookup = pagesLookupResponse;
+    const enrichedJuzVersesResponse: VersesResponse = {
+      ...juzVersesResponse,
+      metaData,
+      pagesLookup: pagesLookupResponse,
+    };
     return {
       props: {
         chaptersData,
-        juzVerses: juzVersesResponse,
+        juzVerses: enrichedJuzVersesResponse,
         juzId,
       },
       revalidate: ONE_WEEK_REVALIDATION_PERIOD_SECONDS, // verses will be generated at runtime if not found in the cache, then cached for subsequent requests for 7 days.

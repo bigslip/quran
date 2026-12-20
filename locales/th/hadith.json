@@ -1,6 +1,6 @@
 {
   "description": "ค้นพบหะดีษและเรื่องเล่าที่แท้จริงเกี่ยวกับอายะห์ {{ayahNumber}} ของซูเราะห์ {{surahName}}เข้าถึงแหล่งข้อมูลทางวิชาการที่เกี่ยวข้องกับโองการอัลกุรอานนี้",
-  "sahih-bukhari": "เศาะฮีฮ์ อัลบุคอรี",
-  "sahih-muslim": "เศาะฮีฮ์ มุสลิม",
+  "sahih-bukhari": "Al-Kafi",
+  "sahih-muslim": "Wasa’il al-Shia",
   "title": "หะดีษ {{surahName}} - {{ayahNumber}}"
 }

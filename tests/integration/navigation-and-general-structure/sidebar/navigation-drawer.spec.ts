@@ -156,7 +156,6 @@ const drawerLinks = [
   { text: 'About Us', href: '/about-us', target: '' },
 
   // More
-  { text: 'Developers', href: '/developers', target: '' },
   { text: 'Product Updates', href: '/product-updates', target: '' },
   { text: 'Feedback', href: 'https://feedback.quran.ir/', target: '_blank' },
   { text: 'Help', href: '/support', target: '' },
@@ -174,7 +173,8 @@ const drawerLinks = [
     target: '_blank',
   },
   { text: 'QuranReflect.com', href: 'https://quranreflect.com/', target: '_blank' },
-  { text: 'Sunnah.com', href: 'https://sunnah.com/', target: '_blank' },
+  { text: 'Thaqalayn.net', href: 'https://thaqalayn.net', target: '_blank' },
+  { text: 'Al-Islam.org', href: 'https://al-islam.org', target: '_blank' },
   { text: 'Nuqayah.com', href: 'https://nuqayah.com/', target: '_blank' },
   { text: 'Legacy.quran.ir', href: 'https://legacy.quran.ir', target: '_blank' },
   { text: 'Corpus.quran.ir', href: 'https://corpus.quran.ir', target: '_blank' },

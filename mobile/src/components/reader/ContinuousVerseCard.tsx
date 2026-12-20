@@ -303,7 +303,8 @@ export const ContinuousVerseCard: React.FC<ContinuousVerseCardProps> = React.mem
                 testID={`${testID}-translations-container`}
               >
                 {validTranslations.map(({ transId, transText, authorName }) => {
-                  const isLatin = transId === 131 || isLatinText(transText);
+                  const isLatin =
+                    transId === 860 || transId === 861 || transId === 131 || isLatinText(transText);
                   return (
                     <View
                       key={`translation-${transId}`}

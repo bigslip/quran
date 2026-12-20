@@ -166,6 +166,10 @@
   "create-my-goal": "Hedefimi Oluştur",
   "default-description": "Kuran, basit ve kolay bir arayüzde birçok dile çevrildi",
   "delete": "Sil",
+  "demo-banner": {
+    "title": "Demo Sürümü",
+    "description": "Bu, Quran.ir’in önizleme amaçlı demo sürümüdür. Bazı özellikler hâlâ geliştirme aşamasındadır."
+  },
   "developers": "Geliştiriciler",
   "display": "Görüntülemek",
   "donate": "Bağış Yapın",
@@ -485,7 +489,7 @@
   "share": "Paylaş",
   "share-quran-description-line-1": "Peygamber Efendimiz ﷺ buyurdu ki:",
   "share-quran-description-line-2": "“Benden bir ayet dahi olsa tebliğ edin.”",
-  "share-quran-description-line-3": "(Sahih-i Buhari 3461)",
+  "share-quran-description-line-3": "(Al-Kafi / Al-Amali)",
   "share-quran-title": "Kuran'ı paylaşın!",
   "shared": "Bağlantı panoya kopyalandı!",
   "show-arabic": "Arapça'yı göster",

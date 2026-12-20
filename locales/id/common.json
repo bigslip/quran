@@ -166,6 +166,10 @@
   "create-my-goal": "Buat Tujuan Saya",
   "default-description": "Al-Qur'an diterjemahkan ke dalam banyak bahasa dengan antarmuka yang sederhana dan mudah",
   "delete": "Hapus",
+  "demo-banner": {
+    "title": "Versi Demo",
+    "description": "Ini adalah versi demo Quran.ir untuk keperluan pratinjau. Beberapa fitur masih dalam pengembangan."
+  },
   "developers": "Pengembang",
   "display": "Tampilan",
   "donate": "Menyumbang",
@@ -384,7 +388,7 @@
   "popup": {
     "companion-title": "Sahabat Al Quran tercinta,",
     "footnote": "Donasi bulanan memungkinkan kami untuk tidak terlalu fokus pada penggalangan dana",
-    "subtitle": "“Tidak ada hari yang di dalamnya amal saleh lebih diridhai Allah daripada hari-hari ini.” [Al-Bukhari 969]",
+    "subtitle": "\"Worship and righteous deeds in the first ten days of Dhul-Hijjah hold immense virtue and reward\" [Wasa’il al-Shia / Bihar al-Anwar]",
     "text-1": "Kami berkomitmen untuk melayani dunia pengetahuan dan teknologi Qur'ani, selalu gratis.",
     "text-2": "Kesempatan emas untuk beramal terus-menerus (sadaqa jariyah). Berinvestasilah untuk akhirat Anda sebagai donatur bulanan (atau satu kali).",
     "title": "Menyumbang di Hari-hari Terbaik!"
@@ -485,7 +489,7 @@
   "share": "Membagikan",
   "share-quran-description-line-1": "Nabi ﷺ bersabda:",
   "share-quran-description-line-2": "'Sampaikanlah dariku, meskipun hanya satu ayat.'",
-  "share-quran-description-line-3": "(HR. Al-Bukhari 3461)",
+  "share-quran-description-line-3": "(Al-Kafi / Al-Amali)",
   "share-quran-title": "Bagikan Al-Quran!",
   "shared": "Tautan telah disalin ke papan klip!",
   "show-arabic": "Tampilkan bahasa Arab",

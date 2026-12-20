@@ -1,6 +1,72 @@
 {
   "translations": [
     {
+      "id": 860,
+      "name": "Ali Quli Qara’i",
+      "author_name": "Ali Quli Qara’i",
+      "slug": "en-ali-quli-qarai",
+      "language_name": "english",
+      "translated_name": {
+        "name": "Ali Quli Qara’i",
+        "language_name": "english"
+      }
+    },
+    {
+      "id": 861,
+      "name": "M. H. Shakir",
+      "author_name": "Mohammad Habib Shakir",
+      "slug": "en-shakir",
+      "language_name": "english",
+      "translated_name": {
+        "name": "M. H. Shakir",
+        "language_name": "english"
+      }
+    },
+    {
+      "id": 862,
+      "name": "Allamah Syed Zeeshan Haider Jawadi",
+      "author_name": "Syed Zeeshan Haider Jawadi",
+      "slug": "ur-jawadi",
+      "language_name": "urdu",
+      "translated_name": {
+        "name": "علامہ سید ذیشان حیدر جوادی",
+        "language_name": "urdu"
+      }
+    },
+    {
+      "id": 863,
+      "name": "Ayatollah Muhammad Hussain Najafi",
+      "author_name": "Muhammad Hussain Najafi",
+      "slug": "ur-najafi",
+      "language_name": "urdu",
+      "translated_name": {
+        "name": "آیت اللہ محمد حسین نجفی",
+        "language_name": "urdu"
+      }
+    },
+    {
+      "id": 864,
+      "name": "Raúl González Bórnez",
+      "author_name": "Raúl González Bórnez",
+      "slug": "es-bornez",
+      "language_name": "spanish",
+      "translated_name": {
+        "name": "Raúl González Bórnez",
+        "language_name": "spanish"
+      }
+    },
+    {
+      "id": 865,
+      "name": "Abdolmohammad Ayati",
+      "author_name": "Abdolmohammad Ayati",
+      "slug": "tg-ayati",
+      "language_name": "tajik",
+      "translated_name": {
+        "name": "Абдулмуҳаммад Оятӣ",
+        "language_name": "tajik"
+      }
+    },
+    {
       "id": 85,
       "name": "M.A.S. Abdel Haleem",
       "author_name": "Abdul Haleem",
@@ -63,17 +129,6 @@
       "language_name": "english",
       "translated_name": {
         "name": "M. Pickthall",
-        "language_name": "english"
-      }
-    },
-    {
-      "id": 79,
-      "name": "Abu Adel",
-      "author_name": "Abu Adel",
-      "slug": "ru-abu-adel",
-      "language_name": "russian",
-      "translated_name": {
-        "name": "Abu Adel",
         "language_name": "english"
       }
     },
@@ -155,28 +210,6 @@
       }
     },
     {
-      "id": 20,
-      "name": "Saheeh International",
-      "author_name": "Saheeh International",
-      "slug": "en-sahih-international",
-      "language_name": "english",
-      "translated_name": {
-        "name": "Saheeh International",
-        "language_name": "english"
-      }
-    },
-    {
-      "id": 203,
-      "name": "Al-Hilali & Khan",
-      "author_name": "Muhammad Taqi-ud-Din al-Hilali & Muhammad Muhsin Khan",
-      "slug": "",
-      "language_name": "english",
-      "translated_name": {
-        "name": "Al-Hilali & Khan",
-        "language_name": "english"
-      }
-    },
-    {
       "id": 234,
       "name": "Fatah Muhammad Jalandhari",
       "author_name": "Fatah Muhammad Jalandhari",
@@ -195,17 +228,6 @@
       "language_name": "english",
       "translated_name": {
         "name": "Transliteration",
-        "language_name": "english"
-      }
-    },
-    {
-      "id": 54,
-      "name": "Maulana Muhammad Junagarhi",
-      "author_name": "Maulana Muhammad Junagarhi",
-      "slug": "ur-junagarri",
-      "language_name": "urdu",
-      "translated_name": {
-        "name": "Maulana Muhammad Junagarhi",
         "language_name": "english"
       }
     },
@@ -254,28 +276,6 @@
       }
     },
     {
-      "id": 136,
-      "name": "Montada Islamic Foundation",
-      "author_name": "Montada Islamic Foundation",
-      "slug": null,
-      "language_name": "french",
-      "translated_name": {
-        "name": "Montada Islamic Foundation",
-        "language_name": "english"
-      }
-    },
-    {
-      "id": 135,
-      "name": "IslamHouse.com",
-      "author_name": "IslamHouse.com",
-      "slug": null,
-      "language_name": "persian",
-      "translated_name": {
-        "name": "IslamHouse.com",
-        "language_name": "english"
-      }
-    },
-    {
       "id": 139,
       "name": "Khawaja Mirof & Khawaja Mir",
       "author_name": "Khawaja Mirof & Khawaja Mir",
@@ -298,17 +298,6 @@
       }
     },
     {
-      "id": 134,
-      "name": "King Fahad Quran Complex",
-      "author_name": "King Fahad Quran Complex",
-      "slug": null,
-      "language_name": "indonesian",
-      "translated_name": {
-        "name": "King Fahad Quran Complex",
-        "language_name": "english"
-      }
-    },
-    {
       "id": 153,
       "name": "Hamza Roberto Piccardo",
       "author_name": "Hamza Roberto Piccardo",
@@ -316,61 +305,6 @@
       "language_name": "italian",
       "translated_name": {
         "name": "Hamza Roberto Piccardo",
-        "language_name": "english"
-      }
-    },
-    {
-      "id": 161,
-      "name": "Taisirul Quran",
-      "author_name": "Tawheed Publication",
-      "slug": "bn-taisirul-quran",
-      "language_name": "bengali",
-      "translated_name": {
-        "name": "Taisirul Quran",
-        "language_name": "english"
-      }
-    },
-    {
-      "id": 163,
-      "name": "Sheikh Mujibur Rahman",
-      "author_name": "Darussalaam Publication",
-      "slug": "bn-sheikh-mujibur-rahman",
-      "language_name": "bengali",
-      "translated_name": {
-        "name": "Sheikh Mujibur Rahman",
-        "language_name": "english"
-      }
-    },
-    {
-      "id": 162,
-      "name": "Rawai Al-bayan",
-      "author_name": "Bayaan Foundation",
-      "slug": "bn-rawai-al-bayan",
-      "language_name": "bengali",
-      "translated_name": {
-        "name": "Rawai Al-bayan",
-        "language_name": "english"
-      }
-    },
-    {
-      "id": 210,
-      "name": "Dar Al-Salam Center",
-      "author_name": "Dar Al-Salam Center",
-      "slug": null,
-      "language_name": "turkish",
-      "translated_name": {
-        "name": "Dar Al-Salam Center",
-        "language_name": "english"
-      }
-    },
-    {
-      "id": 211,
-      "name": "Dar Al-Salam Center",
-      "author_name": "Dar Al-Salam Center",
-      "slug": null,
-      "language_name": "tagalog",
-      "translated_name": {
-        "name": "Dar Al-Salam Center",
         "language_name": "english"
       }
     },
@@ -430,28 +364,6 @@
       }
     },
     {
-      "id": 140,
-      "name": "Montada Islamic Foundation",
-      "author_name": "Montada Islamic Foundation",
-      "slug": null,
-      "language_name": "spanish",
-      "translated_name": {
-        "name": "Montada Islamic Foundation",
-        "language_name": "english"
-      }
-    },
-    {
-      "id": 214,
-      "name": "Dar Al-Salam Center",
-      "author_name": "Dar Al-Salam Center",
-      "slug": null,
-      "language_name": "bosnian",
-      "translated_name": {
-        "name": "Dar Al-Salam Center",
-        "language_name": "english"
-      }
-    },
-    {
       "id": 227,
       "name": "Maulana Abder-Rahim ibn Muhammad",
       "author_name": "Maulana Abder-Rahim ibn Muhammad",
@@ -470,17 +382,6 @@
       "language_name": "marathi",
       "translated_name": {
         "name": "Muhammad Shafi’i Ansari",
-        "language_name": "english"
-      }
-    },
-    {
-      "id": 233,
-      "name": "Dar Al-Salam Center",
-      "author_name": "Dar Al-Salam Center",
-      "slug": null,
-      "language_name": "hebrew",
-      "translated_name": {
-        "name": "Dar Al-Salam Center",
         "language_name": "english"
       }
     },
@@ -551,17 +452,6 @@
       }
     },
     {
-      "id": 223,
-      "name": "Pioneers of Translation Center",
-      "author_name": "Pioneers of Translation Center",
-      "slug": null,
-      "language_name": "tajik",
-      "translated_name": {
-        "name": "Pioneers of Translation Center",
-        "language_name": "english"
-      }
-    },
-    {
       "id": 222,
       "name": "Khalifa Altay",
       "author_name": "Khalifa Altay",
@@ -569,17 +459,6 @@
       "language_name": "kazakh",
       "translated_name": {
         "name": "Khalifa Altay",
-        "language_name": "english"
-      }
-    },
-    {
-      "id": 220,
-      "name": "Ruwwad Center",
-      "author_name": "Translation Pioneers Center",
-      "slug": null,
-      "language_name": "vietnamese",
-      "translated_name": {
-        "name": "Translation Pioneers Center",
         "language_name": "english"
       }
     },
@@ -661,17 +540,6 @@
       }
     },
     {
-      "id": 45,
-      "name": "Russian Translation ( Elmir Kuliev )",
-      "author_name": "Elmir Kuliev",
-      "slug": "quran.ru.kuliev",
-      "language_name": "russian",
-      "translated_name": {
-        "name": "Russian Translation ( Elmir Kuliev )",
-        "language_name": "english"
-      }
-    },
-    {
       "id": 77,
       "name": "Turkish Translation(Diyanet)",
       "author_name": "Diyanet Isleri",
@@ -734,17 +602,6 @@
       "language_name": "portuguese",
       "translated_name": {
         "name": "Helmi Nasr",
-        "language_name": "english"
-      }
-    },
-    {
-      "id": 74,
-      "name": "Tajik",
-      "author_name": "AbdolMohammad Ayati",
-      "slug": "tg-ayati",
-      "language_name": "tajik",
-      "translated_name": {
-        "name": "Tajik",
         "language_name": "english"
       }
     },
@@ -958,28 +815,6 @@
       }
     },
     {
-      "id": 32,
-      "name": "Hausa Translation(Abubakar Gumi)",
-      "author_name": "Abubakar Mahmoud Gumi",
-      "slug": "quran.ha.abubakar",
-      "language_name": "hausa",
-      "translated_name": {
-        "name": "Hausa Translation(Abubakar Gumi)",
-        "language_name": "english"
-      }
-    },
-    {
-      "id": 108,
-      "name": "Ahl Al-Hadith Central Society of Nepal",
-      "author_name": "Ahl Al-Hadith Central Society of Nepal",
-      "slug": null,
-      "language_name": "nepali",
-      "translated_name": {
-        "name": "Ahl Al-Hadith Central Society of Nepal",
-        "language_name": "english"
-      }
-    },
-    {
       "id": 37,
       "name": "Malayalam Translation(Abdul Hameed and Kunhi)",
       "author_name": "Cheriyamundam Abdul Hameed and Kunhi Mohammed Parappoor",
@@ -1002,17 +837,6 @@
       }
     },
     {
-      "id": 51,
-      "name": "Thai Translatio (King Fahad Quran Complex)",
-      "author_name": "King Fahad Quran Complex",
-      "slug": "quran.th.quran.complex",
-      "language_name": "thai",
-      "translated_name": {
-        "name": "Thai Translatio (King Fahad Quran Complex)",
-        "language_name": "english"
-      }
-    },
-    {
       "id": 111,
       "name": "Ghali Apapur Apaghuna",
       "author_name": "Ghali Apapur Apaghuna",
@@ -1020,17 +844,6 @@
       "language_name": "oromo",
       "translated_name": {
         "name": "Ghali Apapur Apaghuna",
-        "language_name": "english"
-      }
-    },
-    {
-      "id": 115,
-      "name": "Abubakar Mahmood Jummi",
-      "author_name": "Abubakar Mahmood Jummi",
-      "slug": null,
-      "language_name": "hausa",
-      "translated_name": {
-        "name": "Abubakar Mahmood Jummi",
         "language_name": "english"
       }
     },
@@ -1134,28 +947,6 @@
       }
     },
     {
-      "id": 213,
-      "name": "Dr. Abu Bakr Muhammad Zakaria",
-      "author_name": "Dr. Abu Bakr Muhammad Zakaria",
-      "slug": null,
-      "language_name": "bengali",
-      "translated_name": {
-        "name": "Dr. Abu Bakr Muhammad Zakaria",
-        "language_name": "english"
-      }
-    },
-    {
-      "id": 199,
-      "name": "Noor International Center",
-      "author_name": "Noor International Center",
-      "slug": null,
-      "language_name": "spanish",
-      "translated_name": {
-        "name": "Noor International Center",
-        "language_name": "english"
-      }
-    },
-    {
       "id": 218,
       "name": "Saeed Sato",
       "author_name": "Saeed Sato",
@@ -1163,17 +954,6 @@
       "language_name": "japanese",
       "translated_name": {
         "name": "Saeed Sato",
-        "language_name": "english"
-      }
-    },
-    {
-      "id": 228,
-      "name": "Ruwwad Center",
-      "author_name": "Translation Pioneers Center",
-      "slug": null,
-      "language_name": "sinhala, sinhalese",
-      "translated_name": {
-        "name": "Translation Pioneers Center",
         "language_name": "english"
       }
     },
@@ -1328,17 +1108,6 @@
       "language_name": "bambara",
       "translated_name": {
         "name": "Suliman Kanti",
-        "language_name": "english"
-      }
-    },
-    {
-      "id": 779,
-      "name": "Rashid Maash",
-      "author_name": "Rashid Maash",
-      "slug": "fr-rashid-maash",
-      "language_name": "french",
-      "translated_name": {
-        "name": "Rashid Maash",
         "language_name": "english"
       }
     },

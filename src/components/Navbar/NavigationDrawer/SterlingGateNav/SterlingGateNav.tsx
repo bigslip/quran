@@ -17,12 +17,10 @@ import Button, { ButtonShape, ButtonSize, ButtonVariant } from '@/dls/Button/But
 import Link from '@/dls/Link/Link';
 import useGetContinueReadingUrl from '@/hooks/useGetContinueReadingUrl';
 import usePreventBodyScrolling from '@/hooks/usePreventBodyScrolling';
-import IconApps from '@/icons/apps.svg';
 import IconBookOpen from '@/icons/book-open.svg';
 import IconBookmarkFilled from '@/icons/bookmark_filled.svg';
 import IconChevronRight from '@/icons/chevron-right.svg';
 import IconClose from '@/icons/close.svg';
-import IconCode from '@/icons/code.svg';
 import IconDiamond from '@/icons/diamond.svg';
 import IconGlobe from '@/icons/globe.svg';
 import IconGraduationCap from '@/icons/graduation-cap.svg';
@@ -35,8 +33,6 @@ import { makeDonatePageUrl } from '@/utils/apiPaths';
 import { logButtonClick, logEvent } from '@/utils/eventLogger';
 import { getLocaleName } from '@/utils/locale';
 import {
-  APPS_URL,
-  DEVELOPERS_URL,
   getMyQuranNavigationUrl,
   LEARNING_PLANS_URL,
   RADIO_URL,
@@ -299,20 +295,6 @@ const SterlingGateNav: React.FC<SterlingGateNavProps> = ({
       href: RECITERS_URL,
       eventName: 'navigation_drawer_reciters',
       shape: '1',
-    },
-    {
-      title: t('quran-apps'),
-      icon: <IconApps />,
-      href: APPS_URL,
-      eventName: 'navigation_drawer_quran_apps',
-      shape: '2',
-    },
-    {
-      title: t('developers'),
-      icon: <IconCode />,
-      href: DEVELOPERS_URL,
-      eventName: 'navigation_drawer_developers',
-      shape: '3',
     },
   ];
 

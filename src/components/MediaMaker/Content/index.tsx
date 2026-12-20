@@ -1,6 +1,5 @@
 /* eslint-disable max-lines */
 /* eslint-disable i18next/no-literal-string */
-/* eslint-disable react/no-danger */
 /* eslint-disable no-unsafe-optional-chaining */
 import { useMemo } from 'react';
 
@@ -20,6 +19,7 @@ import { getChapterData } from '@/utils/chapter';
 import defaultChaptersData from '@/utils/media/defaultChaptersData.json';
 import { convertHexToRGBA } from '@/utils/media/helpers';
 import getPlainTranslationText from '@/utils/plainTranslationText';
+import { SafeHtml } from '@/utils/sanitizeHtml';
 
 type Props = React.HTMLAttributes<HTMLDivElement> & {
   verses: Verse[];
@@ -201,13 +201,12 @@ const MediaMakerContent: React.FC<Props> = ({
                         translationAlignment === Alignment.JUSTIFIED,
                     })}
                   >
-                    <div
+                    <SafeHtml
                       style={{ fontSize: translationFontScale * 10.1 }}
-                      dangerouslySetInnerHTML={{
-                        __html: getPlainTranslationText(
-                          `${translation.text} (${verse.chapterId}:${verse.verseNumber})`,
-                        ),
-                      }}
+                      profile="strictInline"
+                      html={getPlainTranslationText(
+                        `${translation.text} (${verse.chapterId}:${verse.verseNumber})`,
+                      )}
                     />
                   </div>
                 ))}

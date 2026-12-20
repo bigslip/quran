@@ -1,3 +1,4 @@
+/* eslint-disable max-lines, react-func/max-lines-per-function, no-console, no-empty, no-plusplus, no-await-in-loop, no-restricted-syntax, @typescript-eslint/naming-convention */
 import fs from 'fs/promises';
 import path from 'path';
 
@@ -120,7 +121,12 @@ const POPULAR_AYAHS = [
     key: '55:13',
     name: 'Fabiayyi Ala-i Rabbikuma Tukadhdhiban (Ar-Rahman 13)',
     arabic: 'فَبِأَيِّ آلَاءِ رَبِّكُمَا تُكَذِّبَانِ',
-    aliases: ['55:13', 'fabiayyi ala', 'which of the favors of your lord', 'فبأي آلاء ربكما تكذبان'],
+    aliases: [
+      '55:13',
+      'fabiayyi ala',
+      'which of the favors of your lord',
+      'فبأي آلاء ربكما تكذبان',
+    ],
   },
   {
     key: '59:22',
@@ -291,10 +297,22 @@ async function generateSearchIndex() {
       const pageData = JSON.parse(await fs.readFile(pagePath, 'utf-8'));
       for (const v of pageData.verses || []) {
         if (!versesMap.has(v.verse_key)) {
-          const textUthmani = v.text_uthmani ||
-            (v.words ? v.words.filter((w: any) => w.char_type_name === 'word').map((w: any) => w.text_uthmani).join(' ') : '');
-          const textImlaeiSimple = v.text_imlaei_simple ||
-            (v.words ? v.words.filter((w: any) => w.char_type_name === 'word').map((w: any) => w.text_imlaei_simple).join(' ') : '');
+          const textUthmani =
+            v.text_uthmani ||
+            (v.words
+              ? v.words
+                  .filter((w: any) => w.char_type_name === 'word')
+                  .map((w: any) => w.text_uthmani)
+                  .join(' ')
+              : '');
+          const textImlaeiSimple =
+            v.text_imlaei_simple ||
+            (v.words
+              ? v.words
+                  .filter((w: any) => w.char_type_name === 'word')
+                  .map((w: any) => w.text_imlaei_simple)
+                  .join(' ')
+              : '');
 
           versesMap.set(v.verse_key, {
             id: v.id,
@@ -340,15 +358,16 @@ async function generateSearchIndex() {
     } catch {}
   };
 
-  // Load English Translations (20 = Saheeh International, 84 = Taqi Usmani, 131)
-  await attachTranslation('20.json', 'enTranslation');
+  // Load English Translations (860 = Ali Quli Qara'i, 861 = Shakir, 84 = Taqi Usmani, 131)
+  await attachTranslation('860.json', 'enTranslation');
+  await attachTranslation('861.json', 'enTranslation');
   await attachTranslation('84.json', 'enTranslation');
   await attachTranslation('131.json', 'enTranslation');
 
-  // Load Persian Translations (135 = IslamHouse, 29 = Hussein Dari, 136)
-  await attachTranslation('135.json', 'faTranslation');
+  // Load Persian Translations (841 = Makarem Shirazi, 842 = Ansarian, 29 = Hussein Dari)
+  await attachTranslation('841.json', 'faTranslation');
+  await attachTranslation('842.json', 'faTranslation');
   await attachTranslation('29.json', 'faTranslation');
-  await attachTranslation('136.json', 'faTranslation');
 
   const versesArray = Array.from(versesMap.values());
 

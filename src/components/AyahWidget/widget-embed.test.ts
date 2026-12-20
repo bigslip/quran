@@ -54,4 +54,23 @@ describe('buildEmbedSnippet', () => {
 
     expect(snippet).toContain('clientId=Example+Site');
   });
+
+  it('rejects attribute injection in customSize width/height and escapes attributes', () => {
+    const preferences = {
+      ...INITIAL_PREFERENCES,
+      clientId: '" onload="alert(1)',
+      customSize: {
+        width: '100%" onmouseover="alert(1)',
+        height: '420px"><script>alert(1)</script>',
+      },
+    };
+
+    const snippet = buildEmbedSnippet(preferences, String(DEFAULTS.translationId));
+
+    expect(snippet).toContain('width="100%"');
+    expect(snippet).not.toContain('onmouseover=');
+    expect(snippet).not.toContain('<script>alert(1)</script>');
+    expect(snippet).not.toContain('onload="alert(1)');
+    expect(snippet).not.toContain('data-quran-embed-max-height');
+  });
 });

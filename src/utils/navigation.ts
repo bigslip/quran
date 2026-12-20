@@ -58,7 +58,8 @@ export const PROTECTED_ROUTES = [
 
 export const EXTERNAL_ROUTES = {
   QURAN_REFLECT: 'https://quranreflect.com',
-  SUNNAH: 'https://sunnah.com',
+  THAQALAYN: 'https://thaqalayn.net',
+  AL_ISLAM: 'https://al-islam.org',
   NUQAYAH: 'https://nuqayah.com',
   LEGACY_QURAN_COM: 'https://legacy.quran.ir',
   CORPUS_QURAN_COM: 'https://corpus.quran.ir',
@@ -102,10 +103,7 @@ export const getMyQuranNavigationUrl = (tab?: MyQuranTab): string =>
  * @param {string} chapterSlug
  * @returns {string}
  */
-export const getVerseNavigationUrlByVerseKey = (
-  verseKey: string,
-  chapterSlug?: string,
-): string => {
+export const getVerseNavigationUrlByVerseKey = (verseKey: string, chapterSlug?: string): string => {
   const [chapterId, verseNumber] = getVerseAndChapterNumbersFromKey(verseKey);
   return `/${chapterSlug || chapterId}/${verseNumber}`;
 };
@@ -117,10 +115,7 @@ export const getVerseNavigationUrlByVerseKey = (
  * @param {string} chapterSlug
  * @returns {string}
  */
-export const getSurahRangeNavigationUrlByVerseKey = (
-  key: string,
-  chapterSlug?: string,
-): string => {
+export const getSurahRangeNavigationUrlByVerseKey = (key: string, chapterSlug?: string): string => {
   const { surah, from, to } = getVerseNumberRangeFromKey(key);
   return `/${chapterSlug || surah}/${from}-${to}`;
 };
@@ -132,10 +127,7 @@ export const getSurahRangeNavigationUrlByVerseKey = (
  * @param {string} chapterSlug
  * @returns {string}
  */
-export const getChapterWithStartingVerseUrl = (
-  verseKey: string,
-  chapterSlug?: string,
-): string => {
+export const getChapterWithStartingVerseUrl = (verseKey: string, chapterSlug?: string): string => {
   const [chapterId, verseNumber] = getVerseAndChapterNumbersFromKey(verseKey);
   return `/${chapterSlug || chapterId}?${QueryParam.STARTING_VERSE}=${verseNumber}`;
 };

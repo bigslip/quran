@@ -88,12 +88,15 @@ export const getStaticProps: GetStaticProps = async ({ params, locale }) => {
       to: firstPageOfHizbLookup.to,
     });
     const metaData = { numberOfVerses };
-    hizbVersesResponse.metaData = metaData;
-    hizbVersesResponse.pagesLookup = pagesLookupResponse;
+    const enrichedHizbVersesResponse: VersesResponse = {
+      ...hizbVersesResponse,
+      metaData,
+      pagesLookup: pagesLookupResponse,
+    };
     return {
       props: {
         chaptersData,
-        hizbVerses: hizbVersesResponse,
+        hizbVerses: enrichedHizbVersesResponse,
       },
       revalidate: ONE_WEEK_REVALIDATION_PERIOD_SECONDS, // verses will be generated at runtime if not found in the cache, then cached for subsequent requests for 7 days.
     };

@@ -7,6 +7,7 @@ import { replaceBreaksWithSpans } from '../utility';
 import styles from './HadithContent.module.scss';
 
 import Language from '@/types/Language';
+import { SafeHtml } from '@/utils/sanitizeHtml';
 
 type HadithContentProps = {
   enBody?: string;
@@ -35,22 +36,22 @@ const HadithContent: React.FC<HadithContentProps> = ({ enBody, arBody }) => {
     <div className={styles.container}>
       <div className={styles.content}>
         {Language.AR !== lang && enBody && (
-          <div
+          <SafeHtml
             lang="en"
             className={styles.hadithBody}
-            // eslint-disable-next-line react/no-danger
-            dangerouslySetInnerHTML={{ __html: enTextContent }}
+            profile="strictInline"
+            html={enTextContent}
           />
         )}
 
         {arTextContent && (isArabicLanguage || showArabic) && (
-          <div
+          <SafeHtml
             data-lang="ar"
             lang="ar"
             dir="rtl"
             className={styles.hadithBody}
-            // eslint-disable-next-line react/no-danger
-            dangerouslySetInnerHTML={{ __html: arTextContent }}
+            profile="strictInline"
+            html={arTextContent}
           />
         )}
       </div>

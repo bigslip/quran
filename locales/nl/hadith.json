@@ -1,6 +1,6 @@
 {
   "description": "Ontdek authentieke Hadiths en overleveringen met betrekking tot Ayah {{ayahNumber}} van Soera {{surahName}}Raadpleeg wetenschappelijke tradities die verband houden met dit koranvers.",
-  "sahih-bukhari": "Sahih al-Bukhari",
-  "sahih-muslim": "Sahih Muslim",
+  "sahih-bukhari": "Al-Kafi",
+  "sahih-muslim": "Wasa’il al-Shia",
   "title": "Hadiths {{surahName}} - {{ayahNumber}}"
 }

@@ -166,6 +166,10 @@
   "create-my-goal": "Cipta Matlamat Saya",
   "default-description": "Al-Quran diterjemahkan ke dalam banyak bahasa melalui interface yang ringkas dan mudah",
   "delete": "Padam",
+  "demo-banner": {
+    "title": "Versi Demo",
+    "description": "Ini ialah versi demo Quran.ir untuk tujuan pratonton. Beberapa ciri masih dalam pembangunan."
+  },
   "developers": "Pemaju (Developers)",
   "display": "Paparan",
   "donate": "Derma",
@@ -384,7 +388,7 @@
   "popup": {
     "companion-title": "Sahabat Al-Quran yang dihormati,",
     "footnote": "Derma bulanan anda membantu mengurangkan usaha pengutipan dana kami sejurusnya melebihkan tumpuan pada program yang manfaat",
-    "subtitle": "“Tiada hari yang padanya amal soleh lebih diredhai Allah daripada hari-hari ini.” [Al-Bukhari 969]",
+    "subtitle": "\"Worship and righteous deeds in the first ten days of Dhul-Hijjah hold immense virtue and reward\" [Wasa’il al-Shia / Bihar al-Anwar]",
     "text-1": "Kami komited untuk memberi khidmat percuma dalam pengluasan pengetahuan dan teknologi pembelajaran al-Quran ke seantaro dunia.",
     "text-2": "Peluang sempurna untuk amal yang berterusan (Sadaqa Jariyah). Melabur di Akhirat anda sebagai penderma bulanan (atau sekali).",
     "title": "Berikan Semasa Hari-Hari Terbaik!"
@@ -485,7 +489,7 @@
   "share": "Kongsi",
   "share-quran-description-line-1": "Nabi ﷺ bersabda:",
   "share-quran-description-line-2": "'Sampaikanlah dariku, walau hanya satu ayat.'",
-  "share-quran-description-line-3": "(Bukhari 3461)",
+  "share-quran-description-line-3": "(Al-Kafi / Al-Amali)",
   "share-quran-title": "Kongsi Al-Quran!",
   "shared": "Pautan telah disalin ke papan keratan!",
   "show-arabic": "Tunjukkan Bahasa Arab",

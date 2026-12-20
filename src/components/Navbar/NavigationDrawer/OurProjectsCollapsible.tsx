@@ -50,9 +50,14 @@ const PROJECTS: ProjectItem[] = [
     eventName: 'navigation_drawer_project_quran_reflect',
   },
   {
-    title: 'Sunnah.com',
-    href: EXTERNAL_ROUTES.SUNNAH,
-    eventName: 'navigation_drawer_project_sunnah',
+    title: 'Thaqalayn.net',
+    href: EXTERNAL_ROUTES.THAQALAYN,
+    eventName: 'navigation_drawer_project_thaqalayn',
+  },
+  {
+    title: 'Al-Islam.org',
+    href: EXTERNAL_ROUTES.AL_ISLAM,
+    eventName: 'navigation_drawer_project_al_islam',
   },
   {
     title: 'Nuqayah.com',

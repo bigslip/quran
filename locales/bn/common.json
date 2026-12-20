@@ -166,6 +166,10 @@
   "create-my-goal": "আমার লক্ষ্য তৈরি করুন",
   "default-description": "একটি সহজ এবং সহজ ইন্টারফেসে কুরআন বহু ভাষায় অনুবাদ করা হয়েছে",
   "delete": "মুছে ফেলা",
+  "demo-banner": {
+    "title": "ডেমো সংস্করণ",
+    "description": "এটি প্রদর্শনের জন্য Quran.ir-এর একটি ডেমো সংস্করণ। কিছু বৈশিষ্ট্য এখনো নির্মাণাধীন রয়েছে।"
+  },
   "developers": "বিকাশকারীরা",
   "display": "প্রদর্শন",
   "donate": "দান করুন",
@@ -485,7 +489,7 @@
   "share": "শেয়ার করুন",
   "share-quran-description-line-1": "নবী সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম বলেছেন:",
   "share-quran-description-line-2": "'আমার পক্ষ থেকে পৌঁছে দাও, যদিও তা একটি আয়াতই হয়।'",
-  "share-quran-description-line-3": "(বুখারী ৩৪৬১)",
+  "share-quran-description-line-3": "(Al-Kafi / Al-Amali)",
   "share-quran-title": "কুরআন শেয়ার করুন!",
   "shared": "লিঙ্কটি ক্লিপবোর্ডে অনুলিপি করা হয়েছে!",
   "show-arabic": "আরবি প্রদর্শন করুন।",

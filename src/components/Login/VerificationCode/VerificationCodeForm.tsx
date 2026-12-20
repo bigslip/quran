@@ -10,8 +10,10 @@ import AuthHeader from '@/components/Login/AuthHeader';
 import styles from '@/components/Login/login.module.scss';
 import useAuthRedirect from '@/hooks/auth/useAuthRedirect';
 import SignUpRequest from '@/types/auth/SignUpRequest';
+import QueryParam from '@/types/QueryParam';
 import { signUp } from '@/utils/auth/authRequests';
 import { logFormSubmission } from '@/utils/eventLogger';
+import { normalizeQueryParam, resolveSafeRedirect } from '@/utils/url';
 
 interface Props extends React.HTMLAttributes<HTMLDivElement> {
   email: string;
@@ -53,7 +55,10 @@ const VerificationCodeForm: FC<Props> = ({
       onSuccess();
     } else {
       // Default behavior: redirect back or to home
-      redirectWithToken((router.query.redirect as string) || '/', response?.token);
+      const rawRedirect =
+        normalizeQueryParam(router.query.redirect) ||
+        normalizeQueryParam(router.query[QueryParam.REDIRECT_TO]);
+      redirectWithToken(resolveSafeRedirect(rawRedirect), response?.token);
     }
   };
 

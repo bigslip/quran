@@ -7,6 +7,70 @@ import { initialState as welcomeMessageInitialState } from './slices/welcomeMess
 import { consolidateWordByWordState, getDefaultWordByWordDisplay } from '@/utils/wordByWord';
 import { MushafLines, QuranFont, WordClickFunctionality } from 'types/QuranReader';
 
+const REMOVED_TRANSLATION_REMAP: Record<number, number> = {
+  16: 860,
+  20: 860,
+  32: 860,
+  45: 78,
+  51: 860,
+  54: 862,
+  74: 865,
+  79: 78,
+  108: 860,
+  115: 860,
+  134: 33,
+  135: 841,
+  136: 31,
+  140: 864,
+  161: 860,
+  162: 860,
+  163: 860,
+  199: 864,
+  203: 860,
+  210: 77,
+  211: 860,
+  213: 860,
+  214: 860,
+  220: 221,
+  223: 865,
+  228: 860,
+  233: 860,
+  779: 31,
+};
+
+const REMOVED_TAFSIR_SLUGS = new Set([
+  'tafisr-fathul-majid-bn',
+  'ar-tafsir-muyassar',
+  'bn-tafsir-ahsanul-bayaan',
+  'bn-tafsir-abu-bakr-zakaria',
+  'bn-tafseer-ibn-e-kaseer',
+  'ar-tafseer-al-saddi',
+  'ru-tafseer-al-saddi',
+]);
+
+const migrateRemovedReadingTranslation = (raw: unknown): string | undefined => {
+  if (typeof raw !== 'string') return undefined;
+  const numericId = Number(raw);
+  if (Number.isFinite(numericId) && REMOVED_TRANSLATION_REMAP[numericId] !== undefined) {
+    return String(REMOVED_TRANSLATION_REMAP[numericId]);
+  }
+  return raw;
+};
+
+const migrateSelectedTranslations = (raw: unknown): number[] => {
+  const current = Array.isArray(raw) ? raw : initialState.translations.selectedTranslations;
+  const migrated = Array.from(new Set(current.map((id) => REMOVED_TRANSLATION_REMAP[id] ?? id)));
+  return migrated.length > 0 ? migrated : initialState.translations.selectedTranslations;
+};
+
+const migrateSelectedTafsirs = (raw: unknown): string[] => {
+  const current = Array.isArray(raw) ? raw : initialState.tafsirs.selectedTafsirs;
+  const migrated = Array.from(
+    new Set(current.map((slug) => (REMOVED_TAFSIR_SLUGS.has(slug) ? 'fa-tafsir-nemouneh' : slug))),
+  );
+  return migrated.length > 0 ? migrated : initialState.tafsirs.selectedTafsirs;
+};
+
 export default {
   3: (state) => ({
     ...state,
@@ -387,4 +451,28 @@ export default {
       isQuranReaderFloatingBannerVisible: true,
     },
   }),
+  49: (state) => {
+    const migratedReadingTranslation = migrateRemovedReadingTranslation(
+      state?.readingPreferences?.selectedReadingTranslation,
+    );
+    return {
+      ...state,
+      translations: {
+        ...state.translations,
+        selectedTranslations: migrateSelectedTranslations(
+          state?.translations?.selectedTranslations,
+        ),
+      },
+      readingPreferences: {
+        ...state.readingPreferences,
+        ...(migratedReadingTranslation !== undefined && {
+          selectedReadingTranslation: migratedReadingTranslation,
+        }),
+      },
+      tafsirs: {
+        ...state.tafsirs,
+        selectedTafsirs: migrateSelectedTafsirs(state?.tafsirs?.selectedTafsirs),
+      },
+    };
+  },
 };

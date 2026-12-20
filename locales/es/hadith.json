@@ -1,6 +1,6 @@
 {
   "description": "Descubra hadices y narraciones auténticos relacionados con la aleya {{ayahNumber}} de la Sura {{surahName}}. Acceda a las tradiciones académicas relacionadas con este versículo coránico.",
-  "sahih-bukhari": "Sahih al-Bujari",
-  "sahih-muslim": "Sahih Muslim",
+  "sahih-bukhari": "Al-Kafi",
+  "sahih-muslim": "Wasa’il al-Shia",
   "title": "Hadices {{surahName}} - {{ayahNumber}}"
 }

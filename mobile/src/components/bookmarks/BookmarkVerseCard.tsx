@@ -128,10 +128,10 @@ export const BookmarkVerseCard: React.FC<BookmarkVerseCardProps> = React.memo(
         if (selectedTranslationIds.includes(842) && bookmark.translation_fa_ansarian) {
           list.push({ id: 842, title: 'حسین انصاریان', text: bookmark.translation_fa_ansarian });
         }
-        if (selectedTranslationIds.includes(131) && bookmark.translation_en_saheeh) {
+        if (selectedTranslationIds.includes(860) && bookmark.translation_en_saheeh) {
           list.push({
-            id: 131,
-            title: 'Saheeh International',
+            id: 860,
+            title: "Ali Quli Qara'i",
             text: bookmark.translation_en_saheeh,
           });
         }
@@ -161,8 +161,8 @@ export const BookmarkVerseCard: React.FC<BookmarkVerseCardProps> = React.memo(
           list.push({ id: 842, title: 'حسین انصاریان', text: bookmark.translation_fa_ansarian });
         } else if (bookmark.translation_en_saheeh) {
           list.push({
-            id: 131,
-            title: 'Saheeh International',
+            id: 860,
+            title: "Ali Quli Qara'i",
             text: bookmark.translation_en_saheeh,
           });
         }
@@ -305,7 +305,8 @@ export const BookmarkVerseCard: React.FC<BookmarkVerseCardProps> = React.memo(
             testID={`${testID}-translations`}
           >
             {translations.map((item) => {
-              const isLatin = item.id === 131 || isLatinText(item.text);
+              const isLatin =
+                item.id === 860 || item.id === 861 || item.id === 131 || isLatinText(item.text);
               return (
                 <View key={`trans-${item.id}`} style={styles.translationBlock}>
                   {showTranslatorChips ? (

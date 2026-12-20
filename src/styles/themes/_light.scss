@@ -46,6 +46,7 @@
   --color-primary: #0284c7;
   --color-primary-subtle: rgba(2, 132, 199, 0.1);
   --color-primary-gradient: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  --color-on-primary: #ffffff;
   --color-secondary-gradient: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
   --color-accent-gold: #b45309;
   --color-accent-gold-rich: #d97706;
@@ -172,4 +173,29 @@
   --color-sanctuary-petal-tag-makkah-bg: rgba(217, 119, 6, 0.14);
   --color-sanctuary-petal-tag-madinah: #047857;
   --color-sanctuary-petal-tag-madinah-bg: rgba(4, 120, 87, 0.14);
+
+  // Hero Pattern Tokens (Light Mode Tone-on-Tone Whisper)
+  --hero-radial-bg: radial-gradient(100% 100% at 0% 0%, #ffffff 0%, #f1f5f9 100%);
+  --hero-radial-mask: none;
+  --hero-radial-opacity: 1;
+  --hero-streak-bg: linear-gradient(rgba(2, 132, 199, 0.08) 0%, rgba(255, 255, 255, 0) 100%);
+  --hero-streak-opacity: 0.12;
+  --hero-gold-streak-bg: linear-gradient(rgba(180, 83, 9, 0.08) 0%, rgba(255, 255, 255, 0) 100%);
+  --hero-gold-streak-opacity: 0.1;
+  --hero-emerald-streak-bg: linear-gradient(
+    rgba(2, 132, 199, 0.06) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  --hero-emerald-streak-opacity: 0.08;
+  --hero-dot-matrix-bg: radial-gradient(
+    circle at 1px 1px,
+    rgba(15, 23, 42, 0.25) 1px,
+    transparent 0
+  );
+  --hero-dot-matrix-opacity: 0.08;
+  --hero-radial-highlight-bg: radial-gradient(
+    circle at 50% 0%,
+    rgba(2, 132, 199, 0.05) 0%,
+    transparent 70%
+  );
 }

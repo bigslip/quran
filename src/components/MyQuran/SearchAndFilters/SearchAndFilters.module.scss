@@ -123,23 +123,24 @@
   @extend .controlButton;
   background: var(--color-primary-gradient, linear-gradient(135deg, #00f2fe 0%, #4facfe 100%));
   border-color: transparent;
-  color: #070a13;
+  color: var(--color-on-primary);
   font-weight: var(--font-weight-bold);
   box-shadow: 0 0 16px var(--color-primary-subtle, rgba(0, 242, 254, 0.2));
 
   .controlIcon {
-    color: #070a13;
+    color: var(--color-on-primary);
   }
 
   &:hover {
+    background: var(--color-primary-gradient, linear-gradient(135deg, #00f2fe 0%, #4facfe 100%));
     filter: brightness(1.15);
     border-color: transparent;
-    color: #070a13;
+    color: var(--color-on-primary);
     transform: translateY(-1px);
     box-shadow: 0 0 24px var(--color-primary, rgba(0, 242, 254, 0.4));
 
     .controlIcon {
-      color: #070a13;
+      color: var(--color-on-primary);
     }
   }
 }

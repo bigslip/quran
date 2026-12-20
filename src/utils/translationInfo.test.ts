@@ -1,3 +1,4 @@
+/* eslint-disable react-func/max-lines-per-function */
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -89,22 +90,22 @@ describe('translationInfo', () => {
       expect(getTranslationNativeName(taji)).toBe('حسین تاجی کله‌داری');
     });
 
-    it('returns native translator name for Russian', () => {
+    it('returns native translator name for English Shia translation', () => {
       const translation: AvailableTranslation = {
-        id: 45,
-        name: 'Russian Translation ( Elmir Kuliev )',
-        languageName: 'russian',
+        id: 860,
+        name: "Ali Quli Qara'i",
+        languageName: 'english',
       };
-      expect(getTranslationNativeName(translation)).toBe('Эльмир Кулиев');
+      expect(getTranslationNativeName(translation)).toBe("Ali Quli Qara'i");
     });
 
-    it('returns native translator name for Urdu', () => {
+    it('returns native translator name for Urdu Shia translation', () => {
       const translation: AvailableTranslation = {
-        id: 54,
-        name: 'Maulana Muhammad Junagarhi',
+        id: 862,
+        name: 'Allamah Syed Zeeshan Haider Jawadi',
         languageName: 'urdu',
       };
-      expect(getTranslationNativeName(translation)).toBe('مولانا محمد جوناگڑھی');
+      expect(getTranslationNativeName(translation)).toBe('علامہ سید ذیشان حیدر جوادی');
     });
 
     it('returns fallback for unmapped ID', () => {

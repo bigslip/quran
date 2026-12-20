@@ -3,8 +3,8 @@ import DEFAULT_SETTINGS, { DefaultSettings } from '../defaultSettings';
 import Language from '@/types/Language';
 import { QuranFont } from '@/types/QuranReader';
 
-const DEFAULT_TRANSLATION = 158; // Bayan Ul Quran
-const DEFAULT_TAFSIR = 'tafseer-ibn-e-kaseer-urdu'; // Bayan ul Quran
+const DEFAULT_TRANSLATION = 862; // Allamah Syed Zeeshan Haider Jawadi
+const DEFAULT_TAFSIR = 'fa-tafsir-nemouneh'; // Tafsir Nemuneh
 
 export default {
   ...DEFAULT_SETTINGS,

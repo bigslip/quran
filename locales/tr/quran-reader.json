@@ -88,7 +88,7 @@
     "title": "İlerlemenizi Kaydedin"
   },
   "hadith": {
-    "notice": "Sadece Kur'an ayetlerine açıkça atıfta bulunan hadisler dahil edilmiştir ve bu seçki kapsamlı değildir. Rivayetler, Sunnah.com aracılığıyla alıntılanan <0>Sahih el-Buhari</0> ve <1>Sahih Müslim</1>'den seçilen ayetlerle eşleşecek şekilde derlenmiştir.",
+    "notice": "Only hadith that explicitly reference Quranic verses are included, and this selection is not exhaustive. Narrations are curated from <0>Al-Kafi</0> and <1>Wasa’il al-Shia</1> via Thaqalayn.net.",
     "title": "Hadis"
   },
   "hizb-beginning": "Hizb'in Başlangıcı",

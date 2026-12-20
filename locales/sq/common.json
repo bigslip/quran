@@ -166,6 +166,10 @@
   "create-my-goal": "Krijo Qëllimin Tim",
   "default-description": "Kurani i përkthyer në shumë gjuhë në një ndërfaqe të thjeshtë dhe të lehtë",
   "delete": "Fshije",
+  "demo-banner": {
+    "title": "Versioni Demo",
+    "description": "Ky është një version demo i Quran.ir për qëllime parapamjeje. Disa veçori janë ende në zhvillim."
+  },
   "developers": "Zhvilluesit",
   "display": "Ekrani",
   "donate": "Dhuroni",
@@ -485,7 +489,7 @@
   "share": "Shpërndaje",
   "share-quran-description-line-1": "Profeti ﷺ tha:",
   "share-quran-description-line-2": "'Transmetoje nga unë, qoftë edhe një ajet i vetëm.'",
-  "share-quran-description-line-3": "(Buhariu 3461)",
+  "share-quran-description-line-3": "(Al-Kafi / Al-Amali)",
   "share-quran-title": "Shpërndaje Kuranin!",
   "shared": "Lidhja është kopjuar në kujtesë!",
   "show-arabic": "Shfaq arabishten",

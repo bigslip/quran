@@ -1,4 +1,3 @@
-/* eslint-disable react/no-danger */
 import React from 'react';
 
 import { Action } from '@reduxjs/toolkit';
@@ -17,6 +16,7 @@ import {
   decreaseTafsirFontScale,
 } from '@/redux/slices/QuranReader/styles';
 import { logValueChange } from '@/utils/eventLogger';
+import { SafeHtml } from '@/utils/sanitizeHtml';
 import PreferenceGroup from 'types/auth/PreferenceGroup';
 
 type TafsirTextProps = {
@@ -107,11 +107,12 @@ const TafsirText: React.FC<TafsirTextProps> = ({
           </SpinnerContainer>
         </div>
       )}
-      <div
+      <SafeHtml
         className={`${styles.text} ${FONT_SIZE_CLASS_MAP[tafsirFontScale]}`}
         dir={direction}
         lang={languageCode}
-        dangerouslySetInnerHTML={{ __html: text }}
+        profile="richText"
+        html={text}
       />
     </>
   );

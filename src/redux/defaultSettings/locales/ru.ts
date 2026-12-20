@@ -1,7 +1,7 @@
 import DEFAULT_SETTINGS, { DefaultSettings } from '../defaultSettings';
 
-const DEFAULT_TRANSLATION = 45; // Elmir Kuliev
-const DEFAULT_TAFSIR = 'ru-tafseer-al-saddi'; // Russian Tafseer Al Saddi
+const DEFAULT_TRANSLATION = 78; // Ministry of Awqaf, Egypt
+const DEFAULT_TAFSIR = 'fa-tafsir-nemouneh'; // Tafsir Nemuneh
 
 export default {
   ...DEFAULT_SETTINGS,

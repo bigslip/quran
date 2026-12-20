@@ -93,12 +93,15 @@ export const getStaticProps: GetStaticProps = async ({ params, locale }) => {
     });
 
     const metaData = { numberOfVerses };
-    rubVersesResponse.metaData = metaData;
-    rubVersesResponse.pagesLookup = pagesLookupResponse;
+    const enrichedRubVersesResponse: VersesResponse = {
+      ...rubVersesResponse,
+      metaData,
+      pagesLookup: pagesLookupResponse,
+    };
     return {
       props: {
         chaptersData,
-        rubVerses: rubVersesResponse,
+        rubVerses: enrichedRubVersesResponse,
       },
       revalidate: ONE_WEEK_REVALIDATION_PERIOD_SECONDS, // verses will be generated at runtime if not found in the cache, then cached for subsequent requests for 7 days.
     };

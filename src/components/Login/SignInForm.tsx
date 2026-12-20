@@ -1,7 +1,6 @@
 import { FC, useState } from 'react';
 
 import classNames from 'classnames';
-
 import useTranslation from 'next-translate/useTranslation';
 
 import AuthInput from './AuthInput';
@@ -20,6 +19,7 @@ import { FormFieldType } from '@/types/FormField';
 import { signIn } from '@/utils/auth/authRequests';
 import { logFormSubmission } from '@/utils/eventLogger';
 import { getForgotPasswordNavigationUrl } from '@/utils/navigation';
+import { resolveSafeRedirect } from '@/utils/url';
 
 interface FormData {
   email: string;
@@ -35,11 +35,10 @@ const SignInForm: FC<Props> = ({ redirect, className, ...props }) => {
   const { redirectWithToken } = useAuthRedirect();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-
   const formFields: FormBuilderFormField[] = [
     {
       ...getEmailField(t),
-      customRender: (props) => <AuthInput {...props} id="email" htmlType="email" />,
+      customRender: (fieldProps) => <AuthInput {...fieldProps} id="email" htmlType="email" />,
       errorClassName: styles.errorText,
       containerClassName: styles.inputContainer,
     },
@@ -71,7 +70,7 @@ const SignInForm: FC<Props> = ({ redirect, className, ...props }) => {
         return getFormErrors(t, ErrorType.API, errors);
       }
 
-      redirectWithToken(redirect || '/', response?.token);
+      redirectWithToken(resolveSafeRedirect(redirect), response?.token);
       return undefined;
     } catch (error) {
       setIsSubmitting(false);
@@ -79,7 +78,7 @@ const SignInForm: FC<Props> = ({ redirect, className, ...props }) => {
     }
   };
 
-  const renderAction = (props) => (
+  const renderAction = (buttonProps) => (
     <>
       <Link
         href={getForgotPasswordNavigationUrl()}
@@ -90,7 +89,7 @@ const SignInForm: FC<Props> = ({ redirect, className, ...props }) => {
       </Link>
 
       <Button
-        {...props}
+        {...buttonProps}
         block
         size={ButtonSize.Small}
         shape={ButtonShape.Pill}

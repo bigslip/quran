@@ -1,8 +1,9 @@
-import { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 
 import { useRouter } from 'next/router';
 import useTranslation from 'next-translate/useTranslation';
 import { useSelector } from 'react-redux';
+import { KeyedMutator } from 'swr';
 import useSWRImmutable from 'swr/immutable';
 
 import { getTranslationViewRequestKey, verseFetcher } from '@/components/QuranReader/api';
@@ -11,11 +12,11 @@ import { selectIsPersistGateHydrationComplete } from '@/redux/slices/persistGate
 import QuranReaderStyles from '@/redux/types/QuranReaderStyles';
 import { VersesResponse } from '@/types/ApiResponses';
 import { Mushaf, QuranReaderDataType } from '@/types/QuranReader';
-import Verse from 'types/Verse';
 import { STATIC_DEDUPING_INTERVAL } from '@/utils/api';
 import { makeBookmarksRangeUrl } from '@/utils/auth/apiPaths';
 import { isLoggedIn } from '@/utils/auth/login';
 import { getPageNumberFromIndexAndPerPage } from '@/utils/number';
+import Verse from 'types/Verse';
 
 interface QuranReaderParams {
   quranReaderDataType: QuranReaderDataType;
@@ -26,14 +27,18 @@ interface QuranReaderParams {
   quranReaderStyles: QuranReaderStyles;
   mushafId: Mushaf;
   selectedTranslations: number[];
-  setApiPageToVersesMap: (data: Record<number, Verse[]>) => void;
+  setApiPageToVersesMap: React.Dispatch<React.SetStateAction<Record<number, Verse[]>>>;
   verseIdx: number;
 }
 
 interface UseDedupedFetchVerseResult {
   verse: Verse | null;
   firstVerseInPage: Verse | null;
+  isFirstVerseInPage: boolean;
   bookmarksRangeUrl: string | null;
+  error: Error | undefined;
+  isValidating: boolean;
+  mutate: KeyedMutator<Verse[]>;
 }
 
 /**
@@ -129,7 +134,12 @@ const useDedupedFetchVerse = ({
       })
     : null;
 
-  const { data: verses } = useSWRImmutable(requestKey, verseFetcher, {
+  const {
+    data: verses,
+    error,
+    isValidating,
+    mutate,
+  } = useSWRImmutable<Verse[], Error>(requestKey, verseFetcher, {
     fallbackData: shouldUseInitialData ? initialData.verses : undefined,
     dedupingInterval: STATIC_DEDUPING_INTERVAL,
   });
@@ -140,7 +150,6 @@ const useDedupedFetchVerse = ({
 
   useEffect(() => {
     if (effectiveVerses) {
-      // @ts-ignore
       setApiPageToVersesMap((prevMushafPageToVersesMap: Record<number, Verse[]>) => {
         if (prevMushafPageToVersesMap[pageNumber] === effectiveVerses) {
           return prevMushafPageToVersesMap;
@@ -168,7 +177,11 @@ const useDedupedFetchVerse = ({
   return {
     verse,
     firstVerseInPage: effectiveVerses ? effectiveVerses[0] : null,
+    isFirstVerseInPage: idxInPage === 0,
     bookmarksRangeUrl,
+    error,
+    isValidating,
+    mutate,
   };
 };
 

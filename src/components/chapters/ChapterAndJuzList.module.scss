@@ -345,14 +345,14 @@
 
   &.activePill {
     background: var(--color-primary-gradient, var(--color-primary));
-    color: var(--color-text-white);
+    color: var(--color-on-primary);
     font-weight: var(--font-weight-bold);
     border-color: transparent;
     box-shadow: 0 4px 16px var(--color-primary-subtle), var(--color-glow-subtle);
 
     &:hover {
       opacity: 0.95;
-      color: var(--color-text-white);
+      color: var(--color-on-primary);
       transform: translateY(-1px);
     }
   }
@@ -413,7 +413,7 @@
   padding-inline: var(--spacing-large-px);
   border-radius: var(--border-radius-pill);
   background: var(--color-primary-gradient, var(--color-primary));
-  color: var(--color-text-white);
+  color: var(--color-on-primary);
   font-weight: var(--font-weight-bold);
   font-size: var(--font-size-small-px);
   border: none;

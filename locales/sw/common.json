@@ -166,6 +166,10 @@
   "create-my-goal": "Unda Lengo Langu",
   "default-description": "Qur'ani iliyotarjumiwa katika lugha nyingi katika kiolesura rahisi na ya kawaida",
   "delete": "Futa",
+  "demo-banner": {
+    "title": "Toleo la Majaribio (Demo)",
+    "description": "Hili ni toleo la majaribio la Quran.ir kwa ajili ya hakiki. Baadhi ya vipengele bado vinatengenezwa."
+  },
   "developers": "Watengenezaji",
   "display": "Onyesho",
   "donate": "Changia",
@@ -485,7 +489,7 @@
   "share": "Shiriki",
   "share-quran-description-line-1": "Amesema Mtume ﷺ:",
   "share-quran-description-line-2": "'Fikisha kutoka kwangu, hata kama ni Aya moja.'",
-  "share-quran-description-line-3": "(Bukhari 3461)",
+  "share-quran-description-line-3": "(Al-Kafi / Al-Amali)",
   "share-quran-title": "Shiriki Qur'ani!",
   "shared": "Kiungo kimenakiliwa kwenye ubao wa kunakili!",
   "show-arabic": "Onyesha Kiarabu",

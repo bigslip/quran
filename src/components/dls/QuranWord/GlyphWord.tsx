@@ -1,4 +1,3 @@
-/* eslint-disable react/no-danger */
 import React from 'react';
 
 import classNames from 'classnames';
@@ -82,15 +81,6 @@ const GlyphWord = ({
 
   return (
     <span
-      dangerouslySetInnerHTML={{
-        __html: `${addExtraSpace ? ` ` : ``}${getWordText(
-          qpcUthmaniHafs,
-          textCodeV1,
-          textCodeV2,
-          font,
-          isFontLoaded,
-        )}`,
-      }}
       data-font-scale={quranTextFontScale}
       data-font={font}
       className={classNames(className, styles.styledWord, {
@@ -103,10 +93,18 @@ const GlyphWord = ({
       })}
       style={{
         ...style,
-        ...(isFontLoaded && { fontFamily: getFontFaceNameForPage(font, pageNumber) })
+        ...(isFontLoaded && { fontFamily: getFontFaceNameForPage(font, pageNumber) }),
       }}
       {...props}
-    />
+    >
+      {`${addExtraSpace ? ' ' : ''}${getWordText(
+        qpcUthmaniHafs,
+        textCodeV1,
+        textCodeV2,
+        font,
+        isFontLoaded,
+      )}`}
+    </span>
   );
 };
 export default React.memo(GlyphWord);

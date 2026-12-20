@@ -166,6 +166,10 @@
   "create-my-goal": "Crea mi meta",
   "default-description": "El Corán traducido a muchos idiomas en una interfaz sencilla y fácil de usar",
   "delete": "Borrar",
+  "demo-banner": {
+    "title": "Versión de demostración",
+    "description": "Esta es una versión de demostración de Quran.ir para vista previa. Algunas funciones aún están en desarrollo."
+  },
   "developers": "Desarrolladores",
   "display": "Mostrar",
   "donate": "Donar",
@@ -485,7 +489,7 @@
   "share": "Compartir",
   "share-quran-description-line-1": "El Profeta ﷺ dijo:",
   "share-quran-description-line-2": "'Transmítelo de mí, aunque sea un solo verso.'",
-  "share-quran-description-line-3": "(Bujari 3461)",
+  "share-quran-description-line-3": "(Al-Kafi / Al-Amali)",
   "share-quran-title": "¡Comparte el Corán!",
   "shared": "¡El enlace ha sido copiado al portapapeles!",
   "show-arabic": "Mostrar árabe",

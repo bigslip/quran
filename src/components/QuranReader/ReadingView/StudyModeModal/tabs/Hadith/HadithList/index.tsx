@@ -15,8 +15,10 @@ import useInfiniteScroll from '@/hooks/useInfiniteScroll';
 import { HadithReference } from '@/types/Hadith';
 import Language from '@/types/Language';
 
-const getSunnahUrl = (collection: string, hadithNumber: string) => {
-  return `https://www.sunnah.com/${collection}:${hadithNumber}`;
+const getThaqalaynUrl = (collection: string, hadithNumber: string) => {
+  return `https://thaqalayn.net/search?q=${encodeURIComponent(
+    `${collection} ${hadithNumber}`.trim(),
+  )}`;
 };
 
 type HadithListProps = {
@@ -62,8 +64,8 @@ const HadithList: React.FC<HadithListProps> = ({
                 key={0}
                 target="_blank"
                 rel="noopener noreferrer"
-                href="https://sunnah.com/bukhari/about"
-                aria-label={t('hadith:sahih-bukhari', { defaultValue: 'Sahih al-Bukhari' })}
+                href="https://thaqalayn.net/"
+                aria-label={t('hadith:sahih-bukhari', { defaultValue: 'Al-Kafi' })}
               />
             ),
             1: (
@@ -71,8 +73,8 @@ const HadithList: React.FC<HadithListProps> = ({
                 key={1}
                 target="_blank"
                 rel="noopener noreferrer"
-                href="https://sunnah.com/muslim/about"
-                aria-label={t('hadith:sahih-muslim', { defaultValue: 'Sahih Muslim' })}
+                href="https://al-islam.org/"
+                aria-label={t('hadith:sahih-muslim', { defaultValue: "Wasa'il al-Shia" })}
               />
             ),
           }}
@@ -89,7 +91,7 @@ const HadithList: React.FC<HadithListProps> = ({
                 <a
                   target="_blank"
                   rel="noopener noreferrer"
-                  href={getSunnahUrl(hadith.collection, firstHadithNumber?.link ?? '')}
+                  href={getThaqalaynUrl(hadith.collection, firstHadithNumber?.link ?? '')}
                   className={styles.link}
                 >
                   {hadith.name}{' '}
@@ -101,7 +103,7 @@ const HadithList: React.FC<HadithListProps> = ({
                     key={hadithNumber.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    href={getSunnahUrl(hadith.collection, hadithNumber.link)}
+                    href={getThaqalaynUrl(hadith.collection, hadithNumber.link)}
                     className={classNames(styles.link, styles.number)}
                   >
                     {hadithNumber.localized}

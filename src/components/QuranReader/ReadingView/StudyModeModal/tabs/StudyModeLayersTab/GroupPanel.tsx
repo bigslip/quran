@@ -10,6 +10,7 @@ import IconContainer from '@/dls/IconContainer/IconContainer';
 import ChevronDownIcon from '@/icons/chevron-down.svg';
 import CloseIcon from '@/icons/close.svg';
 import { LayeredTranslationGroup } from '@/types/LayeredTranslation';
+import { SafeHtml } from '@/utils/sanitizeHtml';
 
 interface GroupPanelProps {
   group: LayeredTranslationGroup;
@@ -69,10 +70,11 @@ const GroupPanel: React.FC<GroupPanelProps> = ({
               onClick={() => onOptionSelect(option.optionKey)}
             >
               <span className={styles.optionIndex}>{option.position}</span>
-              <span
+              <SafeHtml
+                as="span"
                 className={styles.optionText}
-                // eslint-disable-next-line react/no-danger
-                dangerouslySetInnerHTML={{ __html: optionHtml }}
+                profile="strictInline"
+                html={optionHtml}
               />
             </button>
           );
@@ -98,12 +100,12 @@ const GroupPanel: React.FC<GroupPanelProps> = ({
           </button>
 
           {isExplanationOpen && (
-            <div
+            <SafeHtml
               className={styles.explanationText}
               onClick={onTextClicked}
               role="presentation"
-              // eslint-disable-next-line react/no-danger
-              dangerouslySetInnerHTML={{ __html: group.explanationHtml }}
+              profile="strictInline"
+              html={group.explanationHtml}
             />
           )}
         </div>

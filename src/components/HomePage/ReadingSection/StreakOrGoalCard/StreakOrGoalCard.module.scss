@@ -51,7 +51,7 @@
 
 .customGoalButton {
   background: var(--color-primary-gradient);
-  color: #070a13;
+  color: var(--color-on-primary);
   font-weight: var(--font-weight-bold);
   border-radius: var(--border-radius-pill);
   box-shadow: 0 0 16px var(--color-primary-subtle);
@@ -72,12 +72,12 @@
 
   svg {
     path {
-      fill: #070a13;
+      fill: var(--color-on-primary);
     }
   }
 
   &:hover {
-    color: #070a13;
+    color: var(--color-on-primary);
     filter: brightness(1.15);
     box-shadow: 0 0 24px var(--color-primary);
   }

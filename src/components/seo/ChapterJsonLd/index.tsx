@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import React from 'react';
 
 import Head from 'next/head';
@@ -11,13 +12,28 @@ interface ChapterJsonLdProps {
   currentPath: string;
 }
 
+const HOME_LABELS: Record<string, string> = {
+  fa: 'صفحه اصلی',
+  ar: 'الرئيسية',
+};
+
+const serializeJsonLd = (data: unknown): string =>
+  JSON.stringify(data)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+
 const ChapterJsonLd: React.FC<ChapterJsonLdProps> = ({ chapter, lang, currentPath }) => {
   const chapterId = Number(chapter?.id || 1);
   const transliterated = chapter?.transliteratedName || '';
   const translated = (chapter?.translatedName as string) || '';
   const arabic = chapter?.nameArabic || '';
-  const canonicalUrl = `https://quran.ir${currentPath.startsWith('/') ? currentPath : `/${currentPath}`}`;
+  const normalizedPath = `/${currentPath.replace(/^\/+/, '')}`;
+  const canonicalUrl = `https://quran.ir${normalizedPath}`;
   const audioUrl = getChapterAudioUrl(chapterId, 7); // Default reciter Mishari Rashid al-Afasy (ID 7)
+  const homeLabel = HOME_LABELS[lang] || 'Home';
 
   const schemaGraph = {
     '@context': 'https://schema.org',
@@ -28,13 +44,14 @@ const ChapterJsonLd: React.FC<ChapterJsonLdProps> = ({ chapter, lang, currentPat
           {
             '@type': 'ListItem',
             position: 1,
-            name: lang === 'fa' ? 'صفحه اصلی' : lang === 'ar' ? 'الرئيسية' : 'Home',
+            name: homeLabel,
             item: `https://quran.ir${lang === 'en' ? '' : `/${lang}`}`,
           },
           {
             '@type': 'ListItem',
             position: 2,
-            name: lang === 'fa' ? `سوره ${translated || transliterated}` : `Surah ${transliterated}`,
+            name:
+              lang === 'fa' ? `سوره ${translated || transliterated}` : `Surah ${transliterated}`,
             item: canonicalUrl,
           },
         ],
@@ -67,7 +84,8 @@ const ChapterJsonLd: React.FC<ChapterJsonLdProps> = ({ chapter, lang, currentPat
     <Head>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaGraph) }}
+        // eslint-disable-next-line react/no-danger -- JSON-LD serialized and escaped via serializeJsonLd
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(schemaGraph) }}
         key={`chapter-jsonld-${chapterId}`}
       />
     </Head>

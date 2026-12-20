@@ -1,3 +1,4 @@
+/* eslint-disable max-lines, @typescript-eslint/naming-convention */
 import AvailableTranslation from 'types/AvailableTranslation';
 
 /**
@@ -155,15 +156,15 @@ export const LANGUAGE_NATIVE_NAMES: Record<string, string> = {
  */
 export const TRANSLATION_NATIVE_MAP: Record<number, { name: string; authorName?: string }> = {
   // English
+  860: { name: "Ali Quli Qara'i", authorName: "Ali Quli Qara'i" },
+  861: { name: 'M. H. Shakir', authorName: 'Mohammad Habib Shakir' },
   19: { name: 'M. Pickthall', authorName: 'Mohammed Marmaduke Pickthall' },
-  20: { name: 'Saheeh International', authorName: 'Saheeh International' },
   22: { name: 'A. Yusuf Ali', authorName: 'Abdullah Yusuf Ali' },
   57: { name: 'Transliteration', authorName: 'English Transliteration' },
   84: { name: 'T. Usmani', authorName: 'Mufti Taqi Usmani' },
   85: { name: 'M.A.S. Abdel Haleem', authorName: 'Abdul Haleem' },
   95: { name: 'Tafheem-ul-Quran', authorName: 'Sayyid Abul Ala Maududi' },
   149: { name: "Bridges' Translation", authorName: 'Fadel Soliman' },
-  203: { name: 'Al-Hilali & Khan', authorName: 'Muhammad Taqi-ud-Din al-Hilali & Muhammad Muhsin Khan' },
 
   // Persian
   841: { name: 'ناصر مکارم شیرازی', authorName: 'ناصر مکارم شیرازی' },
@@ -180,10 +181,10 @@ export const TRANSLATION_NATIVE_MAP: Record<number, { name: string; authorName?:
   852: { name: 'سید جلال‌الدین مجتبوی', authorName: 'سید جلال‌الدین مجتبوی' },
   853: { name: 'محمدکاظم معزی', authorName: 'محمدکاظم معزی' },
   29: { name: 'حسین تاجی کله‌داری', authorName: 'حسین تاجی کله‌داری' },
-  135: { name: 'مرکز اسلام هاوس', authorName: 'IslamHouse.com' },
 
   // Urdu
-  54: { name: 'مولانا محمد جوناگڑھی', authorName: 'مولانا محمد جوناگڑھی' },
+  862: { name: 'علامہ سید ذیشان حیدر جوادی', authorName: 'سید ذیشان حیدر جوادی' },
+  863: { name: 'آیت اللہ محمد حسین نجفی', authorName: 'محمد حسین نجفی' },
   97: { name: 'تفہیم القرآن', authorName: 'سید ابو الاعلیٰ مودودی' },
   151: { name: 'شیخ الہند محمود الحسن (تفسیر عثمانی)', authorName: 'شیخ الہند محمود الحسن' },
   156: { name: 'فی ظلال القرآن', authorName: 'سید ابراهیم قطب' },
@@ -197,36 +198,26 @@ export const TRANSLATION_NATIVE_MAP: Record<number, { name: string; authorName?:
   77: { name: 'Diyanet İşleri Başkanlığı', authorName: 'Diyanet İşleri' },
   112: { name: 'Şaban Piriş', authorName: 'Şaban Piriş' },
   124: { name: 'Müslim Şahin', authorName: 'Müslim Şahin' },
-  210: { name: 'Dar Al-Salam (Diyanet Vakfı)', authorName: 'Dar Al-Salam Center' },
 
   // Russian
-  45: { name: 'Эльмир Кулиев', authorName: 'Эльмир Кулиев' },
-  78: { name: 'Министерство вакуфов Египта (Аль-Мунтахаб)', authorName: 'Министерство вакуфов Египта' },
-  79: { name: 'Абу Адель', authorName: 'Абу Адель' },
+  78: {
+    name: 'Министерство вакуфов Египта (Аль-Мунтахаб)',
+    authorName: 'Министерство вакуфов Египта',
+  },
 
   // French
   31: { name: 'Muhammad Hamidullah', authorName: 'Muhammad Hamidullah' },
-  136: { name: 'Fondation Islamique Montada', authorName: 'Fondation Islamique Montada' },
-  779: { name: 'Rashid Maash', authorName: 'Rashid Maash' },
 
   // German
   27: { name: 'Frank Bubenheim & Nadeem Elyas', authorName: 'Frank Bubenheim & Nadeem Elyas' },
   208: { name: 'Abu Reda Muhammad ibn Ahmad', authorName: 'Abu Reda Muhammad ibn Ahmad' },
 
   // Spanish
+  864: { name: 'Raúl González Bórnez', authorName: 'Raúl González Bórnez' },
   83: { name: 'Sheikh Isa García', authorName: 'Sheikh Isa García' },
-  140: { name: 'Fundación Islámica Montada', authorName: 'Fundación Islámica Montada' },
-  199: { name: 'Centro Internacional Noor', authorName: 'Centro Internacional Noor' },
-
-  // Bengali
-  161: { name: 'তাইসিরুল কুরআন', authorName: 'তাওহীদ পাবলিকেশন্স' },
-  162: { name: 'রাওয়াঈউল বায়ান', authorName: 'বায়ান ফাউন্ডেশন' },
-  163: { name: 'মুহিউদ্দীন খান', authorName: 'দারুসসালাম পাবলিকেশন' },
-  213: { name: 'ড. আবু বকর মুহাম্মাদ যাকারিয়া', authorName: 'ড. আবু বকর মুহাম্মাদ যাকারিয়া' },
 
   // Indonesian
   33: { name: 'Kementerian Agama Republik Indonesia', authorName: 'Kemenag RI' },
-  134: { name: "Kompleks Percetakan Al-Qur'an Raja Fahd", authorName: 'King Fahad Quran Complex' },
   141: { name: 'Perusahaan As-Sabiq', authorName: 'The Sabiq Company' },
 
   // Kurdish
@@ -236,7 +227,6 @@ export const TRANSLATION_NATIVE_MAP: Record<number, { name: string; authorName?:
   // Bosnian
   25: { name: 'Muhamed Mehanović', authorName: 'Muhamed Mehanović' },
   126: { name: 'Besim Korkut', authorName: 'Besim Korkut' },
-  214: { name: 'Centar Dar Al-Salam', authorName: 'Dar Al-Salam Center' },
 
   // Dutch
   144: { name: 'Sofian S. Siregar', authorName: 'Sofian S. Siregar' },
@@ -285,22 +275,33 @@ export const TRANSLATION_NATIVE_MAP: Record<number, { name: string; authorName?:
   133: { name: 'அப்துல் ஹமீது பாகவி', authorName: 'Abdul Hameed Baqavi' },
   229: { name: 'ஷேக் உமர் ஷரீப்', authorName: 'Sheikh Omar Sharif' },
   771: { name: 'ಕನ್ನಡ ಅನುವಾದ', authorName: 'Kannada Translation' },
-  37: { name: 'ചെറിയമുണ്ടം അബ്ദുൽ ഹമീദ് & കുഞ്ഞി മുഹമ്മദ്', authorName: 'Abdul Hameed & Kunhi Mohammed' },
-  80: { name: 'മുഹമ്മദ് കാരകുന്ന് & വാണിദാസ് എളയാവൂർ', authorName: 'Muhammad Karakunnu & Vanidas Elayavoor' },
-  224: { name: 'അബ്ദുൽ ഹമീദ് ഹൈദർ & കുഞ്ഞി മുഹമ്മദ്', authorName: 'Abdul-Hamid Haidar & Kanhi Muhammad' },
+  37: {
+    name: 'ചെറിയമുണ്ടം അബ്ദുൽ ഹമീദ് & കുഞ്ഞി മുഹമ്മദ്',
+    authorName: 'Abdul Hameed & Kunhi Mohammed',
+  },
+  80: {
+    name: 'മുഹമ്മദ് കാരകുന്ന് & വാണിദാസ് എളയാവൂർ',
+    authorName: 'Muhammad Karakunnu & Vanidas Elayavoor',
+  },
+  224: {
+    name: 'അബ്ദുൽ ഹമീദ് ഹൈദർ & കുഞ്ഞി മുഹമ്മദ്',
+    authorName: 'Abdul-Hamid Haidar & Kanhi Muhammad',
+  },
   120: { name: 'শ্বায়খ ৰফীকুল ইছলাম', authorName: 'Shaykh Rafeequl Islam' },
 
   // Azeri, Uzbek, Kazakh, Tajik, Tatar, Chechen
   23: { name: 'Məmmədəliyev & Bünyadov', authorName: 'Ziya Bünyadov & Vasim Məmmədəliyev' },
   75: { name: 'Əlixan Musayev', authorName: 'Əlixan Musayev' },
-  55: { name: 'Muhammad Sodiq Muhammad Yusuf (Lotin)', authorName: 'Muhammad Sodiq Muhammad Yusuf' },
+  55: {
+    name: 'Muhammad Sodiq Muhammad Yusuf (Lotin)',
+    authorName: 'Muhammad Sodiq Muhammad Yusuf',
+  },
   101: { name: 'Алоуддин Мансур', authorName: 'Alauddin Mansour' },
   127: { name: 'Муҳаммад Содиқ Муҳаммад Юсуф', authorName: 'Муҳаммад Содиқ Муҳаммад Юсуф' },
   113: { name: 'Халифа Алтай', authorName: 'Халифа Алтай' },
   222: { name: 'Халифа Алтай (Жаңа басылым)', authorName: 'Халифа Алтай' },
-  74: { name: 'Абдулмуҳаммад Оятӣ', authorName: 'Абдулмуҳаммад Оятӣ' },
+  865: { name: 'Абдулмуҳаммад Оятӣ', authorName: 'Абдулмуҳаммад Оятӣ' },
   139: { name: 'Хоҷа Миров ва Хоҷа Мир', authorName: 'Хоҷа Миров ва Хоҷа Мир' },
-  223: { name: 'Маркаزی пешравони тарҷума', authorName: 'Pioneers of Translation Center' },
   53: { name: 'Татарча тәрҗемә', authorName: 'Tatar' },
   106: { name: 'Магомед Магомедов', authorName: 'Магомед Магомедов' },
 
@@ -313,37 +314,38 @@ export const TRANSLATION_NATIVE_MAP: Record<number, { name: string; authorName?:
   840: { name: 'އަބޫބަކުރު އިބްރާހީމް ޢަލީ (ބަކުރުބެ)', authorName: 'Abu Bakr Ibrahim Ali' },
 
   // African & Others
-  32: { name: 'Abubakar Mahmoud Gumi', authorName: 'Abubakar Mahmoud Gumi' },
-  115: { name: 'Abubakar Mahmood Jummi', authorName: 'Abubakar Mahmood Jummi' },
-  125: { name: 'Shaykh Abu Rahimah Mikael Aykyuni', authorName: 'Shaykh Abu Rahimah Mikael Aykyuni' },
+  125: {
+    name: 'Shaykh Abu Rahimah Mikael Aykyuni',
+    authorName: 'Shaykh Abu Rahimah Mikael Aykyuni',
+  },
   87: { name: 'ሳዲቅ እና ሳኒ', authorName: 'Sadiq and Sani' },
   111: { name: 'Ghaali Apapuur Apaghuuna', authorName: 'Ghali Apapur Apaghuna' },
   46: { name: 'Maxamuud Maxamed Cabduh', authorName: 'Mahmud Muhammad Abduh' },
   49: { name: 'Ali Muhsin Al-Barwani', authorName: 'Ali Muhsin Al-Barwani' },
-  231: { name: 'Dr. Abdullah Muhammad Abu Bakr & Sheikh Nasir Khamis', authorName: 'Dr. Abdullah Muhammad Abu Bakr' },
+  231: {
+    name: 'Dr. Abdullah Muhammad Abu Bakr & Sheikh Nasir Khamis',
+    authorName: 'Dr. Abdullah Muhammad Abu Bakr',
+  },
   39: { name: 'Abdullah Muhammad Basmeih', authorName: 'Abdullah Muhammad Basmeih' },
-  51: { name: 'ศูนย์กษัตริย์ฟาฮัดเพื่อการพิมพ์อัลกุรอาน', authorName: 'King Fahad Quran Complex' },
   230: { name: 'สมาคมสถาบันและมหาวิทยาลัย', authorName: 'Society of Institutes and Universities' },
   217: { name: 'Д-р Михайло Якубович', authorName: 'Д-р Михайло Якубович' },
-  220: { name: 'Trung tâm Tiên phong Dịch thuật (Ruwwad)', authorName: 'Ruwwad Center' },
   221: { name: 'Hasan Abdul-Karim', authorName: 'Hasan Abdul-Karim' },
-  233: { name: 'מרכז דאר אל-סלאם', authorName: 'Dar Al-Salam Center' },
   236: { name: 'Ramdane At Mansour', authorName: 'Ramdane At Mansour' },
   237: { name: 'Цветан Теофанов', authorName: 'Tzvetan Theophanov' },
   774: { name: "Ishyirahamwe ry'Abayisilamu mu Rwanda", authorName: 'Rwanda Muslims Association' },
   795: { name: 'Suliman Kanti', authorName: 'Suliman Kanti' },
   796: { name: 'Baba Mamady Jani', authorName: 'Baba Mamady Jani' },
   798: { name: 'Abdul Hamid Silika', authorName: 'Abdul Hamid Silika' },
-  108: { name: 'अहल अल-हदीस सेन्ट्रल सोसाइटी नेपाल', authorName: 'Ahl Al-Hadith Central Society' },
   128: { name: 'សមាគមអភិវឌ្ឍន៍សហគមន៍ឥស្លាមកម្ពុជា', authorName: 'Cambodian Muslim Community' },
-  228: { name: 'රුව්වාද් පරිවર્තන මධ්‍යස්ථානය', authorName: 'Ruwwad Center' },
   38: { name: 'Maranao Translation', authorName: 'Maranao' },
-  211: { name: 'Dar Al-Salam Center', authorName: 'Dar Al-Salam Center' },
   232: { name: 'African Development Foundation', authorName: 'African Development Foundation' },
 };
 
 /**
  * Get country flag for a language.
+ *
+ * @param {string} language - Language name.
+ * @returns {string} Flag emoji.
  */
 export const getLanguageFlag = (language: string): string => {
   if (!language) return '🌐';
@@ -353,6 +355,9 @@ export const getLanguageFlag = (language: string): string => {
 
 /**
  * Get native endonym for a language.
+ *
+ * @param {string} language - Language name.
+ * @returns {string} Native language name.
  */
 export const getLanguageNativeName = (language: string): string => {
   if (!language) return '';
@@ -363,6 +368,9 @@ export const getLanguageNativeName = (language: string): string => {
 /**
  * Format language group header with country flag and native name.
  * e.g. "🇮🇷 Persian (فارسی)" or "🇸🇦 Arabic (العربية)" or "🇬🇧 English"
+ *
+ * @param {string} language - Language name.
+ * @returns {string} Formatted header label.
  */
 export const getLanguageHeaderTitle = (language: string): string => {
   if (!language) return '';
@@ -378,6 +386,9 @@ export const getLanguageHeaderTitle = (language: string): string => {
 
 /**
  * Get native translator display name for a translation object.
+ *
+ * @param {AvailableTranslation} translation - Translation metadata object.
+ * @returns {string} Native display name.
  */
 export const getTranslationNativeName = (translation: AvailableTranslation): string => {
   if (!translation) return '';
@@ -389,6 +400,9 @@ export const getTranslationNativeName = (translation: AvailableTranslation): str
 
 /**
  * Get secondary/original author name if different from native title.
+ *
+ * @param {AvailableTranslation} translation - Translation metadata object.
+ * @returns {string | null} Secondary name or null.
  */
 export const getTranslationSecondaryName = (translation: AvailableTranslation): string | null => {
   if (!translation) return null;

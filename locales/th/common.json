@@ -166,6 +166,10 @@
   "create-my-goal": "สร้างเป้าหมายของฉัน",
   "default-description": "คัมภีร์กุรอานแปลเป็นหลายภาษาในอินเทอร์เฟซที่ง่ายและสะดวก",
   "delete": "ลบ",
+  "demo-banner": {
+    "title": "เวอร์ชันทดลอง (Demo)",
+    "description": "นี่คือเวอร์ชันทดลองของ Quran.ir สำหรับการแสดงตัวอย่าง ฟีเจอร์บางส่วนยังอยู่ระหว่างการพัฒนา"
+  },
   "developers": "นักพัฒนา",
   "display": "การแสดงผล",
   "donate": "บริจาค",
@@ -485,7 +489,7 @@
   "share": "แชร์",
   "share-quran-description-line-1": "ท่านศาสดา ﷺ กล่าวว่า:",
   "share-quran-description-line-2": "“จงถ่ายทอดจากฉัน แม้จะเป็นเพียงบทเดียวก็ตาม”",
-  "share-quran-description-line-3": "(บุคอรี 3461)",
+  "share-quran-description-line-3": "(Al-Kafi / Al-Amali)",
   "share-quran-title": "แบ่งปันอัลกุรอาน!",
   "shared": "คัดลอกลิงก์ไปยังคลิปบอร์ดแล้ว!",
   "show-arabic": "แสดงภาษาอาหรับ",

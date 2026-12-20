@@ -1,4 +1,3 @@
-/* eslint-disable react/no-danger */
 /* eslint-disable max-lines */
 import React, { MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -24,6 +23,7 @@ import Language from '@/types/Language';
 import { LayeredTranslationGroup, LayeredTranslationToken } from '@/types/LayeredTranslation';
 import { logButtonClick } from '@/utils/eventLogger';
 import { findLanguageIdByLocale, getLanguageDataById } from '@/utils/locale';
+import { SafeHtml } from '@/utils/sanitizeHtml';
 import Footnote from 'types/Footnote';
 
 const EMPTY_TOKENS: LayeredTranslationToken[] = [];
@@ -271,7 +271,7 @@ const StudyModeLayersTab: React.FC<StudyModeLayersTabProps> = ({
       <div className={styles.translationText} onClick={onTextClicked} role="presentation">
         {tokenEntries.map(({ token, key }) => {
           if (token.type === 'text') {
-            return <span key={key} dangerouslySetInnerHTML={{ __html: token.html || '' }} />;
+            return <SafeHtml as="span" key={key} profile="strictInline" html={token.html || ''} />;
           }
 
           const group = groupsByKey[token.groupKey];

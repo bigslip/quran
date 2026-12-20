@@ -28,7 +28,6 @@ vi.mock('next/router', () => ({
   }),
 }));
 
-
 vi.mock('@/hooks/useGetContinueReadingUrl', () => ({
   default: () => '/1',
 }));
@@ -44,7 +43,6 @@ vi.mock('@/components/Navbar/NavbarBody/ProfileAvatarButton', () => ({
 vi.mock('@/components/Navbar/NavigationDrawer/ThemeSwitcher', () => ({
   default: () => <div data-testid="theme-switcher-mock" />,
 }));
-
 
 vi.mock('@/icons/close.svg', () => ({
   default: () => <svg data-testid="icon-close" />,
@@ -75,12 +73,6 @@ vi.mock('@/icons/radio.svg', () => ({
 }));
 vi.mock('@/icons/headphones-filled.svg', () => ({
   default: () => <svg data-testid="icon-headphones" />,
-}));
-vi.mock('@/icons/apps.svg', () => ({
-  default: () => <svg data-testid="icon-apps" />,
-}));
-vi.mock('@/icons/code.svg', () => ({
-  default: () => <svg data-testid="icon-code" />,
 }));
 
 const createTestStore = (initialOpen = true) =>
@@ -130,7 +122,7 @@ describe('SterlingGateNav Component', () => {
   it('renders primary menu links when open', () => {
     render(
       <Provider store={store}>
-        <SterlingGateNav isOpen={true} onClose={vi.fn()} />
+        <SterlingGateNav isOpen onClose={vi.fn()} />
       </Provider>,
     );
 
@@ -139,13 +131,15 @@ describe('SterlingGateNav Component', () => {
     expect(screen.getByText('my-quran')).toBeTruthy();
     expect(screen.getByText('quran-radio')).toBeTruthy();
     expect(screen.getByText('reciters')).toBeTruthy();
+    expect(screen.queryByText('quran-apps')).toBeNull();
+    expect(screen.queryByText('developers')).toBeNull();
   });
 
   it('calls onClose when close button is clicked', () => {
     const handleClose = vi.fn();
     render(
       <Provider store={store}>
-        <SterlingGateNav isOpen={true} onClose={handleClose} />
+        <SterlingGateNav isOpen onClose={handleClose} />
       </Provider>,
     );
 

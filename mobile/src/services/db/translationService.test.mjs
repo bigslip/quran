@@ -8,9 +8,9 @@ import {
 } from './translationService.ts';
 
 describe('Translation Catalog Service Tests', () => {
-  it('should list all 15 Persian translations with localized author names', () => {
+  it('should list all 14 Persian translations with localized author names', () => {
     const persianTranslations = AVAILABLE_TRANSLATIONS.filter((t) => t.languageCode === 'fa');
-    assert.strictEqual(persianTranslations.length, 15);
+    assert.strictEqual(persianTranslations.length, 14);
 
     const makarem = getTranslationById(841);
     assert.ok(makarem);
@@ -34,10 +34,14 @@ describe('Translation Catalog Service Tests', () => {
   });
 
   it('should list top English translations', () => {
-    const saheeh = getTranslationById(20);
-    assert.ok(saheeh);
-    assert.strictEqual(saheeh.languageCode, 'en');
-    assert.strictEqual(saheeh.nameFa, 'صحیح اینترنشنال (انگلیسی)');
+    const qarai = getTranslationById(860);
+    assert.ok(qarai);
+    assert.strictEqual(qarai.languageCode, 'en');
+    assert.strictEqual(qarai.nameFa, 'علی قلی قرائی (انگلیسی)');
+
+    const shakir = getTranslationById(861);
+    assert.ok(shakir);
+    assert.strictEqual(shakir.languageCode, 'en');
 
     const clearQuran = getTranslationById(131);
     assert.ok(clearQuran);
@@ -54,10 +58,10 @@ describe('Translation Catalog Service Tests', () => {
     assert.ok(searchEn.every((t) => t.languageCode === 'en'));
 
     const searchFa = searchTranslations('', 'fa');
-    assert.strictEqual(searchFa.length, 15);
+    assert.strictEqual(searchFa.length, 14);
   });
 
-  it('should retrieve text for embedded translations (Makarem, Ansarian, Saheeh)', () => {
+  it('should retrieve text for embedded translations (Makarem, Ansarian, English fallback)', () => {
     const mockVerse = {
       translation_fa_makarem: 'به نام خداوند بخشنده مهربان',
       translation_fa_ansarian: 'به نام خدا که رحمتش بی اندازه است',
@@ -66,6 +70,7 @@ describe('Translation Catalog Service Tests', () => {
 
     assert.strictEqual(getVerseTranslationText(mockVerse, 841), mockVerse.translation_fa_makarem);
     assert.strictEqual(getVerseTranslationText(mockVerse, 842), mockVerse.translation_fa_ansarian);
+    assert.strictEqual(getVerseTranslationText(mockVerse, 860), mockVerse.translation_en_saheeh);
     assert.strictEqual(getVerseTranslationText(mockVerse, 20), mockVerse.translation_en_saheeh);
     assert.strictEqual(getVerseTranslationText(mockVerse, 999), null);
   });

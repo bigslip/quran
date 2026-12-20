@@ -11,21 +11,40 @@ type BuildEmbedOptions = {
   omitDefaults?: boolean;
 };
 
+const SAFE_CSS_DIMENSION_REGEX = /^\d+(?:\.\d+)?(?:px|%|rem|em|vw|vh)?$/i;
+
+const HTML_ATTR_ESCAPE_MAP = new Map<string, string>([
+  ['&', '&amp;'],
+  ['"', '&quot;'],
+  ["'", '&#39;'],
+  ['<', '&lt;'],
+  ['>', '&gt;'],
+]);
+
+const escapeHtmlAttr = (value: string): string =>
+  value.replace(/[&"'<>]/g, (char) => HTML_ATTR_ESCAPE_MAP.get(char) || char);
+
 /**
  * Normalize width value, defaulting to 100%.
  *
  * @param {string} width - Raw width value.
  * @returns {string} Normalized width.
  */
-const normalizeWidth = (width: string): string => width?.trim() || '100%';
+const normalizeWidth = (width: string): string => {
+  const trimmed = width?.trim() || '';
+  return SAFE_CSS_DIMENSION_REGEX.test(trimmed) ? trimmed : '100%';
+};
 
 /**
- * Normalize height value, returning empty string when unset.
+ * Normalize height value, returning empty string when unset or invalid.
  *
  * @param {string} height - Raw height value.
  * @returns {string} Normalized height.
  */
-const normalizeHeight = (height: string): string => height?.trim() || '';
+const normalizeHeight = (height: string): string => {
+  const trimmed = height?.trim() || '';
+  return SAFE_CSS_DIMENSION_REGEX.test(trimmed) ? trimmed : '';
+};
 
 /**
  * Resolve the base URL for the embed iframe.
@@ -33,8 +52,12 @@ const normalizeHeight = (height: string): string => height?.trim() || '';
  * @returns {string} The embed base URL.
  */
 const resolveEmbedBaseUrl = (): string => {
-  if (DEFAULTS.embedUrl) {
-    if (/^https?:\/\//i.test(DEFAULTS.embedUrl)) return DEFAULTS.embedUrl;
+  if (DEFAULTS.embedUrl && /^https?:\/\//i.test(DEFAULTS.embedUrl)) {
+    try {
+      return new URL(DEFAULTS.embedUrl).toString();
+    } catch {
+      // Fall back to default embed URL when env value is malformed
+    }
   }
 
   return 'https://quran.ir/embed/v1';
@@ -109,8 +132,6 @@ export const buildEmbedIframeSrc = (
 
   setParam('verses', buildVersesParam(preferences));
   setParam('translations', translationIdsCsv, '');
-  setParam('verses', buildVersesParam(preferences));
-  setParam('translations', translationIdsCsv, '');
   if (preferences.clientId !== DEFAULTS.clientId) setParam('clientId', preferences.clientId);
 
   const reciterValue = preferences.reciter
@@ -166,17 +187,21 @@ export const buildEmbedSnippet = (preferences: Preferences, translationIdsCsv: s
     omitDefaults: true,
   });
   const scriptSrc = resolveEmbedScriptSrc();
-  const heightAttribute = heightValue ? `\n  height="${heightValue}"` : '';
-  const maxHeightAttribute = heightValue ? `\n  data-quran-embed-max-height="${heightValue}"` : '';
+  const safeSrc = escapeHtmlAttr(src);
+  const safeWidth = escapeHtmlAttr(widthValue);
+  const safeHeight = escapeHtmlAttr(heightValue);
+  const safeScriptSrc = escapeHtmlAttr(scriptSrc);
+  const heightAttribute = safeHeight ? `\n  height="${safeHeight}"` : '';
+  const maxHeightAttribute = safeHeight ? `\n  data-quran-embed-max-height="${safeHeight}"` : '';
 
   return `<iframe
-  src="${src}"
-  width="${widthValue}"${heightAttribute}${maxHeightAttribute}
+  src="${safeSrc}"
+  width="${safeWidth}"${heightAttribute}${maxHeightAttribute}
   data-quran-embed="true"
   allow="clipboard-write"
   frameborder="0">
 </iframe>
-<script defer src="${scriptSrc}"></script>`;
+<script defer src="${safeScriptSrc}"></script>`;
 };
 
 /**

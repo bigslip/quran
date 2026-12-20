@@ -1,6 +1,6 @@
 {
   "description": "Ayetlerle ilgili otantik hadisleri ve rivayetleri keşfedin. {{ayahNumber}} Surenin {{surahName}}Bu Kur'an ayetiyle bağlantılı akademik geleneklere erişin.",
-  "sahih-bukhari": "Sahih-i Buhari",
-  "sahih-muslim": "Sahih-i Müslim",
+  "sahih-bukhari": "Al-Kafi",
+  "sahih-muslim": "Wasa’il al-Shia",
   "title": "Hadisler {{surahName}} - {{ayahNumber}}"
 }

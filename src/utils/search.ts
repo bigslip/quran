@@ -15,6 +15,7 @@ import { SearchMode, SearchRequestParams } from '@/types/Search/SearchRequestPar
 import SearchQuerySource from '@/types/SearchQuerySource';
 import { getChapterData } from '@/utils/chapter';
 import { toLocalizedNumber, toLocalizedVerseKey } from '@/utils/locale';
+import { sanitizeHtml } from '@/utils/sanitizeHtml';
 import { getVerseAndChapterNumbersFromKey, getVerseNumberRangeFromKey } from '@/utils/verse';
 import { SearchNavigationResult, SearchNavigationType } from 'types/Search/SearchNavigationResult';
 
@@ -316,18 +317,11 @@ export const getResultSuffix = (
 /**
  * Sanitizes search highlight HTML, allowing only safe inline markup tags (mark, em, strong, b).
  * All tag attributes and disallowed tags/scripts are stripped.
+ *
+ * @param {string} html - Raw highlight HTML string.
+ * @returns {string} Sanitized highlight HTML string.
  */
 export const sanitizeSearchHighlight = (html: string): string => {
   if (!html) return '';
-  return html
-    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-    .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
-    .replace(/<(\/)?([a-zA-Z0-9]+)[^>]*>/g, (match, isClosing, tagName) => {
-      const allowedTags = ['mark', 'em', 'strong', 'b'];
-      const lowerTag = tagName.toLowerCase();
-      if (allowedTags.includes(lowerTag)) {
-        return isClosing ? `</${lowerTag}>` : `<${lowerTag}>`;
-      }
-      return '';
-    });
+  return sanitizeHtml(html, 'searchHighlight');
 };

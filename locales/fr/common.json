@@ -166,6 +166,10 @@
   "create-my-goal": "Créer mon objectif",
   "default-description": "Le Coran traduit dans de nombreuses langues dans une interface simple et facile",
   "delete": "Supprimer",
+  "demo-banner": {
+    "title": "Version de démonstration",
+    "description": "Ceci est une version de démonstration de Quran.ir à des fins d’aperçu. Certaines fonctionnalités sont encore en cours de développement."
+  },
   "developers": "Développeurs",
   "display": "Afficher",
   "donate": "Faire un don",
@@ -384,7 +388,7 @@
   "popup": {
     "companion-title": "Cher compagnon du Coran,",
     "footnote": "Les dons mensuels nous permettent de moins nous concentrer sur la collecte de fonds",
-    "subtitle": "« Il n’y a pas de jours durant lesquels les bonnes actions sont plus appréciées d’Allah que ces jours-ci » [Al-Bukhari 969]",
+    "subtitle": "\"Worship and righteous deeds in the first ten days of Dhul-Hijjah hold immense virtue and reward\" [Wasa’il al-Shia / Bihar al-Anwar]",
     "text-1": "Nous nous engageons à transmettre la connaissance du Coran gratuitement pour toutes et tous.",
     "text-2": "L’opportunité idéale pour une charité continue (Sadaqa Jariyah). Investissez dans votre avenir en faisant un don mensuel (ou ponctuel).",
     "title": "Donnez pendant les meilleurs jours !"
@@ -485,7 +489,7 @@
   "share": "Partager",
   "share-quran-description-line-1": "Le Prophète ﷺ a dit :",
   "share-quran-description-line-2": "« Transmettez de moi, ne serait-ce qu'une Ayah. »",
-  "share-quran-description-line-3": "(Boukhari 3461)",
+  "share-quran-description-line-3": "(Al-Kafi / Al-Amali)",
   "share-quran-title": "Partagez le Coran !",
   "shared": "Le lien a été copié dans le presse-papiers !",
   "show-arabic": "Afficher l'Arabe",

@@ -1,5 +1,4 @@
 /* eslint-disable max-lines -- Component handles ayah interactions, footnotes, and mobile/desktop rendering */
-/* eslint-disable react/no-danger -- Translation HTML from trusted backend API contains necessary formatting */
 import React, { useCallback, useState, MouseEvent } from 'react';
 
 import classNames from 'classnames';
@@ -17,6 +16,7 @@ import {
 } from '@/redux/slices/QuranReader/studyMode';
 import { logButtonClick } from '@/utils/eventLogger';
 import { getLanguageDataById, findLanguageIdByLocale, toLocalizedNumber } from '@/utils/locale';
+import { SafeHtml } from '@/utils/sanitizeHtml';
 import { getFootnote } from 'src/api';
 import Footnote from 'types/Footnote';
 import Language from 'types/Language';
@@ -137,11 +137,12 @@ const TranslatedAyah: React.FC<TranslatedAyahProps> = ({
   // Translation text element
   const translationTextElement = (
     <>
-      {/* Safe: translationHtml comes from backend API and contains footnote markup */}
-      <span
+      <SafeHtml
+        as="span"
         className={styles.translationText}
         lang={langData.code}
-        dangerouslySetInnerHTML={{ __html: translationHtml }}
+        profile="strictInline"
+        html={translationHtml}
       />
       {!isLastVerse && !showFootnote && ' '}
     </>
@@ -150,10 +151,16 @@ const TranslatedAyah: React.FC<TranslatedAyahProps> = ({
   return (
     <>
       <span
-        className={classNames(className, styles.ayah, styles[langData.direction], styles.clickable, {
-          [styles.hasActiveFootnote]: showFootnote,
-          [styles.isActive]: isStudyModeModalOpen,
-        })}
+        className={classNames(
+          className,
+          styles.ayah,
+          styles[langData.direction],
+          styles.clickable,
+          {
+            [styles.hasActiveFootnote]: showFootnote,
+            [styles.isActive]: isStudyModeModalOpen,
+          },
+        )}
         data-verse-key={verse.verseKey}
         onClick={handleAyahClick}
         onKeyDown={handleAyahKeyDown}

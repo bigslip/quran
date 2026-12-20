@@ -30,8 +30,8 @@ export interface DefaultSettings {
   [SliceName.NOTIFICATIONS]: NotificationsState;
 }
 
-// Tafsir Ibn Kathir in English
-export const DEFAULT_TAFSIRS = ['en-tafisr-ibn-kathir'];
+// Tafsir Nemuneh (Ayatollah Naser Makarem Shirazi)
+export const DEFAULT_TAFSIRS = ['fa-tafsir-nemouneh'];
 
 export const DEFAULT_RECITER = {
   id: 9,
@@ -45,7 +45,7 @@ const TAFSIRS_INITIAL_STATE: TafsirsSettings = {
   isUsingDefaultTafsirs: true,
 };
 
-export const DEFAULT_TRANSLATIONS = [20]; // Saheeh International
+export const DEFAULT_TRANSLATIONS = [860]; // Ali Quli Qara'i
 
 const TRANSLATIONS_INITIAL_STATE: TranslationsSettings = {
   selectedTranslations: DEFAULT_TRANSLATIONS,

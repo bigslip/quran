@@ -10,11 +10,17 @@ export const getVerseTimingByVerseKey = (verseKey: string, verseTimings: VerseTi
 const formatNumber = (num: number) => num.toString().padStart(3, '0');
 export const QURANCDN_AUDIO_BASE_URL = '/audio/';
 export const LOCAL_WBW_AUDIO_BASE_URL = '/audio/wbw/';
+// TEMPORARY DEMO WORKAROUND ONLY: Must remain disabled (unset/false) in final production deployments.
+const TEMPORARY_PUBLIC_WBW_CDN_BASE_URL = 'https://audio.qurancdn.com/wbw/';
+
+const isTemporaryCdnAudioFallbackEnabled = (): boolean =>
+  process.env.NEXT_PUBLIC_USE_CDN_AUDIO_FALLBACK === 'true';
 
 /**
  * Given chapter, verse, and wordLocation. Get the mp3 audio url
  * Resolves to the local static audio path (`/audio/wbw/001_002_001.mp3`)
- * with fallback support to CDN.
+ * by default. Only uses the public CDN when the temporary demo env flag
+ * `NEXT_PUBLIC_USE_CDN_AUDIO_FALLBACK=true` is explicitly enabled.
  *
  * @param {number} chapter the chapterId
  * @param {number} verse the verse number
@@ -33,6 +39,10 @@ export const getWordByWordAudioUrl = (
   const formattedWordLocation = formatNumber(wordLocation);
   const fileName = `${formattedChapter}_${formattedVerse}_${formattedWordLocation}.mp3`;
 
+  if (isTemporaryCdnAudioFallbackEnabled()) {
+    return `${TEMPORARY_PUBLIC_WBW_CDN_BASE_URL}${fileName}`;
+  }
+
   if (preferLocal) {
     return `${LOCAL_WBW_AUDIO_BASE_URL}${fileName}`;
   }
@@ -40,11 +50,7 @@ export const getWordByWordAudioUrl = (
   return `${QURANCDN_AUDIO_BASE_URL}wbw/${fileName}`;
 };
 
-export const getWordByWordCdnAudioUrl = (
-  chapter: number,
-  verse: number,
-  wordLocation: number,
-) => {
+export const getWordByWordCdnAudioUrl = (chapter: number, verse: number, wordLocation: number) => {
   return getWordByWordAudioUrl(chapter, verse, wordLocation, false);
 };
 

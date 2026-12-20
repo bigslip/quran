@@ -1,4 +1,3 @@
-/* eslint-disable react/no-danger */
 import React, { useMemo } from 'react';
 
 import classNames from 'classnames';
@@ -12,6 +11,7 @@ import CloseIcon from '@/icons/close.svg';
 import Language from '@/types/Language';
 import { logButtonClick } from '@/utils/eventLogger';
 import { getLanguageDataById, findLanguageIdByLocale, toLocalizedNumber } from '@/utils/locale';
+import { SafeHtml } from '@/utils/sanitizeHtml';
 import { isNumericString } from '@/utils/string';
 
 type InlineFootnoteProps = {
@@ -73,9 +73,10 @@ const InlineFootnote: React.FC<InlineFootnoteProps> = ({
       {isLoading ? (
         <Spinner />
       ) : (
-        <div
+        <SafeHtml
           className={classNames(styles.footnoteText, styles[direction])}
-          dangerouslySetInnerHTML={{ __html: footnoteText || '' }}
+          profile="strictInline"
+          html={footnoteText || ''}
         />
       )}
     </div>

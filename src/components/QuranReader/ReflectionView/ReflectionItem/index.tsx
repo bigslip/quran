@@ -27,6 +27,7 @@ import {
   getInitialVisiblePostPercentage,
   estimateReadingTimeOfInitialVisiblePortion,
 } from '@/utils/quranReflect/views';
+import { SafeHtml } from '@/utils/sanitizeHtml';
 import { makeVerseKey } from '@/utils/verse';
 import AyahReflection from 'types/QuranReflect/AyahReflection';
 import ContentType from 'types/QuranReflect/ContentType';
@@ -165,13 +166,12 @@ const ReflectionItem: React.FC<Props> = ({
         className={isRTLReflection(reflection.languageId) ? styles.rtl : styles.ltr}
       >
         <p className="debugger" />
-        <span
+        <SafeHtml
+          as="div"
           className={classNames(styles.body, FONT_SIZE_CLASS_MAP[fontScale])}
           lang={quranReflectLanguageIDToLocale(reflection.languageId)}
-          // eslint-disable-next-line react/no-danger
-          dangerouslySetInnerHTML={{
-            __html: isExpanded ? formattedText : truncate(formattedText, MAX_REFLECTION_LENGTH),
-          }}
+          profile="reflection"
+          html={isExpanded ? formattedText : truncate(formattedText, MAX_REFLECTION_LENGTH)}
         />
         {visibleTextLength > MAX_REFLECTION_LENGTH && (
           // eslint-disable-next-line jsx-a11y/click-events-have-key-events

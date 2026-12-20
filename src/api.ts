@@ -50,6 +50,7 @@ import {
   makeLayeredTranslationByVerseUrl,
   makeLayeredTranslationCountWithinRangeUrl,
 } from '@/utils/apiPaths';
+import { BoundedLruMap } from '@/utils/boundedLruMap';
 import {
   makeHadithsByAyahUrl,
   makeHadithCountWithinRangeUrl,
@@ -86,13 +87,191 @@ export {
 
 export const OFFLINE_ERROR = 'OFFLINE';
 
-const serverApiCache = new Map<string, { data: any; expiry: number }>();
+export interface FetcherInit extends RequestInit {
+  cacheablePublic?: boolean;
+}
+
+interface FetchError extends Error {
+  status?: number;
+  response?: Response;
+}
+
+const SERVER_CACHE_MAX_ENTRIES = 500;
 const SERVER_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes cache for SSR / dev static requests
+const serverApiCache = new BoundedLruMap<string, unknown>({
+  maxSize: SERVER_CACHE_MAX_ENTRIES,
+  ttlMs: SERVER_CACHE_TTL_MS,
+});
+
+const SENSITIVE_HEADER_NAMES = [
+  'cookie',
+  'authorization',
+  'x-auth-signature',
+  'x-proxy-signature',
+  'proxy-authorization',
+  'x-api-key',
+];
+
+const PRIVATE_OR_AUTH_PATH_REGEX =
+  /\/(?:auth|tokens|users|bookmarks|collections|notes|preferences|reading-sessions|activity-days|goal|streak|pinned-items)(?:\/|$)/i;
+const PRIVATE_SUBPATH_REGEX = /(?:\/posts\/my-posts|\/followed)(?:\/|$)/i;
+const MAX_URL_DECODE_PASSES = 5;
+
+const hasControlOrBackslash = (value: string): boolean => {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f || code === 0x5c) {
+      return true;
+    }
+  }
+  return false;
+};
+
+const matchesPrivatePath = (pathname: string): boolean =>
+  PRIVATE_OR_AUTH_PATH_REGEX.test(pathname) || PRIVATE_SUBPATH_REGEX.test(pathname);
+
+const cloneCacheValue = <T>(value: T): T => {
+  if (typeof globalThis.structuredClone === 'function') {
+    return globalThis.structuredClone(value);
+  }
+  if (value === undefined) {
+    return value;
+  }
+  return JSON.parse(JSON.stringify(value)) as T;
+};
+
+const hasSensitiveHeaders = (headers?: HeadersInit): boolean => {
+  if (!headers) {
+    return false;
+  }
+  try {
+    const normalized = new Headers(headers);
+    return SENSITIVE_HEADER_NAMES.some((name) => normalized.has(name));
+  } catch {
+    return true;
+  }
+};
+
+const decodePathnameIteratively = (rawPathname: string): string | null => {
+  let decoded = rawPathname;
+  for (let i = 0; i < MAX_URL_DECODE_PASSES; i += 1) {
+    let next: string;
+    try {
+      next = decodeURIComponent(decoded);
+    } catch {
+      return null;
+    }
+    if (hasControlOrBackslash(next)) {
+      return null;
+    }
+    if (next === decoded) {
+      return decoded;
+    }
+    decoded = next;
+  }
+  return null;
+};
+
+const resolveNormalizedPathname = (decodedPathname: string): string | null => {
+  const withoutMatrix = decodedPathname.replace(/;[^/]*/g, '');
+  if (matchesPrivatePath(withoutMatrix) || /(?:^|\/)\.\.(?:\/|$)/.test(withoutMatrix)) {
+    return null;
+  }
+  const normalizedSlashPath = withoutMatrix.replace(/\\/g, '/').replace(/\/{2,}/g, '/');
+  const prefixedPath = normalizedSlashPath.startsWith('/')
+    ? normalizedSlashPath
+    : `/${normalizedSlashPath}`;
+  const safeForUrlPathname = prefixedPath.replace(/\?/g, '%3F').replace(/#/g, '%23');
+  const resolvedPathname = new URL(`http://localhost${safeForUrlPathname}`).pathname;
+  if (hasControlOrBackslash(resolvedPathname) || /(?:^|\/)\.\.(?:\/|$)/.test(resolvedPathname)) {
+    return null;
+  }
+  return resolvedPathname;
+};
+
+const isPrivateOrAuthUrl = (rawUrl: string): boolean => {
+  if (!rawUrl || typeof rawUrl !== 'string') {
+    return true;
+  }
+  const rawPathPart = rawUrl.split(/[?#]/)[0];
+  if (
+    hasControlOrBackslash(rawUrl) ||
+    /%(?:00|5c)/i.test(rawUrl) ||
+    /(?:^|\/)(?:\.|%2e){2}(?:\/|$)/i.test(rawPathPart)
+  ) {
+    return true;
+  }
+  try {
+    const { pathname: rawPathname } = new URL(rawUrl, 'http://localhost');
+    if (matchesPrivatePath(rawPathname)) {
+      return true;
+    }
+    const decoded = decodePathnameIteratively(rawPathname);
+    if (decoded === null || matchesPrivatePath(decoded)) {
+      return true;
+    }
+    const resolvedPathname = resolveNormalizedPathname(decoded);
+    if (resolvedPathname === null) {
+      return true;
+    }
+    return matchesPrivatePath(resolvedPathname);
+  } catch {
+    return true;
+  }
+};
+
+const canUseServerCache = (
+  input: RequestInfo,
+  init: FetcherInit,
+  fullResponse: boolean,
+  url: string,
+): boolean => {
+  if (typeof window !== 'undefined' || fullResponse || init.cacheablePublic !== true) {
+    return false;
+  }
+  const requestObj = typeof input !== 'string' ? input : null;
+  const method = (init.method || requestObj?.method || 'GET').toUpperCase();
+  if (method !== 'GET') {
+    return false;
+  }
+  if (init.credentials === 'include' || requestObj?.credentials === 'include') {
+    return false;
+  }
+  if (init.cache === 'no-store' || requestObj?.cache === 'no-store') {
+    return false;
+  }
+  if (
+    hasSensitiveHeaders(init.headers) ||
+    (requestObj && hasSensitiveHeaders(requestObj.headers))
+  ) {
+    return false;
+  }
+  return !isPrivateOrAuthUrl(url);
+};
+
+const headersToRecord = (headers?: HeadersInit): Record<string, string> => {
+  if (!headers) {
+    return {};
+  }
+  if (typeof Headers !== 'undefined' && headers instanceof Headers) {
+    return Object.fromEntries(headers.entries());
+  }
+  if (Array.isArray(headers)) {
+    return Object.fromEntries(headers);
+  }
+  return { ...(headers as Record<string, string>) };
+};
+
+export const clearServerApiCache = (): void => {
+  serverApiCache.clear();
+};
+
+export const getServerApiCacheSize = (): number => serverApiCache.size;
 
 // eslint-disable-next-line react-func/max-lines-per-function
 export const fetcher = async function fetcher<T>(
   input: RequestInfo,
-  init: RequestInit = {},
+  init: FetcherInit = {},
   fullResponse: boolean = false,
 ): Promise<T> {
   // if the user is not online when making the API call
@@ -101,50 +280,53 @@ export const fetcher = async function fetcher<T>(
   }
 
   const url = typeof input === 'string' ? input : input.url;
-  const isGet = !init.method || init.method.toUpperCase() === 'GET';
+  const { cacheablePublic, ...fetchInit } = init;
+  const allowServerCache =
+    cacheablePublic === true && canUseServerCache(input, init, fullResponse, url);
 
-  // In Node.js SSR / dev server, serve repeated GET requests from memory cache to avoid network round-trips
-  if (typeof window === 'undefined' && isGet && !fullResponse) {
+  // In Node.js SSR / dev server, serve eligible public GET requests from bounded LRU cache
+  if (allowServerCache) {
     const cached = serverApiCache.get(url);
-    if (cached && cached.expiry > Date.now()) {
-      return cached.data as T;
+    if (cached !== undefined) {
+      return cloneCacheValue(cached) as T;
     }
   }
 
   const req: NextApiRequest = {
     url,
-    method: init.method || 'GET',
-    body: init.body,
-    headers: init.headers,
+    method: fetchInit.method || (typeof input !== 'string' ? input.method : undefined) || 'GET',
+    body: fetchInit.body,
+    headers: fetchInit.headers,
     query: {},
   } as NextApiRequest;
 
   const additionalHeaders = getAdditionalHeaders(req);
 
-  const reqInit = {
-    ...init,
+  const reqInit: RequestInit = {
+    ...fetchInit,
     headers: {
-      ...init.headers,
+      ...headersToRecord(fetchInit.headers),
       ...additionalHeaders,
     },
   };
 
   const res = await fetch(input, reqInit);
-  if (fullResponse) return res as unknown as T;
+  if (fullResponse) {
+    return res as unknown as T;
+  }
   if (!res.ok || res.status === 500 || res.status === 404) {
-    const error = new Error(`Request failed with status ${res.status}: ${res.statusText}`);
-    (error as any).status = res.status;
-    (error as any).response = res;
+    const error: FetchError = new Error(
+      `Request failed with status ${res.status}: ${res.statusText}`,
+    );
+    error.status = res.status;
+    error.response = res;
     throw error;
   }
   const json = await res.json();
   const camelized = camelizeKeys(json) as T;
 
-  if (typeof window === 'undefined' && isGet && !fullResponse) {
-    if (serverApiCache.size > 500) {
-      serverApiCache.clear();
-    }
-    serverApiCache.set(url, { data: camelized, expiry: Date.now() + SERVER_CACHE_TTL_MS });
+  if (allowServerCache) {
+    serverApiCache.set(url, cloneCacheValue(camelized));
   }
 
   return camelized;
@@ -163,12 +345,14 @@ export const getChapterVerses = async (
   id: string | number,
   locale: string,
   params?: Record<string, unknown>,
-): Promise<VersesResponse> => fetcher<VersesResponse>(makeVersesUrl(id, locale, params), {});
+): Promise<VersesResponse> =>
+  fetcher<VersesResponse>(makeVersesUrl(id, locale, params), { cacheablePublic: true });
 
 export const getRangeVerses = async (
   locale: string,
   params?: Record<string, unknown>,
-): Promise<VersesResponse> => fetcher<VersesResponse>(makeByRangeVersesUrl(locale, params));
+): Promise<VersesResponse> =>
+  fetcher<VersesResponse>(makeByRangeVersesUrl(locale, params), { cacheablePublic: true });
 
 /**
  * Get the current available translations with the name translated in the current language.
@@ -178,7 +362,7 @@ export const getRangeVerses = async (
  * @returns {Promise<TranslationsResponse>}
  */
 export const getAvailableTranslations = async (language: string): Promise<TranslationsResponse> =>
-  fetcher(makeTranslationsUrl(language), {});
+  fetcher(makeTranslationsUrl(language), { cacheablePublic: true });
 
 /**
  * Get the current available wbw translations with the name translated in the current language.
@@ -189,7 +373,8 @@ export const getAvailableTranslations = async (language: string): Promise<Transl
  */
 export const getAvailableWordByWordTranslations = async (
   language: string,
-): Promise<WordByWordTranslationsResponse> => fetcher(makeWordByWordTranslationsUrl(language));
+): Promise<WordByWordTranslationsResponse> =>
+  fetcher(makeWordByWordTranslationsUrl(language), { cacheablePublic: true });
 
 /**
  * Get the current available languages with the name translated in the current language.
@@ -199,7 +384,7 @@ export const getAvailableWordByWordTranslations = async (
  * @returns {Promise<LanguagesResponse>}
  */
 export const getAvailableLanguages = async (language: string): Promise<LanguagesResponse> =>
-  fetcher(makeLanguagesUrl(language), {});
+  fetcher(makeLanguagesUrl(language), { cacheablePublic: true });
 
 /**
  * Get list of available reciters.
@@ -212,10 +397,11 @@ export const getAvailableLanguages = async (language: string): Promise<Languages
 export const getAvailableReciters = async (
   locale: string,
   fields?: string[],
-): Promise<RecitersResponse> => fetcher(makeAvailableRecitersUrl(locale, fields), {});
+): Promise<RecitersResponse> =>
+  fetcher(makeAvailableRecitersUrl(locale, fields), { cacheablePublic: true });
 
 export const getReciterData = async (reciterId: string, locale: string): Promise<ReciterResponse> =>
-  fetcher(makeReciterUrl(reciterId, locale));
+  fetcher(makeReciterUrl(reciterId, locale), { cacheablePublic: true });
 
 /**
  * Get audio file for a specific reciter and chapter.
@@ -235,7 +421,7 @@ export const getChapterAudioData = async (
 ): Promise<AudioData> => {
   const res = await fetcher<AudioDataResponse>(
     makeChapterAudioDataUrl(reciterId, chapter, segments),
-    {},
+    { cacheablePublic: true },
   );
 
   if (res.error) {
@@ -267,7 +453,8 @@ export const getChapterAudioData = async (
 export const getVerseTimestamps = async (
   reciterId: number,
   verseKey: string,
-): Promise<AudioTimestampsResponse> => fetcher(makeAudioTimestampsUrl(reciterId, verseKey));
+): Promise<AudioTimestampsResponse> =>
+  fetcher(makeAudioTimestampsUrl(reciterId, verseKey), { cacheablePublic: true });
 
 /**
  * Get the information of translations by their IDs.
@@ -279,7 +466,8 @@ export const getVerseTimestamps = async (
 export const getTranslationsInfo = async (
   locale: string,
   translations: number[],
-): Promise<TranslationsResponse> => fetcher(makeTranslationsInfoUrl(locale, translations));
+): Promise<TranslationsResponse> =>
+  fetcher(makeTranslationsInfoUrl(locale, translations), { cacheablePublic: true });
 
 /**
  * Get the advanced copy content that will be copied to clipboard and put in a file.
@@ -308,7 +496,7 @@ export const getNewSearchResults = async <T extends SearchMode>(
  * @returns {Promise<TafsirsResponse>}
  */
 export const getTafsirs = async (language: string): Promise<TafsirsResponse> =>
-  fetcher(makeTafsirsUrl(language));
+  fetcher(makeTafsirsUrl(language), { cacheablePublic: true });
 
 /**
  * Get a chapter's info
@@ -324,7 +512,8 @@ export const getChapterInfo = async (
   chapterId: string,
   language: string,
   options?: { resourceId?: string | number; includeResources?: boolean },
-): Promise<ChapterInfoResponse> => fetcher(makeChapterInfoUrl(chapterId, language, options));
+): Promise<ChapterInfoResponse> =>
+  fetcher(makeChapterInfoUrl(chapterId, language, options), { cacheablePublic: true });
 
 /**
  * Get chapter metadata including suggestions and next/previous summaries.
@@ -336,7 +525,8 @@ export const getChapterInfo = async (
 export const getChapterMetadata = async (
   chapterId: string,
   language: string,
-): Promise<ChapterMetadataResponse> => fetcher(makeChapterMetadataUrl(chapterId, language));
+): Promise<ChapterMetadataResponse> =>
+  fetcher(makeChapterMetadataUrl(chapterId, language), { cacheablePublic: true });
 
 /**
  * Get a chapter's.
@@ -348,7 +538,8 @@ export const getChapterMetadata = async (
 export const getChapter = async (
   chapterIdOrSlug: string,
   language: string,
-): Promise<ChapterResponse> => fetcher(makeChapterUrl(chapterIdOrSlug, language));
+): Promise<ChapterResponse> =>
+  fetcher(makeChapterUrl(chapterIdOrSlug, language), { cacheablePublic: true });
 
 /**
  * Get the verses of a specific Juz.
@@ -363,7 +554,8 @@ export const getJuzVerses = async (
   id: string,
   locale: string,
   params?: Record<string, unknown>,
-): Promise<VersesResponse> => fetcher(makeJuzVersesUrl(id, locale, params));
+): Promise<VersesResponse> =>
+  fetcher(makeJuzVersesUrl(id, locale, params), { cacheablePublic: true });
 
 /**
  * Get the verses of a specific Rub El Hizb.
@@ -378,7 +570,8 @@ export const getRubVerses = async (
   id: string,
   locale: string,
   params?: Record<string, unknown>,
-): Promise<VersesResponse> => fetcher(makeRubVersesUrl(id, locale, params));
+): Promise<VersesResponse> =>
+  fetcher(makeRubVersesUrl(id, locale, params), { cacheablePublic: true });
 
 /**
  * Get the verses of a specific Hizb.
@@ -393,7 +586,8 @@ export const getHizbVerses = async (
   id: string,
   locale: string,
   params?: Record<string, unknown>,
-): Promise<VersesResponse> => fetcher(makeHizbVersesUrl(id, locale, params));
+): Promise<VersesResponse> =>
+  fetcher(makeHizbVersesUrl(id, locale, params), { cacheablePublic: true });
 
 /**
  * Get the verses of a specific page.
@@ -408,7 +602,8 @@ export const getPageVerses = async (
   id: string,
   locale: string,
   params?: Record<string, unknown>,
-): Promise<VersesResponse> => fetcher(makePageVersesUrl(id, locale, params));
+): Promise<VersesResponse> =>
+  fetcher(makePageVersesUrl(id, locale, params), { cacheablePublic: true });
 
 /**
  * Get the footnote details.
@@ -418,7 +613,7 @@ export const getPageVerses = async (
  * @returns {Promise<FootnoteResponse>}
  */
 export const getFootnote = async (footnoteId: string): Promise<FootnoteResponse> =>
-  fetcher(makeFootnoteUrl(footnoteId));
+  fetcher(makeFootnoteUrl(footnoteId), { cacheablePublic: true });
 
 /**
  * Get the footnote details.
@@ -428,7 +623,7 @@ export const getFootnote = async (footnoteId: string): Promise<FootnoteResponse>
  * @returns {Promise<PagesLookUpResponse>}
  */
 export const getPagesLookup = async (params: PagesLookUpRequest): Promise<PagesLookUpResponse> =>
-  fetcher(makePagesLookupUrl(params));
+  fetcher(makePagesLookupUrl(params), { cacheablePublic: true });
 
 /**
  * Get the chapter id by a slug.
@@ -468,6 +663,7 @@ export const getTafsirContent = (
       quranFont,
       mushafLines,
     }),
+    { cacheablePublic: true },
   );
 };
 
@@ -495,7 +691,7 @@ export const getVersePageNumber = async (
       fields: `page_number`,
       ...getMushafId(quranFont, mushafLines),
     }),
-    { signal },
+    { signal, cacheablePublic: true },
   );
 };
 
@@ -509,7 +705,8 @@ export const getVersePageNumber = async (
 export const getQiraatMatrix = async (
   verseKey: string,
   language: Language,
-): Promise<QiraatApiResponse> => fetcher(makeQiraatMatrixUrl(verseKey, language));
+): Promise<QiraatApiResponse> =>
+  fetcher(makeQiraatMatrixUrl(verseKey, language), { cacheablePublic: true });
 
 /**
  * Get the Qiraat junctures count for a specific verse range.
@@ -520,7 +717,8 @@ export const getQiraatMatrix = async (
 export const getQiraatJuncturesCount = async (range: {
   from: string;
   to: string;
-}): Promise<Record<string, number>> => fetcher(makeQiraatJuncturesCountUrl(range));
+}): Promise<Record<string, number>> =>
+  fetcher(makeQiraatJuncturesCountUrl(range), { cacheablePublic: true });
 
 /**
  * Get hadiths for a specific ayah (paginated).
@@ -539,6 +737,7 @@ export const getAyahHadiths = async (
 ): Promise<AyahHadithsResponse> => {
   const backendResponse = await fetcher<AyahHadithsBackendResponse>(
     makeHadithsByAyahUrl(ayahKey, language, page, limit),
+    { cacheablePublic: true },
   );
 
   return transformHadithResponse(backendResponse, language);
@@ -555,7 +754,9 @@ export const getHadithCountWithinRange = async (
   range: { from: string; to: string },
   language: Language,
 ): Promise<HadithCountResponse> =>
-  fetcher(makeHadithCountWithinRangeUrl(range.from, range.to, language));
+  fetcher(makeHadithCountWithinRangeUrl(range.from, range.to, language), {
+    cacheablePublic: true,
+  });
 
 /**
  * Get layered translation data for a specific verse.
@@ -570,7 +771,9 @@ export const getLayeredTranslationByVerse = async (
   language: Language,
   resourceId?: number,
 ): Promise<LayeredTranslationApiResponse> =>
-  fetcher(makeLayeredTranslationByVerseUrl(verseKey, language, resourceId));
+  fetcher(makeLayeredTranslationByVerseUrl(verseKey, language, resourceId), {
+    cacheablePublic: true,
+  });
 
 /**
  * Get layered translation count for a verse range.
@@ -585,4 +788,6 @@ export const getLayeredTranslationCountWithinRange = async (
   language: Language,
   resourceId?: number,
 ): Promise<Record<string, number>> =>
-  fetcher(makeLayeredTranslationCountWithinRangeUrl(range, language, resourceId));
+  fetcher(makeLayeredTranslationCountWithinRangeUrl(range, language, resourceId), {
+    cacheablePublic: true,
+  });

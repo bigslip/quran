@@ -2,8 +2,22 @@
 /* eslint-disable import/prefer-default-export */
 import { getQuranReflectTagUrl } from './navigation';
 
+import { sanitizeHtml } from '@/utils/sanitizeHtml';
+
 // Matches any letter/number from any language (equivalent to [\p{L}\p{N}_-] without ES6 unicode flag)
 const HASHTAG_REGEX = /#([^\s!@#$%^&*()=+[\]{};:'",.<>?/\\|`~]+)/g;
+const HTTP_URL_REGEX = /\bhttps?:\/\/[-A-Z0-9+&@#/%?=~_|!:,.;#]*[-A-Z0-9+&@#/%=~_]/gi;
+
+const HTML_ESCAPE_MAP: Record<string, string> = {
+  '&': '&amp;',
+  '"': '&quot;',
+  "'": '&#39;',
+  '<': '&lt;',
+  '>': '&gt;',
+};
+
+const escapeHtml = (value: string): string =>
+  value.replace(/[&"'<>]/g, (char) => HTML_ESCAPE_MAP[char]);
 
 /**
  * Wraps hashtags in links: It finds all hashtags starting with # followed
@@ -16,73 +30,92 @@ const HASHTAG_REGEX = /#([^\s!@#$%^&*()=+[\]{};:'",.<>?/\\|`~]+)/g;
  */
 const tagToLink = (tag: string, hashtagStyle: string): string => {
   const tagWithHashTag = `#${tag}`;
-  return `<a target="_blank" href="${getQuranReflectTagUrl(
-    tagWithHashTag,
-  )}" class="${hashtagStyle}">${tagWithHashTag}</a>`;
+  const safeHref = escapeHtml(getQuranReflectTagUrl(tagWithHashTag));
+  const safeClass = escapeHtml(hashtagStyle || '');
+  const safeText = escapeHtml(tagWithHashTag);
+  return `<a target="_blank" rel="noopener noreferrer" href="${safeHref}" class="${safeClass}">${safeText}</a>`;
 };
 
 /**
- * Sanitizes reflection HTML by stripping dangerous script/style tags and non-whitelisted attributes/schemes.
+ * Sanitizes reflection HTML using DOMPurify reflection profile.
  *
  * @param {string} html - The input HTML string.
  * @returns {string} Sanitized string.
  */
 export const sanitizeReflectionHtml = (html: string): string => {
   if (!html) return '';
-  return html
-    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-    .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
-    .replace(/on\w+="[^"]*"/gi, '')
-    .replace(/on\w+='[^']*'/gi, '')
-    .replace(/javascript:[^'"]*/gi, '');
+  return sanitizeHtml(html, 'reflection');
+};
+
+const HTML_TAG_SPLIT_REGEX = /(<\/?[^>]+>)/g;
+const ANCHOR_OPEN_REGEX = /^<a(?:\s|>|\/|$)/i;
+const ANCHOR_CLOSE_REGEX = /^<\/a\s*>/i;
+
+const updateAnchorDepth = (tag: string, depth: number): number => {
+  if (ANCHOR_CLOSE_REGEX.test(tag)) {
+    return Math.max(0, depth - 1);
+  }
+  if (ANCHOR_OPEN_REGEX.test(tag) && !tag.endsWith('/>')) {
+    return depth + 1;
+  }
+  return depth;
 };
 
 /**
- * Replaces URLs in a given text with HTML anchor tags.
+ * Replaces HTTP(S) URLs in a plain-text segment with safe anchor tags.
  *
- * @param {string} text - The input text containing URLs.
- * @returns {string} The text with URLs replaced by anchor tags.
+ * @param {string} text - Plain-text segment (may contain HTML entities like `&amp;`).
+ * @returns {string} Segment with URLs wrapped in anchor tags.
  */
-const replaceUrlsWithLinks = (text: string): string => {
-  const regex = /(\b(https?|ftp|file):\/\/[-A-Z0-9+&@#/%?=~_|!:,.;#]*[-A-Z0-9+&@#/%=~_])/gi;
-  return text.replace(regex, (url) => {
-    // Check if URL is already linked
-    const surroundingLength = 100; // Number of characters around the URL to check for <a> tag
-    const index = text.indexOf(url);
-
-    const beforeText = text.slice(Math.max(0, index - surroundingLength), index);
-    const afterText = text.slice(index + url.length, index + url.length + surroundingLength);
-
-    if (beforeText.includes('<a href=') && afterText.includes('</a>')) {
-      // URL is already inside an anchor tag, return as is
-      return url;
-    }
-
-    // Convert URL to a link
-    return `<a href='${url}' target='_blank'>${url}</a>`;
+const replaceUrlsInTextSegment = (text: string): string =>
+  text.replace(HTTP_URL_REGEX, (rawUrl) => {
+    const decodedUrl = rawUrl.replace(/&amp;/g, '&');
+    const escapedUrl = escapeHtml(decodedUrl);
+    return `<a href="${escapedUrl}" target="_blank" rel="noopener noreferrer">${escapedUrl}</a>`;
   });
+
+/**
+ * Replaces hashtags in a plain-text segment with links while skipping numeric HTML entities.
+ *
+ * @param {string} text - Plain-text segment outside anchor tags.
+ * @param {string} hashtagStyle - CSS class for hashtag links.
+ * @returns {string} Segment with hashtags wrapped in anchor tags.
+ */
+const replaceHashtagsInTextSegment = (text: string, hashtagStyle: string): string =>
+  text.replace(HASHTAG_REGEX, (match, tag, offset, fullSegment) => {
+    if (offset > 0 && fullSegment[offset - 1] === '&') {
+      return match;
+    }
+    return tagToLink(tag, hashtagStyle);
+  });
+
+const transformOutsideTagsAndAnchors = (
+  html: string,
+  transformText: (text: string, insideAnchor: boolean) => string,
+): string => {
+  let anchorDepth = 0;
+  return html
+    .split(HTML_TAG_SPLIT_REGEX)
+    .map((segment) => {
+      if (!segment) return '';
+      if (segment.startsWith('<')) {
+        anchorDepth = updateAnchorDepth(segment, anchorDepth);
+        return segment;
+      }
+      return transformText(segment, anchorDepth > 0);
+    })
+    .join('');
 };
 
 export const parseReflectionBody = (reflectionBody: string, hashtagStyle: string): string => {
   const sanitized = sanitizeReflectionHtml(reflectionBody || '');
-  return (
-    // 1. Wraps URLs in links: Find all URLs starting with http or https. The captured URL is then used to create a link.
-    replaceUrlsWithLinks(sanitized)
-      // 2. Replaces new lines: match all occurrences of new lines (\n) and carriage returns (\r) and replaces them with the <br> tag.
-      .replace(/\r?\n/g, '<br>')
-      // 3. Wraps hashtags in links: Find all hashtags starting with # followed by one or more word characters. Skip hashtags inside anchor tags.
-      .replace(HASHTAG_REGEX, (match, tag, offset, string) => {
-        // Check if this hashtag is inside an anchor tag (href or link text)
-        const beforeText = string.slice(0, offset);
-        const lastAnchorOpen = beforeText.lastIndexOf('<a ');
-        const lastAnchorClose = beforeText.lastIndexOf('</a>');
-
-        // If we're inside an anchor tag (opened but not yet closed), don't convert to hashtag link
-        if (lastAnchorOpen !== -1 && lastAnchorOpen > lastAnchorClose) {
-          return match;
-        }
-
-        return tagToLink(tag, hashtagStyle);
-      })
+  const withUrlsAndBreaks = transformOutsideTagsAndAnchors(sanitized, (text, insideAnchor) => {
+    const withUrls = insideAnchor ? text : replaceUrlsInTextSegment(text);
+    return withUrls.replace(/\r?\n/g, '<br>');
+  });
+  const parsed = transformOutsideTagsAndAnchors(withUrlsAndBreaks, (text, insideAnchor) =>
+    insideAnchor ? text : replaceHashtagsInTextSegment(text, hashtagStyle),
   );
+
+  return sanitizeHtml(parsed, 'reflection');
 };

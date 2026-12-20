@@ -1,6 +1,8 @@
+/* eslint-disable @typescript-eslint/naming-convention, import/no-extraneous-dependencies */
 import '@testing-library/jest-dom/vitest';
-import { render } from '@testing-library/react';
 import React from 'react';
+
+import { render } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 
 import ChapterJsonLd from './index';
@@ -126,5 +128,22 @@ describe('ChapterJsonLd', () => {
     const chapterObj = data['@graph'].find((item: any) => item['@type'] === 'Chapter');
     expect(chapterObj.position).toBe(1);
     expect(chapterObj.alternateName).toEqual([]);
+  });
+
+  it('escapes </script> breakout sequences in JSON-LD output', () => {
+    const { container } = render(
+      <ChapterJsonLd
+        chapter={{ ...mockChapter, transliteratedName: '</script><script>alert(1)</script>' }}
+        lang="en"
+        currentPath="/1"
+      />,
+    );
+
+    const script = container.querySelector('script[type="application/ld+json"]');
+    expect(script?.innerHTML).not.toContain('</script>');
+    expect(script?.innerHTML).toContain('\\u003c/script\\u003e');
+    const parsed = JSON.parse(script?.textContent || '{}');
+    const chapterObj = parsed['@graph'].find((item: any) => item['@type'] === 'Chapter');
+    expect(chapterObj.name).toBe('Surah </script><script>alert(1)</script>');
   });
 });

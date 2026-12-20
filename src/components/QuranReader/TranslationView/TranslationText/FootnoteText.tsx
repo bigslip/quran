@@ -1,5 +1,3 @@
-/* eslint-disable react/no-danger */
-
 import React, { MouseEvent, useMemo } from 'react';
 
 import classNames from 'classnames';
@@ -13,6 +11,7 @@ import Spinner from '@/dls/Spinner/Spinner';
 import CloseIcon from '@/icons/close.svg';
 import Language from '@/types/Language';
 import { getLanguageDataById, findLanguageIdByLocale, toLocalizedNumber } from '@/utils/locale';
+import { SafeHtml } from '@/utils/sanitizeHtml';
 import { formatVerseReferencesToLinks, isNumericString } from '@/utils/string';
 import Footnote from 'types/Footnote';
 
@@ -79,13 +78,14 @@ const FootnoteText: React.FC<FootnoteTextProps> = ({
       {isLoading ? (
         <Spinner />
       ) : (
-        <div
+        <SafeHtml
           className={classNames(
             styles.text,
             transStyles[footnoteLanguageData.direction],
             transStyles[footnoteLanguageData.font],
           )}
-          dangerouslySetInnerHTML={{ __html: updatedText }}
+          profile="strictInline"
+          html={updatedText}
           {...(onTextClicked && { onClick: onTextClicked })}
         />
       )}

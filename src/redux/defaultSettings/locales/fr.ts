@@ -2,7 +2,7 @@ import DEFAULT_SETTINGS, { DefaultSettings } from '../defaultSettings';
 
 import Language from '@/types/Language';
 
-const DEFAULT_TRANSLATION = 136; // Montada Islamic Foundation
+const DEFAULT_TRANSLATION = 31; // Muhammad Hamidullah
 
 export default {
   ...DEFAULT_SETTINGS,

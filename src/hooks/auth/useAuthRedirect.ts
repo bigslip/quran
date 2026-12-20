@@ -1,10 +1,13 @@
 import { useEffect } from 'react';
+
 import { useRouter } from 'next/router';
+
 import useAuthData from './useAuthData';
-import { getLoginNavigationUrl, ROUTES } from '@/utils/navigation';
-import { resolveSafeRedirect } from '@/utils/url';
+
 import QueryParam from '@/types/QueryParam';
 import { SSO_ENABLED } from '@/utils/auth/constants';
+import { getLoginNavigationUrl, ROUTES } from '@/utils/navigation';
+import { normalizeQueryParam, resolveSafeRedirect } from '@/utils/url';
 
 interface UseAuthRedirectReturn {
   redirectWithToken: (redirect: string, token: string) => void;
@@ -23,19 +26,22 @@ const useAuthRedirect = (): UseAuthRedirectReturn => {
     if (!isAuthenticated && isProfilePage) {
       router.replace(getLoginNavigationUrl(router.asPath));
     } else if (isAuthenticated && isLoginPage) {
-      const redirect = router.query[QueryParam.REDIRECT_TO] as string;
-      const destination = redirect ? resolveSafeRedirect(redirect) : '/';
+      const redirect = normalizeQueryParam(router.query[QueryParam.REDIRECT_TO]);
+      const destination = resolveSafeRedirect(redirect);
       router.replace(destination);
     }
   }, [isAuthenticated, isLoading, router]);
 
   const redirectWithToken = (redirect: string, token: string) => {
+    const safeRedirect = resolveSafeRedirect(redirect);
     if (token && SSO_ENABLED) {
       router.replace(
-        `${ROUTES.AUTH}?${[QueryParam.TOKEN]}=${token}&${[QueryParam.REDIRECT_TO]}=${redirect}`,
+        `${ROUTES.AUTH}?${QueryParam.TOKEN}=${encodeURIComponent(token)}&${
+          QueryParam.REDIRECT_TO
+        }=${encodeURIComponent(safeRedirect)}`,
       );
     } else {
-      router.push(redirect);
+      router.push(safeRedirect);
     }
   };
 

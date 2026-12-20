@@ -76,6 +76,30 @@ export interface SearchEngineIndex {
   }>;
 }
 
+export const MAX_SEARCH_QUERY_LENGTH = 200;
+export const MAX_SEARCH_TOKENS = 10;
+export const MAX_SEARCH_PER_PAGE = 50;
+
+const HTML_ESCAPE_MAP: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+
+function boundQuery(raw: unknown): string {
+  return typeof raw === 'string' ? raw.slice(0, MAX_SEARCH_QUERY_LENGTH) : '';
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (ch) => HTML_ESCAPE_MAP[ch] ?? ch);
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 let searchIndexCache: SearchEngineIndex | null = null;
 let searchIndexPromise: Promise<SearchEngineIndex> | null = null;
 
@@ -151,8 +175,9 @@ export function normalizeLatinText(text: string): string {
  * Clean and normalize general search query string.
  */
 export function normalizeQuery(query: string): string {
-  if (!query) return '';
-  const numNormalized = normalizeNumerals(query);
+  const bounded = boundQuery(query);
+  if (!bounded) return '';
+  const numNormalized = normalizeNumerals(bounded);
   return numNormalized.trim();
 }
 
@@ -211,26 +236,40 @@ export function _resetSearchIndexCache(): void {
 }
 
 /**
- * Highlighting helper: wraps query terms with `<mark>term</mark>`.
+ * Highlighting helper: HTML-escapes text and wraps merged query term matches with `<mark>...</mark>`.
  */
 export function highlightText(text: string, query: string): string {
-  if (!text || !query) return text;
-  const terms = query
-    .split(/\s+/)
-    .map((t) => t.trim())
-    .filter((t) => t.length > 1);
+  if (!text || typeof text !== 'string') return '';
+  const boundedQuery = boundQuery(query);
+  if (!boundedQuery) return escapeHtml(text);
 
-  if (terms.length === 0) return text;
+  const terms = Array.from(
+    new Set(
+      boundedQuery
+        .split(/\s+/)
+        .map((t) => t.trim())
+        .filter((t) => t.length > 1),
+    ),
+  ).slice(0, MAX_SEARCH_TOKENS);
 
-  let highlighted = text;
+  if (terms.length === 0) return escapeHtml(text);
+
+  const ranges: Array<{ start: number; end: number }> = [];
   for (const term of terms) {
-    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const regex = new RegExp(`(${escaped})`, 'gi');
-    const before = highlighted;
-    highlighted = highlighted.replace(regex, '<mark>$1</mark>');
+    const directRegex = new RegExp(escapeRegExp(term), 'gi');
+    let matchedDirect = false;
+    let match = directRegex.exec(text);
+    while (match !== null) {
+      if (match[0].length > 0) {
+        matchedDirect = true;
+        ranges.push({ start: match.index, end: match.index + match[0].length });
+      } else {
+        directRegex.lastIndex += 1;
+      }
+      match = directRegex.exec(text);
+    }
 
-    // If direct match didn't match and term has Arabic/Persian chars, try diacritic-insensitive matching
-    if (highlighted === before && /[\u0600-\u06FF]/.test(term)) {
+    if (!matchedDirect && /[\u0600-\u06FF]/.test(term)) {
       const normTerm = normalizeArabicText(term);
       if (normTerm.length > 1) {
         const diacriticsPattern = '[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]*';
@@ -240,24 +279,59 @@ export function highlightText(text: string, query: string): string {
           if (ch === 'ی') return '[یيىئ]';
           if (ch === 'ک') return '[کك]';
           if (ch === 'و') return '[وؤ]';
-          return ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          return escapeRegExp(ch);
         });
         const arRegex = new RegExp(
-          `(${charPatterns.join(diacriticsPattern)}${diacriticsPattern})`,
+          `${charPatterns.join(diacriticsPattern)}${diacriticsPattern}`,
           'gi',
         );
-        highlighted = highlighted.replace(arRegex, '<mark>$1</mark>');
+        let arMatch = arRegex.exec(text);
+        while (arMatch !== null) {
+          if (arMatch[0].length > 0) {
+            ranges.push({ start: arMatch.index, end: arMatch.index + arMatch[0].length });
+          } else {
+            arRegex.lastIndex += 1;
+          }
+          arMatch = arRegex.exec(text);
+        }
       }
     }
   }
-  return highlighted;
+
+  if (ranges.length === 0) return escapeHtml(text);
+
+  ranges.sort((a, b) => a.start - b.start || a.end - b.end);
+  const merged: Array<{ start: number; end: number }> = [{ ...ranges[0] }];
+  for (let i = 1; i < ranges.length; i += 1) {
+    const current = ranges[i];
+    const last = merged[merged.length - 1];
+    if (current.start <= last.end) {
+      last.end = Math.max(last.end, current.end);
+    } else {
+      merged.push({ ...current });
+    }
+  }
+
+  let result = '';
+  let cursor = 0;
+  for (const range of merged) {
+    if (range.start > cursor) {
+      result += escapeHtml(text.slice(cursor, range.start));
+    }
+    result += `<mark>${escapeHtml(text.slice(range.start, range.end))}</mark>`;
+    cursor = range.end;
+  }
+  if (cursor < text.length) {
+    result += escapeHtml(text.slice(cursor));
+  }
+  return result;
 }
 
 /**
  * Resolves instant navigation destinations for `/navigate?query=...`
  */
 export async function handleNavigateQuery(rawQuery: string): Promise<SearchNavigationResult[]> {
-  const query = normalizeQuery(rawQuery);
+  const query = normalizeQuery(boundQuery(rawQuery));
   if (!query) return [];
 
   const index = await getSearchIndex();
@@ -603,10 +677,15 @@ export interface LocalSearchParams {
  * Handles full search queries for `/search?query=...`
  */
 export async function handleSearchQuery(params: LocalSearchParams): Promise<any> {
-  const rawQuery = params.query || '';
+  const rawQuery = boundQuery(params.query);
   const query = normalizeQuery(rawQuery);
-  const page = Math.max(1, Number(params.page) || 1);
-  const perPage = Math.max(1, Number(params.perPage || params.size) || 10);
+  const rawPage = Number(params.page);
+  const page = Number.isFinite(rawPage) ? Math.max(1, Math.floor(rawPage)) : 1;
+  const rawPerPage = Number(params.perPage ?? params.size);
+  const perPage =
+    Number.isFinite(rawPerPage) && rawPerPage >= 1
+      ? Math.min(MAX_SEARCH_PER_PAGE, Math.floor(rawPerPage))
+      : 10;
   const shouldHighlight =
     params.highlight === 1 ||
     params.highlight === true ||
@@ -642,7 +721,10 @@ export async function handleSearchQuery(params: LocalSearchParams): Promise<any>
   // 2. Perform Full-Text Verse Search
   const latinNormalized = normalizeLatinText(query);
   const arabicNormalized = normalizeArabicText(query);
-  const queryWords = latinNormalized.split(' ').filter((w) => w.length > 1);
+  const queryWords = latinNormalized
+    .split(' ')
+    .filter((w) => w.length > 1)
+    .slice(0, MAX_SEARCH_TOKENS);
 
   const matchedVerses: {
     score: number;

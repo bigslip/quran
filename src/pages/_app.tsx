@@ -27,6 +27,25 @@ import 'src/styles/theme.scss';
 import 'src/styles/global.scss';
 import 'src/styles/variables.scss';
 
+const escapeInlineScriptJson = (json: string): string =>
+  json
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+
+const getBuildInfoScript = (): string => {
+  const buildInfo = {
+    date: process.env.NEXT_PUBLIC_BUILD_DATE || '',
+    hash: process.env.NEXT_PUBLIC_COMMIT_HASH || 'development',
+    version: process.env.NEXT_PUBLIC_APP_VERSION || '',
+    env: process.env.NEXT_PUBLIC_APP_ENV || '',
+  };
+
+  return `window.__BUILD_INFO__ = ${escapeInlineScriptJson(JSON.stringify(buildInfo))};`;
+};
+
 function MyApp({ Component, pageProps }: { Component: any; pageProps: any }) {
   const router = useRouter();
   const { locale } = router;
@@ -45,17 +64,21 @@ function MyApp({ Component, pageProps }: { Component: any; pageProps: any }) {
     }
 
     root.dir = languageDirection;
+    root.lang = resolvedLocale;
     logAndRedirectUnsupportedLogicalCSS();
 
     if (shouldDisableTransitions) {
       const raf = requestAnimationFrame(() => {
         delete root.dataset.disableTransitions;
       });
-      return () => cancelAnimationFrame(raf);
+      return () => {
+        cancelAnimationFrame(raf);
+        delete root.dataset.disableTransitions;
+      };
     }
 
     return undefined;
-  }, [languageDirection]);
+  }, [languageDirection, resolvedLocale]);
 
   useEffect(() => {
     const handleRouteChange = (url: string) => gtag.pageView(url);
@@ -72,12 +95,7 @@ function MyApp({ Component, pageProps }: { Component: any; pageProps: any }) {
         <script
           // eslint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{
-            __html: `window.__BUILD_INFO__ = {
-              date: "${process.env.NEXT_PUBLIC_BUILD_DATE || new Date().toISOString()}",
-              hash: "${process.env.NEXT_PUBLIC_COMMIT_HASH || 'development'}",
-              version: "${process.env.NEXT_PUBLIC_APP_VERSION || ''}",
-              env: "${process.env.NEXT_PUBLIC_APP_ENV}"
-            }`,
+            __html: getBuildInfoScript(),
           }}
         />
       </Head>
