@@ -1,6 +1,8 @@
 @use 'src/styles/shades';
 
 @mixin mode {
+  color-scheme: dark;
+
   --color-primary-faded: #fff;
   --color-primary-faint: #fff;
   --color-primary-medium: #fff;

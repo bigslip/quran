@@ -21,6 +21,16 @@ const resetThemeAttributes = () => {
   document.body.removeAttribute('data-theme');
 };
 
+const mockStoreState = (themeType: ThemeType, rehydrated = true) => {
+  const persistKey = '_persist';
+  mockUseSelector.mockImplementation((selector) =>
+    selector({
+      theme: { type: themeType },
+      [persistKey]: { rehydrated },
+    } as never),
+  );
+};
+
 beforeEach(resetThemeAttributes);
 afterEach(() => {
   cleanup();
@@ -32,7 +42,7 @@ describe('ThemeProvider attribute sync', () => {
   it.each([ThemeType.Auto, ThemeType.Light, ThemeType.Dark, ThemeType.Sepia])(
     'sets data-theme=%s on documentElement and body',
     (themeType) => {
-      mockUseSelector.mockReturnValue({ type: themeType });
+      mockStoreState(themeType);
 
       render(
         <ThemeProvider>
@@ -49,7 +59,7 @@ describe('ThemeProvider attribute sync', () => {
 
 describe('ThemeProvider updates and lifecycle', () => {
   it('updates both html and body when theme.type changes', () => {
-    mockUseSelector.mockReturnValue({ type: ThemeType.Auto });
+    mockStoreState(ThemeType.Auto);
     const { rerender } = render(
       <ThemeProvider>
         <div data-testid="dynamic-child" />
@@ -57,7 +67,7 @@ describe('ThemeProvider updates and lifecycle', () => {
     );
 
     [ThemeType.Light, ThemeType.Dark, ThemeType.Sepia].forEach((nextTheme) => {
-      mockUseSelector.mockReturnValue({ type: nextTheme });
+      mockStoreState(nextTheme);
       rerender(
         <ThemeProvider>
           <div data-testid="dynamic-child" />
@@ -69,8 +79,34 @@ describe('ThemeProvider updates and lifecycle', () => {
     });
   });
 
+  it('preserves pre-bootstrapped data-theme until redux-persist finishes rehydrating', () => {
+    document.documentElement.setAttribute('data-theme', ThemeType.Light);
+    document.body.setAttribute('data-theme', ThemeType.Light);
+
+    mockStoreState(ThemeType.Auto, false);
+
+    const { rerender } = render(
+      <ThemeProvider>
+        <div data-testid="rehydrate-child" />
+      </ThemeProvider>,
+    );
+
+    expect(document.documentElement.getAttribute('data-theme')).toBe(ThemeType.Light);
+    expect(document.body.getAttribute('data-theme')).toBe(ThemeType.Light);
+
+    mockStoreState(ThemeType.Sepia, true);
+    rerender(
+      <ThemeProvider>
+        <div data-testid="rehydrate-child" />
+      </ThemeProvider>,
+    );
+
+    expect(document.documentElement.getAttribute('data-theme')).toBe(ThemeType.Sepia);
+    expect(document.body.getAttribute('data-theme')).toBe(ThemeType.Sepia);
+  });
+
   it('mutates DOM inside useEffect rather than during render', () => {
-    mockUseSelector.mockReturnValue({ type: ThemeType.Dark });
+    mockStoreState(ThemeType.Dark);
     const htmlSpy = vi.spyOn(document.documentElement, 'setAttribute');
     const bodySpy = vi.spyOn(document.body, 'setAttribute');
 

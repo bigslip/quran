@@ -35,14 +35,47 @@ const useQcfFont = (quranFont: QuranFont, verses: Verse[]) => {
   const loadedFonts = useSelector(selectLoadedFontFaces);
   const loadedFontsRef = useRef(loadedFonts);
   loadedFontsRef.current = loadedFonts;
+  const isLoadedFontsEmpty = loadedFonts.length === 0;
   const { themeVariant } = useThemeDetector();
 
   const onFontLoaded = useCallback(
-    (fontFace: string) => {
-      globalLoadedFonts.add(fontFace);
-      dispatch(addLoadedFontFace(fontFace));
+    (fontFaceSource: string, fontFaceName: string) => {
+      globalLoadedFonts.add(fontFaceSource);
+      dispatch(addLoadedFontFace(fontFaceName));
     },
     [dispatch],
+  );
+
+  const loadPageFont = useCallback(
+    (pageNumber: number) => {
+      const fontFaceName = getFontFaceNameForPage(quranFont, pageNumber);
+      const fontFaceSource = getQCFFontFaceSource(quranFont, pageNumber, themeVariant);
+
+      if (globalLoadedFonts.has(fontFaceSource)) {
+        if (!loadedFontsRef.current.includes(fontFaceName)) {
+          dispatch(addLoadedFontFace(fontFaceName));
+        }
+        return;
+      }
+
+      if (globalFetchingFonts.has(fontFaceSource)) {
+        return;
+      }
+
+      globalFetchingFonts.add(fontFaceSource);
+      const fontFace = new FontFace(fontFaceName, fontFaceSource);
+      fontFace.display = 'block';
+      document.fonts.add(fontFace);
+
+      fontFace
+        .load()
+        .then(() => onFontLoaded(fontFaceSource, fontFaceName))
+        .catch(() => undefined)
+        .finally(() => {
+          globalFetchingFonts.delete(fontFaceSource);
+        });
+    },
+    [dispatch, onFontLoaded, quranFont, themeVariant],
   );
 
   // listen to changes in verses (this is due to infinite scrolling fetching more verses).
@@ -57,38 +90,8 @@ const useQcfFont = (quranFont: QuranFont, verses: Verse[]) => {
       return;
     }
 
-    // loop through unique page numbers of the current verses
-    getPagesByVerses(verses).forEach((pageNumber) => {
-      const fontFaceName = getFontFaceNameForPage(quranFont, pageNumber);
-      // we only want to load fonts that were not loaded and also are not currently being loaded
-      if (
-        globalFetchingFonts.has(fontFaceName) ||
-        globalLoadedFonts.has(fontFaceName) ||
-        loadedFontsRef.current.includes(fontFaceName)
-      ) {
-        return;
-      }
-
-      globalFetchingFonts.add(fontFaceName);
-      const fontFace = new FontFace(
-        fontFaceName,
-        getQCFFontFaceSource(quranFont, pageNumber, themeVariant),
-      );
-      fontFace.display = 'block';
-      document.fonts.add(fontFace);
-
-      // load the font-face programmatically
-      fontFace
-        .load()
-        .then(() => {
-          // store the font face in Redux slice
-          onFontLoaded(fontFaceName);
-        })
-        .finally(() => {
-          globalFetchingFonts.delete(fontFaceName);
-        });
-    });
-  }, [quranFont, verses, isFontQCF, onFontLoaded, themeVariant]);
+    getPagesByVerses(verses).forEach(loadPageFont);
+  }, [verses, isFontQCF, loadPageFont, isLoadedFontsEmpty]);
 };
 
 export default useQcfFont;

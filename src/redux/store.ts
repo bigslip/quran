@@ -49,7 +49,6 @@ import session from './slices/session';
 import theme from './slices/theme';
 import welcomeMessage from './slices/welcomeMessage';
 import SliceName from './types/SliceName';
-import getPersistedTheme from './utils/getPersistedTheme';
 
 const persistConfig = {
   key: 'root',
@@ -122,20 +121,10 @@ export const rootReducer = combineReducers({
 const persistedReducer = persistReducer(persistConfig, rootReducer);
 
 const getStore = (locale: string) => {
-  const baseInitialState = getStoreInitialState(locale);
-
-  // Preserve persisted theme synchronously to prevent flash during language switching.
-  // Redux-persist's REHYDRATE is async, so we read localStorage before store creation.
-  let initialState = baseInitialState;
-  if (typeof window !== 'undefined') {
-    const persistedTheme = getPersistedTheme();
-    if (persistedTheme) {
-      initialState = {
-        ...baseInitialState,
-        [SliceName.THEME]: persistedTheme,
-      };
-    }
-  }
+  // Keep initial client state identical to SSR so React hydrates cleanly without #418/#423
+  // mismatches. Pre-paint theme styling is applied synchronously in `_document.tsx`, and
+  // redux-persist's REHYDRATE restores persisted slices immediately after hydration.
+  const initialState = getStoreInitialState(locale);
 
   return configureStore({
     reducer: persistedReducer,
