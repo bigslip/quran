@@ -33,17 +33,16 @@ import {
   formatRTLText,
   rtlTextAlign,
 } from '@/theme';
+import { DEFAULT_CITY, searchCities } from '@/services/prayer/cities';
+import { getDateIsoInTimezone } from '@/services/prayer/prayerEngine';
 import {
-  IRANIAN_PROVINCIAL_CAPITALS,
-  DEFAULT_CITY,
-  IranianCity,
-} from '@/services/prayer/iranianCities';
-import {
+  CALCULATION_METHOD_LABELS_FA,
   PRAYER_STORAGE_CITY_KEY,
   resolveCityOrDefault,
   getNextPrayerMilestone,
 } from '@/services/prayer/prayerScreenContracts';
 import { computeDayPrayerSchedule, toPersianDigits } from '@/services/prayer/tehranPrayerEngine';
+import type { CityLocation } from '@/services/prayer/types';
 import { readingStorage } from '@/stores/readingStorage';
 import { useReadingStore } from '@/stores/useReadingStore';
 import { syncWidgetData, getCachedWidgetData } from '@/services/widgets/widgetSyncService';
@@ -58,7 +57,7 @@ export function WidgetSettingsSection() {
   const lastReadPage = useReadingStore((s) => s.lastReadPage);
   const lastReadJuz = useReadingStore((s) => s.lastReadJuz);
 
-  const [selectedCity, setSelectedCity] = useState<IranianCity>(DEFAULT_CITY);
+  const [selectedCity, setSelectedCity] = useState<CityLocation>(DEFAULT_CITY);
   const [activeTab, setActiveTab] = useState<PreviewTab>('prayer');
   const [widgetData, setWidgetData] = useState<WidgetSharedData | null>(null);
   const [isCityModalVisible, setIsCityModalVisible] = useState(false);
@@ -96,7 +95,7 @@ export function WidgetSettingsSection() {
   }, []);
 
   // Synchronize widget data on load or when city changes
-  const loadWidgetData = useCallback(async (city: IranianCity, force = false) => {
+  const loadWidgetData = useCallback(async (city: CityLocation, force = false) => {
     try {
       const cached = getCachedWidgetData();
       if (cached && !force && cached.prayerTimes.cityNameFa === city.nameFa) {
@@ -106,7 +105,6 @@ export function WidgetSettingsSection() {
       const fresh = await syncWidgetData({
         cityId: city.id,
         force,
-        coords: { lat: city.latitude, lng: city.longitude },
       });
       setWidgetData(fresh);
     } catch {
@@ -119,7 +117,7 @@ export function WidgetSettingsSection() {
   }, [selectedCity, loadWidgetData]);
 
   // Handle City Change
-  const handleSelectCity = async (city: IranianCity) => {
+  const handleSelectCity = async (city: CityLocation) => {
     setSelectedCity(city);
     setIsCityModalVisible(false);
     setSearchQuery('');
@@ -153,26 +151,62 @@ export function WidgetSettingsSection() {
     }
   };
 
-  // Filtered Cities for Search Modal
-  const filteredCities = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return IRANIAN_PROVINCIAL_CAPITALS;
-    return IRANIAN_PROVINCIAL_CAPITALS.filter(
-      (c) =>
-        c.nameFa.includes(q) ||
-        c.nameEn.toLowerCase().includes(q) ||
-        c.id.toLowerCase().includes(q),
-    );
-  }, [searchQuery]);
+  // Filtered Cities for Search Modal (Iranian capitals prioritized + global cities)
+  const filteredCities = useMemo(() => searchCities(searchQuery, 'fa'), [searchQuery]);
 
-  // Calculated schedule for prayer preview
-  const todaySchedule = useMemo(() => {
-    return computeDayPrayerSchedule(new Date(), selectedCity.latitude, selectedCity.longitude, 3.5);
-  }, [selectedCity]);
+  // Calculated schedules for prayer preview (dynamic timezone & method)
+  const previewNow = useMemo(() => new Date(), [selectedCity]);
+  const previewDateKey = getDateIsoInTimezone(previewNow, selectedCity.timeZone);
+
+  const { yesterdaySchedule, todaySchedule, tomorrowSchedule } = useMemo(() => {
+    const [year, month, day] = previewDateKey.split('-').map(Number);
+    const approxNoonUtcMs =
+      Date.UTC(year, month - 1, day, 12, 0, 0) -
+      Math.round((selectedCity.longitude / 15) * 3600 * 1000);
+    const anchorDate = new Date(approxNoonUtcMs);
+    const scheduleOptions = {
+      timeZone: selectedCity.timeZone,
+      elevation: selectedCity.elevation,
+      method: selectedCity.defaultMethod,
+    };
+    return {
+      yesterdaySchedule: computeDayPrayerSchedule(
+        new Date(anchorDate.getTime() - 24 * 3600 * 1000),
+        selectedCity.latitude,
+        selectedCity.longitude,
+        undefined,
+        scheduleOptions,
+      ),
+      todaySchedule: computeDayPrayerSchedule(
+        anchorDate,
+        selectedCity.latitude,
+        selectedCity.longitude,
+        undefined,
+        scheduleOptions,
+      ),
+      tomorrowSchedule: computeDayPrayerSchedule(
+        new Date(anchorDate.getTime() + 24 * 3600 * 1000),
+        selectedCity.latitude,
+        selectedCity.longitude,
+        undefined,
+        scheduleOptions,
+      ),
+    };
+  }, [
+    previewDateKey,
+    selectedCity.latitude,
+    selectedCity.longitude,
+    selectedCity.elevation,
+    selectedCity.timeZone,
+    selectedCity.defaultMethod,
+  ]);
 
   const nextPrayer = useMemo(() => {
-    return getNextPrayerMilestone(todaySchedule, new Date());
-  }, [todaySchedule]);
+    return getNextPrayerMilestone(todaySchedule, previewNow, {
+      yesterdaySchedule,
+      tomorrowSchedule,
+    });
+  }, [todaySchedule, yesterdaySchedule, tomorrowSchedule, previewNow]);
 
   const milestoneTimes = useMemo(() => {
     const map: Record<string, string> = {};
@@ -237,7 +271,11 @@ export function WidgetSettingsSection() {
               {formatRTLText('موقعیت افق شرعی')}
             </Text>
             <Text style={[styles.cityRowSub, { color: colors.textFaded }]}>
-              {formatRTLText('محاسبه دقیق با استاندارد ژئوفیزیک دانشگاه تهران')}
+              {formatRTLText(
+                `محاسبه دقیق با استاندارد ${
+                  CALCULATION_METHOD_LABELS_FA[selectedCity.defaultMethod]
+                }`,
+              )}
             </Text>
           </View>
         </View>
@@ -596,7 +634,7 @@ export function WidgetSettingsSection() {
                 <X size={20} color={colors.textSecondary} />
               </TouchableOpacity>
               <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>
-                {formatRTLText('انتخاب مرکز استان')}
+                {formatRTLText('انتخاب شهر')}
               </Text>
             </View>
 
@@ -646,7 +684,15 @@ export function WidgetSettingsSection() {
                     accessibilityState={{ selected: isSelected }}
                     accessibilityLabel={item.nameFa}
                   >
-                    {isSelected && <Check size={16} color={colors.primary} />}
+                    {isSelected ? (
+                      <Check size={16} color={colors.primary} />
+                    ) : (
+                      <Text style={[styles.cityRowSub, { color: colors.textFaded }]}>
+                        {item.isIranianCapital
+                          ? item.nameEn
+                          : `${item.nameEn}, ${item.countryNameEn}`}
+                      </Text>
+                    )}
                     <Text
                       style={[
                         styles.cityListItemName,

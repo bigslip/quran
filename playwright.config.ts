@@ -1,9 +1,60 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
 import { defineConfig, devices, PlaywrightTestConfig } from '@playwright/test';
 import dotenv from 'dotenv';
 
 if (!process.env.CI) {
   dotenv.config({ path: '.env' });
 }
+
+interface ChromiumLaunchResolution {
+  executablePath?: string;
+  channel?: 'chrome';
+}
+
+const resolveChromiumLaunchOptions = (): ChromiumLaunchResolution => {
+  const envExecutable = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH?.trim();
+  if (envExecutable && fs.existsSync(envExecutable)) {
+    return { executablePath: envExecutable };
+  }
+
+  if (process.env.CI || process.platform !== 'darwin') {
+    return {};
+  }
+
+  const homeDir = os.homedir();
+  const candidates = [
+    path.join(
+      homeDir,
+      'Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell',
+    ),
+    path.join(
+      homeDir,
+      'Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing',
+    ),
+  ];
+
+  const matchedExecutable = candidates.find((candidate) => fs.existsSync(candidate));
+  if (matchedExecutable) {
+    return { executablePath: matchedExecutable };
+  }
+
+  if (fs.existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')) {
+    return { channel: 'chrome' };
+  }
+
+  return {};
+};
+
+const chromiumResolution = resolveChromiumLaunchOptions();
+const chromiumLaunchUse = {
+  ...(chromiumResolution.channel ? { channel: chromiumResolution.channel } : {}),
+  ...(chromiumResolution.executablePath
+    ? { launchOptions: { executablePath: chromiumResolution.executablePath } }
+    : {}),
+};
 
 const baseURL =
   process.env.PLAYWRIGHT_TEST_BASE_URL || `http://localhost:${process.env.PORT || '3000'}`;
@@ -73,6 +124,7 @@ const config: PlaywrightTestConfig = {
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
+        ...chromiumLaunchUse,
       },
       testIgnore: '**/loggedin/**',
     },
@@ -80,6 +132,7 @@ const config: PlaywrightTestConfig = {
       name: 'Mobile Chrome',
       use: {
         ...devices['Pixel 5'],
+        ...chromiumLaunchUse,
       },
       testIgnore: '**/loggedin/**',
     },

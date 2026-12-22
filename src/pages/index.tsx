@@ -11,6 +11,9 @@ import { useSelector } from 'react-redux';
 import styles from './index.module.scss';
 
 import ChapterAndJuzListWrapper from '@/components/chapters/ChapterAndJuzList';
+import HomePageHero from '@/components/HomePage/HomePageHero';
+import LearningPlansLoading from '@/components/HomePage/LearningPlansSection/Loading';
+import SpiritualPrayerRibbonSkeleton from '@/components/HomePage/SpiritualPrayerRibbon/SpiritualPrayerRibbonSkeleton';
 import NextSeoWrapper from '@/components/NextSeoWrapper';
 import { ElegantDarkPattern } from '@/components/ui/elegant-dark-pattern';
 import useAuthData from '@/hooks/auth/useAuthData';
@@ -23,16 +26,16 @@ import getCurrentDayAyah from '@/utils/quranInYearCalendar';
 import { ChaptersResponse } from 'types/ApiResponses';
 import ChaptersData from 'types/ChaptersData';
 
-import HomePageHero from '@/components/HomePage/HomePageHero';
-import LearningPlansLoading from '@/components/HomePage/LearningPlansSection/Loading';
-
 const ReadingSection = dynamic(() => import('@/components/HomePage/ReadingSection'), {
   ssr: false,
 });
 
 const SpiritualPrayerRibbon = dynamic(
   () => import('@/components/HomePage/SpiritualPrayerRibbon/SpiritualPrayerRibbon'),
-  { ssr: false },
+  {
+    ssr: false,
+    loading: () => <SpiritualPrayerRibbonSkeleton />,
+  },
 );
 
 const HomepageFundraisingBanner = dynamic(
@@ -57,7 +60,6 @@ const QuranInYearSection = dynamic(() => import('@/components/HomePage/QuranInYe
 const ExploreTopicsSection = dynamic(() => import('@/components/HomePage/ExploreTopicsSection'), {
   ssr: false,
 });
-
 
 type IndexProps = {
   chaptersResponse: ChaptersResponse;

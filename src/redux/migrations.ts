@@ -1,6 +1,7 @@
 /* eslint-disable max-lines */
 import initialState, { DEFAULT_TAFSIRS } from './defaultSettings/defaultSettings';
 import { migrateRecentReadingSessions } from './migration-scripts/migrating-recent-reading-sessions';
+import { initialState as prayerTimesInitialState } from './slices/prayerTimes';
 import { initialSidebarIsVisible } from './slices/QuranReader/sidebarNavigation';
 import { initialState as welcomeMessageInitialState } from './slices/welcomeMessage';
 
@@ -475,4 +476,11 @@ export default {
       },
     };
   },
+  50: (state) => ({
+    ...state,
+    prayerTimes: {
+      ...prayerTimesInitialState,
+      ...(state?.prayerTimes ?? {}),
+    },
+  }),
 };

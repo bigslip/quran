@@ -2,23 +2,68 @@
  * Prayer Sanctuary Screen Contracts, Milestones & Localization Helpers.
  *
  * Provides shared contracts, milestone metadata, Hijri/Solar date formatting,
- * and upcoming prayer countdown calculations for the Daily Prayer Sanctuary screen.
+ * calculation method labels, and rollover-safe prayer countdown calculations
+ * for the Daily Prayer Sanctuary screen.
  */
 
+import { DEFAULT_CITY, getCityById } from './cities.ts';
+import {
+  getDatePartsInTimezone,
+  gregorianToHijri as engineGregorianToHijri,
+} from './prayerEngine.ts';
 import {
   computeDayPrayerSchedule,
   formatPersianDate,
   toPersianDigits,
 } from './tehranPrayerEngine.ts';
 import type {
-  PrayerMilestoneKey,
-  PrayerMilestone,
   DayPrayerSchedule,
+  PrayerMilestone,
+  PrayerMilestoneKey,
 } from './tehranPrayerEngine.ts';
-import { IRANIAN_PROVINCIAL_CAPITALS, DEFAULT_CITY } from './iranianCities.ts';
-import type { IranianCity } from './iranianCities.ts';
+import { CalculationMethodId } from './types.ts';
+import type { CityLocation } from './types.ts';
 
 export const PRAYER_STORAGE_CITY_KEY = 'quran_selected_city_id';
+export const PRAYER_STORAGE_METHOD_KEY = 'quran_prayer_calculation_method';
+
+export const CALCULATION_METHOD_ORDER: CalculationMethodId[] = [
+  CalculationMethodId.TEHRAN,
+  CalculationMethodId.JAFARI,
+  CalculationMethodId.MWL,
+  CalculationMethodId.ISNA,
+  CalculationMethodId.UMM_AL_QURA,
+  CalculationMethodId.EGYPT,
+  CalculationMethodId.KARACHI,
+  CalculationMethodId.TURKEY,
+];
+
+export const CALCULATION_METHOD_LABELS_FA: Record<CalculationMethodId, string> = {
+  [CalculationMethodId.TEHRAN]: 'دانشگاه تهران',
+  [CalculationMethodId.JAFARI]: 'مؤسسه لواء قم (جعفری)',
+  [CalculationMethodId.MWL]: 'رابطه عالم اسلامی',
+  [CalculationMethodId.ISNA]: 'انجمن اسلامی آمریکای شمالی',
+  [CalculationMethodId.UMM_AL_QURA]: 'ام‌القری (مکه)',
+  [CalculationMethodId.EGYPT]: 'هیئت مساحی مصر',
+  [CalculationMethodId.KARACHI]: 'دانشگاه علوم اسلامی کراچی',
+  [CalculationMethodId.TURKEY]: 'دیانت ترکیه',
+};
+
+const VALID_METHOD_IDS = new Set<string>(Object.values(CalculationMethodId));
+
+/**
+ * Resolves a persisted calculation method string ('AUTO' or CalculationMethodId)
+ * to a concrete CalculationMethodId using the city's default method as fallback.
+ */
+export function resolveCalculationMethod(
+  storedMethod: string | null | undefined,
+  city: CityLocation = DEFAULT_CITY,
+): CalculationMethodId {
+  if (storedMethod && VALID_METHOD_IDS.has(storedMethod)) {
+    return storedMethod as CalculationMethodId;
+  }
+  return city.defaultMethod ?? CalculationMethodId.TEHRAN;
+}
 
 export interface MilestoneMeta {
   key: PrayerMilestoneKey;
@@ -123,8 +168,8 @@ export const ISLAMIC_MONTH_NAMES_FA = [
 
 export const PRAYER_SCREEN_CONTRACTS = {
   headerTitle: 'اوقات شرعی',
-  cityModalTitle: 'انتخاب شهر',
-  citySearchPlaceholder: 'جستجوی شهر...',
+  cityModalTitle: 'انتخاب شهر و روش محاسبه',
+  citySearchPlaceholder: 'جستجوی شهر (ایران و جهان)...',
   minTouchTarget: 44,
   cardBorderRadius: 16,
   testIDs: {
@@ -150,73 +195,36 @@ export const PRAYER_SCREEN_CONTRACTS = {
 /**
  * Formats a Gregorian date into full Persian solar date with weekday (e.g. "یکشنبه ۱۲ مهر ۱۴۰۵").
  */
-export function formatSolarFullDateFa(date: Date = new Date()): string {
+export function formatSolarFullDateFa(date: Date = new Date(), timeZone?: string): string {
   const safeDate = date instanceof Date && !Number.isNaN(date.getTime()) ? date : new Date();
-  const weekday = PERSIAN_WEEKDAYS[safeDate.getDay()];
-  const solarDate = formatPersianDate(
-    safeDate.getFullYear(),
-    safeDate.getMonth() + 1,
-    safeDate.getDate(),
-  );
+  const { year, month, day } = getDatePartsInTimezone(safeDate, timeZone);
+  const weekdayIdx = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+  const weekday = PERSIAN_WEEKDAYS[weekdayIdx];
+  const solarDate = formatPersianDate(year, month, day);
   return `${weekday} ${solarDate}`;
 }
 
 /**
  * Converts Gregorian date to Islamic Lunar Hijri coordinates (Kuwaiti algorithmic approximation).
  */
-export function gregorianToHijri(date: Date = new Date()): { hy: number; hm: number; hd: number } {
-  const safeDate = date instanceof Date && !Number.isNaN(date.getTime()) ? date : new Date();
-  let day = safeDate.getDate();
-  let month = safeDate.getMonth();
-  let year = safeDate.getFullYear();
-
-  let m = month + 1;
-  let y = year;
-  if (m < 3) {
-    y -= 1;
-    m += 12;
-  }
-
-  const a = Math.floor(y / 100);
-  let b = 2 - a + Math.floor(a / 4);
-  if (y < 1583) b = 0;
-  if (y === 1582) {
-    if (m > 10) b = -10;
-    if (m === 10) {
-      b = 0;
-      if (day > 4) b = -10;
-    }
-  }
-
-  const jd = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + day + b - 1524;
-
-  const iyear = 10631.0 / 30.0;
-  const epochastro = 1948084;
-  const shift1 = 8.01 / 60.0;
-
-  let z = jd - epochastro;
-  const cyc = Math.floor(z / 10631.0);
-  z = z - 10631 * cyc;
-  const j = Math.floor((z - shift1) / iyear);
-  const iy = 30 * cyc + j;
-  z = z - Math.floor(j * iyear + shift1);
-  let im = Math.floor((z + 28.5001) / 29.5);
-  if (im === 13) im = 12;
-  const id = Math.max(1, Math.min(30, z - Math.floor(29.5001 * im - 29)));
-
-  return { hy: iy, hm: im, hd: id };
+export function gregorianToHijri(
+  date: Date = new Date(),
+  timeZone?: string,
+): { hy: number; hm: number; hd: number } {
+  return engineGregorianToHijri(date, timeZone);
 }
 
 /**
  * Formats a Gregorian date into localized Persian Islamic Hijri date (e.g. "۲۳ ربیع‌الثانی ۱۴۴۸ ه‍.ق.").
  */
-export function formatHijriDateFa(date: Date = new Date()): string {
+export function formatHijriDateFa(date: Date = new Date(), timeZone?: string): string {
   const safeDate = date instanceof Date && !Number.isNaN(date.getTime()) ? date : new Date();
   try {
     const formatter = new Intl.DateTimeFormat('fa-IR-u-ca-islamic-umalqura', {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
+      ...(timeZone ? { timeZone } : {}),
     });
     const formatted = formatter.format(safeDate);
     if (formatted && formatted.length > 3) {
@@ -226,7 +234,7 @@ export function formatHijriDateFa(date: Date = new Date()): string {
     // Fall back to algorithmic calculation
   }
 
-  const { hy, hm, hd } = gregorianToHijri(safeDate);
+  const { hy, hm, hd } = gregorianToHijri(safeDate, timeZone);
   const monthName = ISLAMIC_MONTH_NAMES_FA[Math.max(0, Math.min(11, hm - 1))];
   return `${toPersianDigits(hd)} ${monthName} ${toPersianDigits(hy)} ه‍.ق.`;
 }
@@ -239,12 +247,20 @@ export interface NextPrayerInfo {
   progressFraction: number;
 }
 
+export interface AdjacentPrayerSchedules {
+  yesterdaySchedule?: DayPrayerSchedule;
+  tomorrowSchedule?: DayPrayerSchedule;
+}
+
 /**
  * Computes the upcoming next prayer milestone and remaining countdown from the current time.
+ * Accepts optional yesterday/tomorrow schedules to handle post-midnight Sharia midnight
+ * and post-midnight rollover to real tomorrow's Imsak without +24h approximation drift.
  */
 export function getNextPrayerMilestone(
   schedule: DayPrayerSchedule,
   now: Date = new Date(),
+  adjacentSchedules?: AdjacentPrayerSchedules,
 ): NextPrayerInfo {
   const nowMs = (now instanceof Date && !Number.isNaN(now.getTime()) ? now : new Date()).getTime();
   const milestones = schedule.milestones;
@@ -260,30 +276,48 @@ export function getNextPrayerMilestone(
     };
   }
 
-  // Find first milestone strictly in the future
-  let nextIdx = milestones.findIndex((m) => m.timestamp > nowMs);
+  const yesterdayMilestones = adjacentSchedules?.yesterdaySchedule?.milestones;
+  const yesterdayMidnight = yesterdayMilestones?.find((m) => m.key === 'midnight');
+  const todayFirst = milestones[0];
 
   let nextMilestone: PrayerMilestone;
   let prevMilestone: PrayerMilestone;
 
-  if (nextIdx === -1) {
-    // Current time is after all of today's milestones (after Sharia midnight)
-    // The next prayer is tomorrow's imsak shifted by +24 hours on the caller's city schedule
-    nextMilestone = {
-      ...milestones[0],
-      timestamp: milestones[0].timestamp + 24 * 3600 * 1000,
-    };
-    prevMilestone = milestones[milestones.length - 1];
-  } else if (nextIdx === 0) {
-    nextMilestone = milestones[0];
-    const lastMilestone = milestones[milestones.length - 1];
-    prevMilestone = {
-      ...lastMilestone,
-      timestamp: lastMilestone.timestamp - 24 * 3600 * 1000,
-    };
+  if (
+    yesterdayMidnight &&
+    nowMs < yesterdayMidnight.timestamp &&
+    yesterdayMidnight.timestamp < todayFirst.timestamp
+  ) {
+    // Between 00:00 and yesterday's post-midnight Sharia midnight
+    nextMilestone = yesterdayMidnight;
+    const yesterdayIsha =
+      yesterdayMilestones?.find((m) => m.key === 'isha') ??
+      yesterdayMilestones?.[Math.max(0, yesterdayMilestones.length - 2)] ??
+      yesterdayMidnight;
+    prevMilestone = yesterdayIsha;
   } else {
-    nextMilestone = milestones[nextIdx];
-    prevMilestone = milestones[nextIdx - 1];
+    // Find first milestone strictly in the future
+    const nextIdx = milestones.findIndex((m) => m.timestamp > nowMs);
+
+    if (nextIdx === -1) {
+      // After all of today's milestones (after Sharia midnight)
+      const tomorrowFirst = adjacentSchedules?.tomorrowSchedule?.milestones?.[0];
+      nextMilestone = tomorrowFirst ?? {
+        ...milestones[0],
+        timestamp: milestones[0].timestamp + 24 * 3600 * 1000,
+      };
+      prevMilestone = milestones[milestones.length - 1];
+    } else if (nextIdx === 0) {
+      nextMilestone = milestones[0];
+      const lastMilestone = milestones[milestones.length - 1];
+      prevMilestone = yesterdayMidnight ?? {
+        ...lastMilestone,
+        timestamp: lastMilestone.timestamp - 24 * 3600 * 1000,
+      };
+    } else {
+      nextMilestone = milestones[nextIdx];
+      prevMilestone = milestones[nextIdx - 1];
+    }
   }
 
   const remainingMs = Math.max(0, nextMilestone.timestamp - nowMs);
@@ -327,10 +361,9 @@ export function formatCountdownFa(remainingMs: number, prayerNameFa: string): st
 }
 
 /**
- * Resolves an IranianCity by ID with fallback to Tehran.
+ * Resolves any Iranian or global CityLocation by ID with fallback to Tehran.
  */
-export function resolveCityOrDefault(cityId?: string | null): IranianCity {
+export function resolveCityOrDefault(cityId?: string | null): CityLocation {
   if (!cityId) return DEFAULT_CITY;
-  const found = IRANIAN_PROVINCIAL_CAPITALS.find((c) => c.id === cityId);
-  return found || DEFAULT_CITY;
+  return getCityById(cityId) ?? DEFAULT_CITY;
 }

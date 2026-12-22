@@ -42,6 +42,16 @@ export interface LastReadPayload {
   deepLinkUrl: string; // "quranir://surah/{id}?verse={num}&page={page}"
 }
 
+export type WidgetCalculationMethod =
+  | 'tehran_geophysics'
+  | 'jafari'
+  | 'mwl'
+  | 'isna'
+  | 'umm_al_qura'
+  | 'egypt'
+  | 'karachi'
+  | 'turkey';
+
 /**
  * Complete shared data payload stored in native App Group / SharedPreferences
  * under key "widget_data". Total footprint is strictly kept under 200 KB.
@@ -54,7 +64,7 @@ export interface WidgetSharedData {
     cityNameFa: string; // "تهران"
     latitude: number;
     longitude: number;
-    calculationMethod: 'tehran_geophysics';
+    calculationMethod: WidgetCalculationMethod;
     schedule: DayPrayerSchedule[]; // 7-day rolling schedule
   };
 

@@ -29,6 +29,7 @@ import navbar from './slices/navbar';
 import notifications from './slices/notifications';
 import onboarding from './slices/onboarding';
 import persistGateHydration from './slices/persistGateHydration';
+import prayerTimes from './slices/prayerTimes';
 import bookmarks from './slices/QuranReader/bookmarks';
 import contextMenu from './slices/QuranReader/contextMenu';
 import fontFaces from './slices/QuranReader/font-faces';
@@ -52,7 +53,7 @@ import SliceName from './types/SliceName';
 
 const persistConfig = {
   key: 'root',
-  version: 49,
+  version: 50,
   storage,
   migrate: createMigrate(migrations, {
     debug: process.env.NEXT_PUBLIC_VERCEL_ENV === 'development',
@@ -80,6 +81,7 @@ const persistConfig = {
     SliceName.PINNED_VERSES,
     SliceName.GUEST_ENROLLMENT,
     SliceName.GUEST_BOOKMARK,
+    SliceName.PRAYER_TIMES,
   ], // Reducers defined here will be have their values saved in local storage and persist across sessions. See: https://github.com/rt2zz/redux-persist#blacklist--whitelist
 };
 
@@ -116,6 +118,7 @@ export const rootReducer = combineReducers({
   studyMode,
   verseActionModal,
   pinnedVerses,
+  prayerTimes,
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

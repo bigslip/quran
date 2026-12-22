@@ -14,9 +14,19 @@
  */
 
 import { computeWeeklyPrayerSchedule } from '../prayer/tehranPrayerEngine.ts';
-import { DEFAULT_CITY, IRANIAN_PROVINCIAL_CAPITALS } from '../prayer/iranianCities.ts';
+import { DEFAULT_CITY, findNearestCity, getCityById } from '../prayer/cities.ts';
+import {
+  PRAYER_STORAGE_CITY_KEY,
+  PRAYER_STORAGE_METHOD_KEY,
+  resolveCalculationMethod,
+} from '../prayer/prayerScreenContracts.ts';
+import { CalculationMethodId } from '../prayer/types.ts';
 import { getDailyAyahForDate } from './dailyAyahService.ts';
-import type { WidgetSharedData, LastReadPayload } from './widgetContracts.ts';
+import type {
+  WidgetCalculationMethod,
+  WidgetSharedData,
+  LastReadPayload,
+} from './widgetContracts.ts';
 import { readingStorage } from '../../stores/readingStorage.ts';
 import { useReadingStore } from '../../stores/useReadingStore.ts';
 
@@ -40,46 +50,74 @@ export interface SyncWidgetDataOptions {
   date?: Date;
   cityId?: string;
   coords?: { lat: number; lng: number };
+  timeZone?: string;
+  calculationMethod?: CalculationMethodId | 'AUTO';
   storageOverride?: {
     setItem?: (key: string, value: string) => Promise<void> | void;
   };
 }
 
+const WIDGET_METHOD_MAP: Record<CalculationMethodId, WidgetCalculationMethod> = {
+  [CalculationMethodId.TEHRAN]: 'tehran_geophysics',
+  [CalculationMethodId.JAFARI]: 'jafari',
+  [CalculationMethodId.MWL]: 'mwl',
+  [CalculationMethodId.ISNA]: 'isna',
+  [CalculationMethodId.UMM_AL_QURA]: 'umm_al_qura',
+  [CalculationMethodId.EGYPT]: 'egypt',
+  [CalculationMethodId.KARACHI]: 'karachi',
+  [CalculationMethodId.TURKEY]: 'turkey',
+};
+
+function getDeviceTimeZone(): string {
+  try {
+    const resolved = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (resolved && resolved.trim()) {
+      return resolved.trim();
+    }
+  } catch {
+    // Fallback to Tehran timezone
+  }
+  return DEFAULT_CITY.timeZone;
+}
+
 /**
- * Finds the closest provincial capital in Iran for given coordinates,
- * or returns a fallback name.
+ * Finds the closest city (Iranian or global) for given coordinates,
+ * or returns a fallback name using the device's IANA timezone.
  */
-function resolveCityFromCoords(coords: { lat: number; lng: number }): {
+function resolveCityFromCoords(
+  coords: { lat: number; lng: number },
+  timeZoneOverride?: string,
+): {
   cityNameFa: string;
   latitude: number;
   longitude: number;
+  elevation: number;
+  timeZone: string;
+  defaultMethod: CalculationMethodId;
 } {
-  let closest = IRANIAN_PROVINCIAL_CAPITALS[0];
-  let minDistanceSq = Number.MAX_VALUE;
+  const { city: closest, distanceKm } = findNearestCity(coords.lat, coords.lng);
 
-  for (const city of IRANIAN_PROVINCIAL_CAPITALS) {
-    const dLat = city.latitude - coords.lat;
-    const dLng = city.longitude - coords.lng;
-    const distSq = dLat * dLat + dLng * dLng;
-    if (distSq < minDistanceSq) {
-      minDistanceSq = distSq;
-      closest = city;
-    }
-  }
-
-  // If within ~0.35 degrees (~35 km) of a provincial capital, use its official Persian name
-  if (minDistanceSq <= 0.35 * 0.35) {
+  // If within 35 km of a catalog city, use its localized name, timezone, and default method
+  if (distanceKm <= 35) {
     return {
       cityNameFa: closest.nameFa,
       latitude: coords.lat,
       longitude: coords.lng,
+      elevation: closest.elevation,
+      timeZone: timeZoneOverride ?? closest.timeZone,
+      defaultMethod: closest.defaultMethod,
     };
   }
 
+  const resolvedTz = timeZoneOverride ?? getDeviceTimeZone();
   return {
     cityNameFa: 'موقعیت فعلی',
     latitude: coords.lat,
     longitude: coords.lng,
+    elevation: 0,
+    timeZone: resolvedTz,
+    defaultMethod:
+      resolvedTz === 'Asia/Tehran' ? CalculationMethodId.TEHRAN : CalculationMethodId.MWL,
   };
 }
 
@@ -137,21 +175,27 @@ export async function syncWidgetData(
       ? options.date
       : new Date();
 
-  // 1. Resolve geographic location & Persian city name
+  // 1. Resolve geographic location, IANA timezone & default calculation method
   let cityNameFa = DEFAULT_CITY.nameFa;
   let latitude = DEFAULT_CITY.latitude;
   let longitude = DEFAULT_CITY.longitude;
+  let elevation = DEFAULT_CITY.elevation;
+  let timeZone = options.timeZone ?? DEFAULT_CITY.timeZone;
+  let cityDefaultMethod: CalculationMethodId = DEFAULT_CITY.defaultMethod;
 
   if (options.coords) {
-    const resolved = resolveCityFromCoords(options.coords);
+    const resolved = resolveCityFromCoords(options.coords, options.timeZone);
     cityNameFa = resolved.cityNameFa;
     latitude = resolved.latitude;
     longitude = resolved.longitude;
+    elevation = resolved.elevation;
+    timeZone = resolved.timeZone;
+    cityDefaultMethod = resolved.defaultMethod;
   } else {
     let targetCityId = options.cityId;
     if (!targetCityId) {
       try {
-        const persistedCityId = await readingStorage.getItem('quran_selected_city_id');
+        const persistedCityId = await readingStorage.getItem(PRAYER_STORAGE_CITY_KEY);
         if (typeof persistedCityId === 'string' && persistedCityId.trim()) {
           targetCityId = persistedCityId.trim();
         }
@@ -160,17 +204,41 @@ export async function syncWidgetData(
       }
     }
     if (targetCityId) {
-      const foundCity = IRANIAN_PROVINCIAL_CAPITALS.find((c) => c.id === targetCityId);
+      const foundCity = getCityById(targetCityId);
       if (foundCity) {
         cityNameFa = foundCity.nameFa;
         latitude = foundCity.latitude;
         longitude = foundCity.longitude;
+        elevation = foundCity.elevation;
+        timeZone = options.timeZone ?? foundCity.timeZone;
+        cityDefaultMethod = foundCity.defaultMethod;
       }
     }
   }
 
-  // 2. Compute 7-day rolling prayer schedule (IRST UTC+3.5)
-  const schedule = computeWeeklyPrayerSchedule(targetDate, latitude, longitude, 3.5);
+  let storedMethod: string | null | undefined = options.calculationMethod;
+  if (storedMethod === undefined) {
+    try {
+      const persistedMethod = await readingStorage.getItem(PRAYER_STORAGE_METHOD_KEY);
+      if (typeof persistedMethod === 'string' && persistedMethod.trim()) {
+        storedMethod = persistedMethod.trim();
+      }
+    } catch {
+      // Ignore storage read failure
+    }
+  }
+
+  const resolvedMethod = resolveCalculationMethod(storedMethod, {
+    ...DEFAULT_CITY,
+    defaultMethod: cityDefaultMethod,
+  });
+
+  // 2. Compute 7-day rolling prayer schedule with dynamic IANA timezone & method
+  const schedule = computeWeeklyPrayerSchedule(targetDate, latitude, longitude, undefined, {
+    timeZone,
+    elevation,
+    method: resolvedMethod,
+  });
 
   // 3. Fetch curated Daily Ayah payload
   const dailyAyah = await getDailyAyahForDate(targetDate);
@@ -218,7 +286,7 @@ export async function syncWidgetData(
       cityNameFa,
       latitude,
       longitude,
-      calculationMethod: 'tehran_geophysics',
+      calculationMethod: WIDGET_METHOD_MAP[resolvedMethod],
       schedule,
     },
     dailyAyah,

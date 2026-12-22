@@ -1,0 +1,299 @@
+@use 'src/styles/breakpoints';
+
+.modalContent {
+  background: var(--color-background-elevated);
+  color: var(--color-text-default-new);
+  border: 1px solid var(--color-border-subtle);
+}
+
+.tabBar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-xxsmall, 6px);
+  padding: 4px;
+  margin-block-end: var(--spacing-medium, 16px);
+  border-radius: var(--border-radius-default, 10px);
+  background: var(--color-background-alternative-faint);
+  border: 1px solid var(--color-border-subtle);
+}
+
+.tabButton {
+  min-block-size: 40px;
+  padding-inline: var(--spacing-small, 12px);
+  border: none;
+  border-radius: var(--border-radius-default, 8px);
+  background: transparent;
+  color: var(--color-text-faded-new);
+  font-size: var(--font-size-small-px, 14px);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+
+  &:focus-visible {
+    outline: var(--focus-ring-outline);
+    outline-offset: 2px;
+  }
+
+  @include breakpoints.smallerThanTablet {
+    min-block-size: 44px;
+  }
+}
+
+.tabButtonActive {
+  background: var(--color-background-elevated);
+  color: var(--color-accent-gold);
+  box-shadow: var(--shadow-small);
+}
+
+.cityPanel,
+.settingsPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-small, 12px);
+}
+
+.locationActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xsmall, 8px);
+}
+
+.detectButton,
+.resetButton {
+  flex: 1 1 160px;
+  min-block-size: 44px;
+  padding-inline: var(--spacing-medium, 14px);
+  padding-block: var(--spacing-xsmall, 8px);
+  border-radius: var(--border-radius-default, 10px);
+  font-size: var(--font-size-small-px, 13px);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+
+  &:focus-visible {
+    outline: var(--focus-ring-outline);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+}
+
+.detectButton {
+  background: var(--color-accent-gold-subtle);
+  color: var(--color-accent-gold);
+  border: 1px solid var(--color-accent-gold);
+
+  &:hover:not(:disabled) {
+    background: var(--color-accent-gold);
+    color: var(--color-on-primary);
+  }
+}
+
+.resetButton {
+  background: transparent;
+  color: var(--color-text-default-new);
+  border: 1px solid var(--color-border-subtle);
+
+  &:hover {
+    border-color: var(--color-accent-gold);
+    color: var(--color-accent-gold);
+  }
+}
+
+.errorAlert {
+  margin: 0;
+  padding-inline: var(--spacing-small, 12px);
+  padding-block: var(--spacing-xsmall, 8px);
+  border-radius: var(--border-radius-default, 8px);
+  background: var(--color-error-faded);
+  color: var(--color-text-error);
+  font-size: var(--font-size-small-px, 13px);
+  line-height: 1.4;
+}
+
+.searchWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchInput {
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding-inline-start: var(--spacing-medium, 14px);
+  padding-inline-end: 44px;
+  border-radius: var(--border-radius-default, 10px);
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-background-default);
+  color: var(--color-text-default-new);
+  font-size: var(--font-size-small-px, 14px);
+
+  &::placeholder {
+    color: var(--color-text-faded-new);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-outline);
+    outline-offset: 1px;
+  }
+}
+
+.clearSearchButton {
+  position: absolute;
+  inset-inline-end: 4px;
+  min-inline-size: 36px;
+  min-block-size: 36px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-faded-new);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-text-default-new);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-outline);
+  }
+}
+
+.cityScrollArea {
+  max-block-size: 340px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-medium, 14px);
+  padding-inline-end: 4px;
+}
+
+.cityGroup,
+.settingSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xsmall, 8px);
+}
+
+.groupHeading {
+  margin: 0;
+  font-size: var(--font-size-xsmall-px, 12px);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-faded-new);
+}
+
+.cityItems,
+.methodList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cityItem,
+.methodItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-small, 10px);
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding-inline: var(--spacing-small, 12px);
+  padding-block: var(--spacing-xsmall, 8px);
+  border-radius: var(--border-radius-default, 10px);
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-background-default);
+  color: var(--color-text-default-new);
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+
+  &:hover {
+    border-color: var(--color-accent-gold);
+    background: var(--color-accent-gold-subtle);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-outline);
+    outline-offset: 1px;
+  }
+}
+
+.methodItem {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.cityItemSelected,
+.methodItemSelected {
+  border-color: var(--color-accent-gold-rich);
+  background: var(--color-accent-gold-subtle);
+}
+
+.cityMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cityName,
+.methodTitle {
+  font-size: var(--font-size-small-px, 14px);
+  font-weight: 600;
+  color: var(--color-text-default-new);
+}
+
+.cityCountry,
+.methodMeta {
+  font-size: var(--font-size-xsmall-px, 12px);
+  color: var(--color-text-faded-new);
+}
+
+.checkIcon {
+  flex-shrink: 0;
+  color: var(--color-accent-gold);
+}
+
+.emptyState {
+  margin: 0;
+  padding-block: var(--spacing-large, 24px);
+  text-align: center;
+  font-size: var(--font-size-small-px, 14px);
+  color: var(--color-text-faded-new);
+}
+
+.segmentedControl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.segmentButton {
+  min-block-size: 44px;
+  padding-inline: var(--spacing-small, 10px);
+  border-radius: var(--border-radius-default, 10px);
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-background-default);
+  color: var(--color-text-default-new);
+  font-size: var(--font-size-small-px, 13px);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+
+  &:focus-visible {
+    outline: var(--focus-ring-outline);
+    outline-offset: 1px;
+  }
+}
+
+.segmentButtonActive {
+  border-color: var(--color-accent-gold-rich);
+  background: var(--color-accent-gold-subtle);
+  color: var(--color-accent-gold);
+}

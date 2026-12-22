@@ -1,154 +1,122 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import useTranslation from 'next-translate/useTranslation';
 
-import PrayerArchCard, { PrayerArchData } from './PrayerArchCard';
+import PrayerArchCard from './PrayerArchCard';
+import PrayerHeaderPlaque from './PrayerHeaderPlaque';
+import PrayerLocationModal from './PrayerLocationModal';
+import PrayerMobileNav from './PrayerMobileNav';
+import { buildPrayerArchItems, buildSecondaryMilestones } from './prayerRibbonHelpers';
+import PrayerSecondaryStrip from './PrayerSecondaryStrip';
 import styles from './SpiritualPrayerRibbon.module.scss';
+import SpiritualPrayerRibbonSkeleton from './SpiritualPrayerRibbonSkeleton';
 
-import { GradualSpacing } from '@/components/ui/gradual-spacing';
-import useHasMounted from '@/hooks/useHasMounted';
-import { getDailySpiritualData } from '@/utils/spiritualTime';
+import usePrayerTimes from '@/hooks/usePrayerTimes';
+import { ObligatoryPrayerKey } from '@/utils/prayer/types';
 
-const PRAYER_METADATA = [
-  {
-    id: 'fajr' as const,
-    nameKey: 'Fajr',
-    arabicName: 'الفجر',
-    subKey: 'fajr-sub',
-    descKey: 'fajr-desc',
-    defaultSub: 'DAWN',
-    defaultDesc: 'Dawn prayer before morning sunrise',
-  },
-  {
-    id: 'dhuhr' as const,
-    nameKey: 'Dhuhr',
-    arabicName: 'الظهر',
-    subKey: 'dhuhr-sub',
-    descKey: 'dhuhr-desc',
-    defaultSub: 'MIDDAY',
-    defaultDesc: 'Noon prayer as sun passes zenith',
-  },
-  {
-    id: 'asr' as const,
-    nameKey: 'Asr',
-    arabicName: 'العصر',
-    subKey: 'asr-sub',
-    descKey: 'asr-desc',
-    defaultSub: 'AFTERNOON',
-    defaultDesc: 'Late afternoon prayer of remembrance',
-  },
-  {
-    id: 'maghrib' as const,
-    nameKey: 'Maghrib',
-    arabicName: 'المغرب',
-    subKey: 'maghrib-sub',
-    descKey: 'maghrib-desc',
-    defaultSub: 'SUNSET',
-    defaultDesc: 'Sunset prayer immediately after dusk',
-  },
-  {
-    id: 'isha' as const,
-    nameKey: 'Isha',
-    arabicName: 'العشاء',
-    subKey: 'isha-sub',
-    descKey: 'isha-desc',
-    defaultSub: 'NIGHT',
-    defaultDesc: 'Night prayer before resting in peace',
-  },
-];
+const scrollCardIntoCenter = (
+  container: HTMLDivElement | null,
+  element: HTMLDivElement | null,
+): void => {
+  if (!container || !element || container.scrollWidth <= container.clientWidth) {
+    return;
+  }
+  const containerRect = container.getBoundingClientRect();
+  const elementRect = element.getBoundingClientRect();
+  const delta =
+    elementRect.left - containerRect.left - (containerRect.width - elementRect.width) / 2;
+  if (typeof container.scrollBy === 'function') {
+    container.scrollBy({ left: delta, behavior: 'smooth' });
+  }
+};
 
 const SpiritualPrayerRibbon: React.FC = () => {
   const { t, lang } = useTranslation('home');
-  const hasMounted = useHasMounted();
-  const [now, setNow] = useState(() => new Date());
+  const prayerTimes = usePrayerTimes();
+  const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
+  const archGridRef = useRef<HTMLDivElement | null>(null);
+  const cardRefs = useRef<Partial<Record<ObligatoryPrayerKey, HTMLDivElement | null>>>({});
+  const hasAutoCenteredRef = useRef(false);
+  const {
+    isReady,
+    schedule,
+    timeFormat,
+    detectLocation: handleDetectLocation,
+    clearLocationError: handleClearLocationError,
+  } = prayerTimes;
+
+  const prayers = useMemo(
+    () => (schedule ? buildPrayerArchItems(schedule, lang, timeFormat) : []),
+    [schedule, lang, timeFormat],
+  );
+  const secondaryMilestones = useMemo(
+    () => (schedule ? buildSecondaryMilestones(schedule, lang, timeFormat) : []),
+    [schedule, lang, timeFormat],
+  );
 
   useEffect(() => {
-    if (!hasMounted) return undefined;
-    setNow(new Date());
-    const intervalId = setInterval(() => {
-      setNow(new Date());
-    }, 60_000);
-    return () => clearInterval(intervalId);
-  }, [hasMounted]);
+    if (!isReady || !schedule || hasAutoCenteredRef.current) {
+      return;
+    }
+    hasAutoCenteredRef.current = true;
+    const focusKey = schedule.currentPrayerKey ?? schedule.nextPrayerKey;
+    scrollCardIntoCenter(archGridRef.current, cardRefs.current[focusKey] ?? null);
+  }, [isReady, schedule]);
 
-  const spiritualData = useMemo(() => {
-    if (!hasMounted) return null;
-    return getDailySpiritualData(now, lang);
-  }, [hasMounted, now, lang]);
+  const handleOpenModal = useCallback(() => setIsLocationModalOpen(true), []);
+  const handleCloseModal = useCallback(() => setIsLocationModalOpen(false), []);
+  const handleSelectPrayer = useCallback(
+    (prayerId: ObligatoryPrayerKey) =>
+      scrollCardIntoCenter(archGridRef.current, cardRefs.current[prayerId] ?? null),
+    [],
+  );
 
-  const prayers: PrayerArchData[] = useMemo(() => {
-    if (!spiritualData) return [];
-
-    const milestonesMap = new Map(spiritualData.prayerMilestones.map((m) => [m.id, m]));
-
-    return PRAYER_METADATA.map((meta) => {
-      const milestone = milestonesMap.get(meta.id);
-      const isNext = milestone?.isNext ?? false;
-
-      return {
-        ...meta,
-        time: milestone ? `${milestone.time}` : '--:--',
-        isNext,
-        remaining: isNext ? spiritualData.nextPrayerRemaining : undefined,
-      };
-    });
-  }, [spiritualData]);
-
-  if (!hasMounted || !spiritualData) {
-    return null;
+  if (!isReady || !schedule) {
+    return <SpiritualPrayerRibbonSkeleton />;
   }
 
   return (
     <section
       className={styles.ribbonContainer}
-      aria-label={t('daily-spiritual-sanctuary', { defaultValue: 'Daily Spiritual Sanctuary' })}
+      aria-label={t('daily-spiritual-sanctuary')}
+      data-testid="spiritual-prayer-ribbon"
     >
-      {/* Upper Atmospheric Header Plaque */}
-      <div className={styles.headerPlaque}>
-        <div className={styles.dateBlock}>
-          <span className={styles.crescentIcon} aria-hidden="true">
-            ☪
-          </span>
-          <div className={styles.dateDetails}>
-            <span className={styles.hijriDate}>{spiritualData.hijriDate}</span>
-            <span className={styles.gregorianDate}>{spiritualData.gregorianDate}</span>
-          </div>
-        </div>
-
-        <div className={styles.titleBlock}>
-          <GradualSpacing
-            text={t('prayer-sanctuary-title', { defaultValue: 'DAILY PRAYER SANCTUARY' })}
-            as="h2"
-            containerClassName={styles.sanctuaryHeading}
-            duration={0.4}
-            delayMultiple={0.02}
-          />
-        </div>
-
-        <div className={styles.countdownBadge}>
-          <span className={styles.countdownLabel}>
-            {t('next-prayer-prefix', { defaultValue: 'Next' })}:{' '}
-            <strong>
-              {prayers.find((p) => p.isNext)
-                ? t(`prayer-${prayers.find((p) => p.isNext)?.id}`)
-                : spiritualData.nextPrayerName}
-            </strong>
-          </span>
-          <span className={styles.countdownTimer}>
-            {t('in-time', {
-              time: spiritualData.nextPrayerRemaining,
-              defaultValue: `in ${spiritualData.nextPrayerRemaining}`,
-            })}
-          </span>
-        </div>
-      </div>
-
-      {/* 5-Arch Islamic Prayer Grid inspired by namaz.png */}
-      <div className={styles.archGrid} role="list">
+      <PrayerHeaderPlaque
+        hijriDate={prayerTimes.hijriDate}
+        secondaryDate={prayerTimes.secondaryDate}
+        locationDisplayName={prayerTimes.locationDisplayName}
+        resolvedMethod={prayerTimes.resolvedMethod}
+        nextPrayerKey={schedule.nextPrayerKey}
+        nextPrayerRemainingMs={schedule.nextPrayerRemainingMs}
+        onOpenLocationModal={handleOpenModal}
+      />
+      <PrayerSecondaryStrip milestones={secondaryMilestones} />
+      <div ref={archGridRef} className={styles.archGrid} role="list">
         {prayers.map((prayer, index) => (
-          <PrayerArchCard key={prayer.id} prayer={prayer} isStaggered={index % 2 === 1} />
+          <PrayerArchCard
+            key={prayer.id}
+            prayer={prayer}
+            isStaggered={index % 2 === 1}
+            cardRef={(el) => {
+              cardRefs.current[prayer.id] = el;
+            }}
+          />
         ))}
       </div>
+      <PrayerMobileNav prayers={prayers} onSelectPrayer={handleSelectPrayer} />
+      <PrayerLocationModal
+        isOpen={isLocationModalOpen}
+        onClose={handleCloseModal}
+        selectedCityId={prayerTimes.resolvedCity?.id ?? null}
+        isAutoDetected={prayerTimes.isAutoDetected}
+        resolvedMethod={prayerTimes.resolvedMethod}
+        asrSchool={prayerTimes.asrSchool}
+        timeFormat={prayerTimes.timeFormat}
+        isDetectingLocation={prayerTimes.isDetectingLocation}
+        locationError={prayerTimes.locationError}
+        onDetectLocation={handleDetectLocation}
+        onClearLocationError={handleClearLocationError}
+      />
     </section>
   );
 };

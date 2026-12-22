@@ -8,18 +8,22 @@ import {
   PRAYER_SCREEN_CONTRACTS,
   PRAYER_MILESTONES_ORDER,
   PRAYER_MILESTONES_META,
+  CALCULATION_METHOD_LABELS_FA,
   formatSolarFullDateFa,
   formatHijriDateFa,
   getNextPrayerMilestone,
   formatCountdownFa,
   resolveCityOrDefault,
+  resolveCalculationMethod,
   PRAYER_STORAGE_CITY_KEY,
+  PRAYER_STORAGE_METHOD_KEY,
 } from '../services/prayer/prayerScreenContracts.ts';
 import {
   computeDayPrayerSchedule,
   toPersianDigits,
   calculateTehranPrayers,
 } from '../services/prayer/tehranPrayerEngine.ts';
+import { CalculationMethodId } from '../services/prayer/types.ts';
 import { IRANIAN_PROVINCIAL_CAPITALS, DEFAULT_CITY } from '../services/prayer/iranianCities.ts';
 import { syncWidgetData } from '../services/widgets/widgetSyncService.ts';
 
@@ -301,17 +305,95 @@ describe('Daily Prayer Sanctuary Screen & Widget Deep-Linking Contracts', () => 
       assert.strictEqual(syncResult.prayerTimes.schedule.length, 7);
     });
 
-    it('persists selected city under dedicated storage key', () => {
+    it('persists selected city under dedicated storage key without duplicating key literal', () => {
       assert.strictEqual(PRAYER_STORAGE_CITY_KEY, 'quran_selected_city_id');
+      assert.strictEqual(PRAYER_STORAGE_METHOD_KEY, 'quran_prayer_calculation_method');
       const source = fs.readFileSync(prayersFilePath, 'utf8');
       assert.ok(
-        source.includes(PRAYER_STORAGE_CITY_KEY) || source.includes('quran_selected_city_id'),
-        'prayers.tsx must persist city selection under storage key',
+        source.includes('PRAYER_STORAGE_CITY_KEY'),
+        'prayers.tsx must import and use PRAYER_STORAGE_CITY_KEY from prayerScreenContracts',
+      );
+      assert.strictEqual(
+        source.includes("= 'quran_selected_city_id'"),
+        false,
+        'prayers.tsx must not redefine PRAYER_STORAGE_CITY_KEY literal',
+      );
+      assert.strictEqual(
+        /computeDayPrayerSchedule\([^)]*,\s*3\.5\s*\)/.test(source),
+        false,
+        'prayers.tsx must not hardcode 3.5 timezone offset',
+      );
+      assert.ok(
+        source.includes('getDateIsoInTimezone'),
+        'prayers.tsx must memoize schedules by dateKey in target timezone',
       );
       assert.ok(
         source.includes('syncWidgetData'),
         'prayers.tsx must call syncWidgetData when city changes',
       );
+    });
+
+    it('resolves global cities and calculation methods cleanly', () => {
+      const london = resolveCityOrDefault('london');
+      assert.strictEqual(london.id, 'london');
+      assert.strictEqual(london.nameFa, 'لندن');
+      assert.strictEqual(london.timeZone, 'Europe/London');
+      assert.strictEqual(resolveCalculationMethod('AUTO', london), CalculationMethodId.MWL);
+      assert.strictEqual(
+        resolveCalculationMethod(CalculationMethodId.JAFARI, london),
+        CalculationMethodId.JAFARI,
+      );
+      assert.ok(CALCULATION_METHOD_LABELS_FA[CalculationMethodId.TEHRAN].length > 0);
+      assert.ok(CALCULATION_METHOD_LABELS_FA[CalculationMethodId.MWL].length > 0);
+    });
+
+    it('handles post-midnight rollover using real tomorrow imsak and yesterday post-midnight midnight', () => {
+      // Case 1: Late evening after today's Sharia midnight -> real tomorrow's imsak (not +24h shift)
+      const todaySchedule = computeDayPrayerSchedule(
+        new Date('2026-03-20T09:00:00Z'),
+        35.7,
+        51.42,
+        undefined,
+        { timeZone: 'Asia/Tehran', method: CalculationMethodId.TEHRAN },
+      );
+      const tomorrowSchedule = computeDayPrayerSchedule(
+        new Date('2026-03-21T09:00:00Z'),
+        35.7,
+        51.42,
+        undefined,
+        { timeZone: 'Asia/Tehran', method: CalculationMethodId.TEHRAN },
+      );
+      // 23:45 IRST on 2026-03-20 = 20:15 UTC (after ~23:29 midnight)
+      const lateNight = new Date('2026-03-20T20:15:00Z');
+      const lateNext = getNextPrayerMilestone(todaySchedule, lateNight, { tomorrowSchedule });
+      assert.strictEqual(lateNext.milestone.key, 'imsak');
+      assert.strictEqual(lateNext.milestone.timestamp, tomorrowSchedule.milestones[0].timestamp);
+
+      // Case 2: 00:10 local time when yesterday's Sharia midnight falls after 00:00 (e.g. London summer)
+      const londonYesterday = computeDayPrayerSchedule(
+        new Date('2026-06-20T12:00:00Z'),
+        51.5074,
+        -0.1278,
+        undefined,
+        { timeZone: 'Europe/London', method: CalculationMethodId.MWL },
+      );
+      const londonToday = computeDayPrayerSchedule(
+        new Date('2026-06-21T12:00:00Z'),
+        51.5074,
+        -0.1278,
+        undefined,
+        { timeZone: 'Europe/London', method: CalculationMethodId.MWL },
+      );
+      const yMidnight = londonYesterday.milestones.find((m) => m.key === 'midnight');
+      assert.ok(yMidnight);
+      // Pick an instant 5 minutes before yesterday's post-midnight Sharia midnight
+      const justBeforeYesterdayMidnight = new Date(yMidnight.timestamp - 5 * 60 * 1000);
+      const rolloverInfo = getNextPrayerMilestone(londonToday, justBeforeYesterdayMidnight, {
+        yesterdaySchedule: londonYesterday,
+      });
+      assert.strictEqual(rolloverInfo.milestone.key, 'midnight');
+      assert.strictEqual(rolloverInfo.milestone.timestamp, yMidnight.timestamp);
+      assert.strictEqual(rolloverInfo.remainingMs, 5 * 60 * 1000);
     });
   });
 });

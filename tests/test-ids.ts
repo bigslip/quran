@@ -144,6 +144,25 @@ export enum TestId {
   STUDY_MODE_ERROR = 'study-mode-error',
   STUDY_MODE_RETRY_BUTTON = 'study-mode-retry-button',
   STUDY_MODE_VERSE_TEXT = 'study-mode-verse-text',
+
+  // Prayer Times Ribbon & Location Modal Test IDs
+  SPIRITUAL_PRAYER_RIBBON = 'spiritual-prayer-ribbon',
+  PRAYER_HIJRI_DATE = 'prayer-hijri-date',
+  PRAYER_SECONDARY_DATE = 'prayer-secondary-date',
+  PRAYER_LOCATION_TRIGGER = 'prayer-location-trigger',
+  PRAYER_LOCATION_NAME = 'prayer-location-name',
+  PRAYER_METHOD_NAME = 'prayer-method-name',
+  PRAYER_COUNTDOWN_TIMER = 'prayer-countdown-timer',
+  PRAYER_SUNRISE_PILL = 'prayer-sunrise-pill',
+  PRAYER_ALL_TIMES_TOGGLE = 'prayer-all-times-toggle',
+  PRAYER_ALL_TIMES_PANEL = 'prayer-all-times-panel',
+  PRAYER_ARCH_CARD = 'prayer-arch-card',
+  FAJR_SUNRISE_META = 'fajr-sunrise-meta',
+  PRAYER_LOCATION_MODAL = 'prayer-location-modal',
+  PRAYER_CITY_SEARCH = 'prayer-city-search',
+  PRAYER_DETECT_LOCATION_BTN = 'prayer-detect-location-btn',
+  PRAYER_RESET_AUTO_BTN = 'prayer-reset-auto-btn',
+  PRAYER_METHOD_OPTION_AUTO = 'prayer-method-option-AUTO',
 }
 
 export type SettingsQuranFont = QuranFont.IndoPak | QuranFont.Uthmani | QuranFont.Tajweed;
@@ -182,3 +201,11 @@ export const getThemeButtonTestId = (theme: ThemeType): TestId => THEME_BUTTON_T
 
 export const getQuranFontButtonTestId = (font: SettingsQuranFont): TestId =>
   QURAN_FONT_BUTTON_TEST_IDS[font];
+
+export const getPrayerCityOptionTestId = (cityId: string): string => `prayer-city-option-${cityId}`;
+
+export const getPrayerMethodOptionTestId = (methodId: string): string =>
+  `prayer-method-option-${methodId}`;
+
+export const getPrayerMilestoneTestId = (milestoneKey: string): string =>
+  `milestone-${milestoneKey}`;

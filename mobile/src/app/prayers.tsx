@@ -22,32 +22,38 @@ import {
   X,
   Search,
   Calendar,
+  SlidersHorizontal,
 } from 'lucide-react-native';
 
 import {
   PRAYER_SCREEN_CONTRACTS,
   PRAYER_MILESTONES_META,
   PRAYER_MILESTONES_ORDER,
+  PRAYER_STORAGE_CITY_KEY,
+  PRAYER_STORAGE_METHOD_KEY,
+  CALCULATION_METHOD_LABELS_FA,
+  CALCULATION_METHOD_ORDER,
   formatSolarFullDateFa,
   formatHijriDateFa,
   getNextPrayerMilestone,
   resolveCityOrDefault,
+  resolveCalculationMethod,
 } from '@/services/prayer/prayerScreenContracts';
-
-export const PRAYER_STORAGE_CITY_KEY = 'quran_selected_city_id';
-import {
-  computeDayPrayerSchedule,
-  DayPrayerSchedule,
-  PrayerMilestone,
-  PrayerMilestoneKey,
-} from '@/services/prayer/tehranPrayerEngine';
-import { IRANIAN_PROVINCIAL_CAPITALS, IranianCity } from '@/services/prayer/iranianCities';
+import { searchCities } from '@/services/prayer/cities';
+import { getDateIsoInTimezone } from '@/services/prayer/prayerEngine';
+import { computeDayPrayerSchedule, PrayerMilestoneKey } from '@/services/prayer/tehranPrayerEngine';
+import type { CalculationMethodId, CityLocation } from '@/services/prayer/types';
 import { syncWidgetData } from '@/services/widgets/widgetSyncService';
 import { readingStorage } from '@/stores/readingStorage';
 import { useThemeColors } from '@/theme/useThemeColors';
 import { fonts } from '@/theme/typography';
 import { spacing, borderRadius } from '@/theme/spacing';
 import { formatRTLText } from '@/theme/rtl';
+
+export { PRAYER_STORAGE_CITY_KEY };
+
+type ModalTab = 'cities' | 'method';
+type StoredMethodOption = CalculationMethodId | 'AUTO';
 
 const MILESTONE_TEST_IDS: Record<PrayerMilestoneKey, string> = {
   imsak: 'prayer-milestone-imsak',
@@ -61,12 +67,19 @@ const MILESTONE_TEST_IDS: Record<PrayerMilestoneKey, string> = {
   midnight: 'prayer-milestone-midnight',
 };
 
+const getAnchorNoonDate = (dateIso: string, longitude: number): Date => {
+  const [year, month, day] = dateIso.split('-').map(Number);
+  const approxNoonUtcMs =
+    Date.UTC(year, month - 1, day, 12, 0, 0) - Math.round((longitude / 15) * 3600 * 1000);
+  return new Date(approxNoonUtcMs);
+};
+
 export default function DailyPrayerSanctuaryScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
 
-  const [selectedCity, setSelectedCity] = useState<IranianCity>(() => {
+  const [selectedCity, setSelectedCity] = useState<CityLocation>(() => {
     try {
       const persisted = readingStorage.getItem(PRAYER_STORAGE_CITY_KEY);
       if (typeof persisted === 'string' && persisted) {
@@ -78,23 +91,40 @@ export default function DailyPrayerSanctuaryScreen() {
     return resolveCityOrDefault();
   });
 
+  const [storedMethod, setStoredMethod] = useState<StoredMethodOption>(() => {
+    try {
+      const persisted = readingStorage.getItem(PRAYER_STORAGE_METHOD_KEY);
+      if (typeof persisted === 'string' && persisted) {
+        return persisted as StoredMethodOption;
+      }
+    } catch {
+      // Default fallback
+    }
+    return 'AUTO';
+  });
+
   const [isCityModalVisible, setIsCityModalVisible] = useState(false);
+  const [modalTab, setModalTab] = useState<ModalTab>('cities');
   const [citySearchQuery, setCitySearchQuery] = useState('');
   const [currentTime, setCurrentTime] = useState<Date>(() => new Date());
 
-  // Load persisted city asynchronously if needed on mount
+  // Load persisted city and method asynchronously if needed on mount
   useEffect(() => {
-    const loadPersistedCity = async () => {
+    const loadPersistedPreferences = async () => {
       try {
-        const persisted = await readingStorage.getItem(PRAYER_STORAGE_CITY_KEY);
-        if (typeof persisted === 'string' && persisted) {
-          setSelectedCity(resolveCityOrDefault(persisted));
+        const persistedCity = await readingStorage.getItem(PRAYER_STORAGE_CITY_KEY);
+        if (typeof persistedCity === 'string' && persistedCity) {
+          setSelectedCity(resolveCityOrDefault(persistedCity));
+        }
+        const persistedMethod = await readingStorage.getItem(PRAYER_STORAGE_METHOD_KEY);
+        if (typeof persistedMethod === 'string' && persistedMethod) {
+          setStoredMethod(persistedMethod as StoredMethodOption);
         }
       } catch {
         // Ignore
       }
     };
-    loadPersistedCity();
+    loadPersistedPreferences();
   }, []);
 
   // Update current time every 30 seconds for real-time countdown accuracy
@@ -105,62 +135,129 @@ export default function DailyPrayerSanctuaryScreen() {
     return () => clearInterval(timer);
   }, []);
 
-  // Compute daily schedule for the selected city and current date
-  const schedule: DayPrayerSchedule = useMemo(() => {
-    return computeDayPrayerSchedule(
-      currentTime,
-      selectedCity.latitude,
-      selectedCity.longitude,
-      3.5,
-    );
-  }, [currentTime, selectedCity.latitude, selectedCity.longitude]);
+  const activeMethod = useMemo(
+    () => resolveCalculationMethod(storedMethod, selectedCity),
+    [storedMethod, selectedCity],
+  );
 
-  // Compute upcoming next prayer milestone and remaining countdown
-  const nextInfo = useMemo(() => {
-    return getNextPrayerMilestone(schedule, currentTime);
-  }, [schedule, currentTime]);
+  // Memoize astronomical schedules on dateKey + city + method (not 30s ticks)
+  const dateKey = getDateIsoInTimezone(currentTime, selectedCity.timeZone);
 
-  // Filtered provincial capitals for city picker modal
-  const filteredCities = useMemo(() => {
-    const query = citySearchQuery.trim();
-    if (!query) return IRANIAN_PROVINCIAL_CAPITALS;
-    return IRANIAN_PROVINCIAL_CAPITALS.filter(
-      (c) => c.nameFa.includes(query) || c.nameEn.toLowerCase().includes(query.toLowerCase()),
-    );
-  }, [citySearchQuery]);
+  const { yesterdaySchedule, schedule, tomorrowSchedule } = useMemo(() => {
+    const anchorDate = getAnchorNoonDate(dateKey, selectedCity.longitude);
+    const yesterdayDate = new Date(anchorDate.getTime() - 24 * 3600 * 1000);
+    const tomorrowDate = new Date(anchorDate.getTime() + 24 * 3600 * 1000);
+    const scheduleOptions = {
+      timeZone: selectedCity.timeZone,
+      elevation: selectedCity.elevation,
+      method: activeMethod,
+    };
 
-  // Handle city selection & widget sync
-  const handleSelectCity = useCallback(async (city: IranianCity) => {
-    setSelectedCity(city);
-    setIsCityModalVisible(false);
-    setCitySearchQuery('');
+    return {
+      yesterdaySchedule: computeDayPrayerSchedule(
+        yesterdayDate,
+        selectedCity.latitude,
+        selectedCity.longitude,
+        undefined,
+        scheduleOptions,
+      ),
+      schedule: computeDayPrayerSchedule(
+        anchorDate,
+        selectedCity.latitude,
+        selectedCity.longitude,
+        undefined,
+        scheduleOptions,
+      ),
+      tomorrowSchedule: computeDayPrayerSchedule(
+        tomorrowDate,
+        selectedCity.latitude,
+        selectedCity.longitude,
+        undefined,
+        scheduleOptions,
+      ),
+    };
+  }, [
+    dateKey,
+    selectedCity.latitude,
+    selectedCity.longitude,
+    selectedCity.elevation,
+    selectedCity.timeZone,
+    activeMethod,
+  ]);
 
-    // 1. Persist to readingStorage
+  // Compute upcoming next prayer milestone and remaining countdown across midnight rollovers
+  const nextInfo = useMemo(
+    () =>
+      getNextPrayerMilestone(schedule, currentTime, {
+        yesterdaySchedule,
+        tomorrowSchedule,
+      }),
+    [schedule, yesterdaySchedule, tomorrowSchedule, currentTime],
+  );
+
+  // Filtered Iranian & global cities for city picker modal (Iranian capitals prioritized)
+  const filteredCities = useMemo(() => searchCities(citySearchQuery, 'fa'), [citySearchQuery]);
+
+  const persistPreference = useCallback(async (key: string, value: string) => {
     try {
-      readingStorage.setItem(PRAYER_STORAGE_CITY_KEY, city.id);
+      readingStorage.setItem(key, value);
     } catch {
       // Ignore
     }
-
-    // 2. Persist to AsyncStorage if available
     try {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const AsyncStorageMod = require('@react-native-async-storage/async-storage');
       const asyncStorage = AsyncStorageMod.default || AsyncStorageMod;
       if (asyncStorage && typeof asyncStorage.setItem === 'function') {
-        await asyncStorage.setItem(PRAYER_STORAGE_CITY_KEY, city.id);
+        await asyncStorage.setItem(key, value);
       }
     } catch {
       // Ignore
     }
-
-    // 3. Immediately trigger background widget synchronization
-    try {
-      await syncWidgetData({ cityId: city.id, force: true });
-    } catch {
-      // Ignore
-    }
   }, []);
+
+  // Handle city selection & widget sync
+  const handleSelectCity = useCallback(
+    async (city: CityLocation) => {
+      setSelectedCity(city);
+      setIsCityModalVisible(false);
+      setCitySearchQuery('');
+
+      await persistPreference(PRAYER_STORAGE_CITY_KEY, city.id);
+
+      try {
+        await syncWidgetData({
+          cityId: city.id,
+          calculationMethod: storedMethod,
+          force: true,
+        });
+      } catch {
+        // Ignore
+      }
+    },
+    [persistPreference, storedMethod],
+  );
+
+  // Handle calculation method selection & widget sync
+  const handleSelectMethod = useCallback(
+    async (methodOption: StoredMethodOption) => {
+      setStoredMethod(methodOption);
+      setIsCityModalVisible(false);
+
+      await persistPreference(PRAYER_STORAGE_METHOD_KEY, methodOption);
+
+      try {
+        await syncWidgetData({
+          cityId: selectedCity.id,
+          calculationMethod: methodOption,
+          force: true,
+        });
+      } catch {
+        // Ignore
+      }
+    },
+    [persistPreference, selectedCity.id],
+  );
 
   // Handle back navigation safely
   const handleBack = useCallback(() => {
@@ -171,8 +268,22 @@ export default function DailyPrayerSanctuaryScreen() {
     }
   }, [router]);
 
-  const solarDateFa = useMemo(() => formatSolarFullDateFa(currentTime), [currentTime]);
-  const hijriDateFa = useMemo(() => formatHijriDateFa(currentTime), [currentTime]);
+  const openModal = useCallback((initialTab: ModalTab) => {
+    setModalTab(initialTab);
+    setIsCityModalVisible(true);
+  }, []);
+
+  const solarDateFa = useMemo(() => {
+    const anchorDate = getAnchorNoonDate(dateKey, selectedCity.longitude);
+    return formatSolarFullDateFa(anchorDate, selectedCity.timeZone);
+  }, [dateKey, selectedCity.longitude, selectedCity.timeZone]);
+
+  const hijriDateFa = useMemo(() => {
+    const anchorDate = getAnchorNoonDate(dateKey, selectedCity.longitude);
+    return formatHijriDateFa(anchorDate, selectedCity.timeZone);
+  }, [dateKey, selectedCity.longitude, selectedCity.timeZone]);
+
+  const activeMethodLabelFa = CALCULATION_METHOD_LABELS_FA[activeMethod];
 
   return (
     <View
@@ -206,7 +317,7 @@ export default function DailyPrayerSanctuaryScreen() {
           testID="prayer-city-selector"
           accessibilityRole="button"
           accessibilityLabel="انتخاب شهر"
-          onPress={() => setIsCityModalVisible(true)}
+          onPress={() => openModal('cities')}
           style={[
             styles.citySelectorButton,
             {
@@ -304,9 +415,24 @@ export default function DailyPrayerSanctuaryScreen() {
 
         {/* Milestones List Header */}
         <View style={styles.sectionHeaderRow}>
-          <Text style={[styles.sectionSubtitle, { color: colors.textFaded }]}>
-            {formatRTLText(`مبنا: افق شرعی ${selectedCity.nameFa} (دانشگاه تهران)`)}
-          </Text>
+          <TouchableOpacity
+            testID="prayer-method-selector"
+            accessibilityRole="button"
+            accessibilityLabel="تغییر روش محاسبه اوقات شرعی"
+            onPress={() => openModal('method')}
+            style={[
+              styles.methodPillButton,
+              {
+                backgroundColor: colors.surfaceCard,
+                borderColor: colors.borderSubtle,
+              },
+            ]}
+          >
+            <SlidersHorizontal size={12} color={colors.primary} />
+            <Text style={[styles.sectionSubtitle, { color: colors.textSecondary }]}>
+              {formatRTLText(`مبنا: افق شرعی ${selectedCity.nameFa} (${activeMethodLabelFa})`)}
+            </Text>
+          </TouchableOpacity>
           <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
             {formatRTLText('اوقات شرعی شبانه‌روز')}
           </Text>
@@ -377,7 +503,7 @@ export default function DailyPrayerSanctuaryScreen() {
         </View>
       </ScrollView>
 
-      {/* Iranian Provincial Capitals Selection Modal */}
+      {/* City & Calculation Method Selection Modal */}
       <Modal
         visible={isCityModalVisible}
         transparent
@@ -412,90 +538,218 @@ export default function DailyPrayerSanctuaryScreen() {
               </Text>
             </View>
 
-            {/* City Search Bar */}
+            {/* Modal Segmented Tabs */}
             <View
               style={[
-                styles.searchBoxContainer,
+                styles.modalTabsRow,
                 {
                   backgroundColor: colors.surfaceCard,
                   borderColor: colors.borderSubtle,
                 },
               ]}
             >
-              <Search size={18} color={colors.textFaded} style={styles.searchIcon} />
-              <TextInput
-                style={[styles.searchInput, { color: colors.textPrimary }]}
-                placeholder={PRAYER_SCREEN_CONTRACTS.citySearchPlaceholder}
-                placeholderTextColor={colors.textFaded}
-                value={citySearchQuery}
-                onChangeText={setCitySearchQuery}
-                textAlign="right"
-                autoCorrect={false}
-              />
-              {citySearchQuery.length > 0 && (
-                <TouchableOpacity
-                  onPress={() => setCitySearchQuery('')}
-                  style={styles.clearSearchButton}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityState={{ selected: modalTab === 'method' }}
+                onPress={() => setModalTab('method')}
+                style={[
+                  styles.modalTabButton,
+                  modalTab === 'method' && { backgroundColor: colors.primary },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.modalTabText,
+                    { color: modalTab === 'method' ? colors.textInverse : colors.textSecondary },
+                  ]}
                 >
-                  <X size={16} color={colors.textFaded} />
-                </TouchableOpacity>
-              )}
+                  {formatRTLText('روش محاسبه')}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityState={{ selected: modalTab === 'cities' }}
+                onPress={() => setModalTab('cities')}
+                style={[
+                  styles.modalTabButton,
+                  modalTab === 'cities' && { backgroundColor: colors.primary },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.modalTabText,
+                    { color: modalTab === 'cities' ? colors.textInverse : colors.textSecondary },
+                  ]}
+                >
+                  {formatRTLText('انتخاب شهر')}
+                </Text>
+              </TouchableOpacity>
             </View>
 
-            {/* Cities List */}
-            <FlatList
-              data={filteredCities}
-              keyExtractor={(item) => item.id}
-              contentContainerStyle={styles.cityListContent}
-              showsVerticalScrollIndicator={false}
-              renderItem={({ item }) => {
-                const isSelected = item.id === selectedCity.id;
-                return (
-                  <TouchableOpacity
-                    accessibilityRole="button"
-                    accessibilityLabel={item.nameFa}
-                    onPress={() => handleSelectCity(item)}
-                    style={[
-                      styles.cityListItem,
-                      {
-                        backgroundColor: isSelected ? colors.primarySubtle : colors.surfaceCard,
-                        borderColor: isSelected ? colors.primary : colors.borderSubtle,
-                      },
-                    ]}
-                  >
-                    <View style={styles.cityItemLeft}>
-                      {isSelected ? (
-                        <Check size={20} color={colors.primary} />
-                      ) : (
-                        <Text style={[styles.cityNameEn, { color: colors.textFaded }]}>
-                          {item.nameEn}
-                        </Text>
-                      )}
-                    </View>
+            {modalTab === 'cities' ? (
+              <>
+                {/* City Search Bar */}
+                <View
+                  style={[
+                    styles.searchBoxContainer,
+                    {
+                      backgroundColor: colors.surfaceCard,
+                      borderColor: colors.borderSubtle,
+                    },
+                  ]}
+                >
+                  <Search size={18} color={colors.textFaded} style={styles.searchIcon} />
+                  <TextInput
+                    style={[styles.searchInput, { color: colors.textPrimary }]}
+                    placeholder={PRAYER_SCREEN_CONTRACTS.citySearchPlaceholder}
+                    placeholderTextColor={colors.textFaded}
+                    value={citySearchQuery}
+                    onChangeText={setCitySearchQuery}
+                    textAlign="right"
+                    autoCorrect={false}
+                  />
+                  {citySearchQuery.length > 0 && (
+                    <TouchableOpacity
+                      onPress={() => setCitySearchQuery('')}
+                      style={styles.clearSearchButton}
+                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    >
+                      <X size={16} color={colors.textFaded} />
+                    </TouchableOpacity>
+                  )}
+                </View>
 
-                    <View style={styles.cityItemRight}>
-                      <Text
+                {/* Iranian & Global Cities List */}
+                <FlatList
+                  data={filteredCities}
+                  keyExtractor={(item) => item.id}
+                  contentContainerStyle={styles.cityListContent}
+                  showsVerticalScrollIndicator={false}
+                  renderItem={({ item }) => {
+                    const isSelected = item.id === selectedCity.id;
+                    return (
+                      <TouchableOpacity
+                        accessibilityRole="button"
+                        accessibilityLabel={item.nameFa}
+                        onPress={() => handleSelectCity(item)}
                         style={[
-                          styles.cityNameFa,
+                          styles.cityListItem,
                           {
-                            color: isSelected ? colors.primary : colors.textPrimary,
-                            fontFamily: isSelected ? fonts.uiBold : fonts.uiMedium,
+                            backgroundColor: isSelected ? colors.primarySubtle : colors.surfaceCard,
+                            borderColor: isSelected ? colors.primary : colors.borderSubtle,
                           },
                         ]}
                       >
-                        {formatRTLText(item.nameFa)}
-                      </Text>
-                      <MapPin
-                        size={16}
-                        color={isSelected ? colors.primary : colors.textFaded}
-                        style={styles.cityItemPin}
-                      />
-                    </View>
-                  </TouchableOpacity>
-                );
-              }}
-            />
+                        <View style={styles.cityItemLeft}>
+                          {isSelected ? (
+                            <Check size={20} color={colors.primary} />
+                          ) : (
+                            <Text style={[styles.cityNameEn, { color: colors.textFaded }]}>
+                              {item.isIranianCapital
+                                ? item.nameEn
+                                : `${item.nameEn}, ${item.countryNameEn}`}
+                            </Text>
+                          )}
+                        </View>
+
+                        <View style={styles.cityItemRight}>
+                          <Text
+                            style={[
+                              styles.cityNameFa,
+                              {
+                                color: isSelected ? colors.primary : colors.textPrimary,
+                                fontFamily: isSelected ? fonts.uiBold : fonts.uiMedium,
+                              },
+                            ]}
+                          >
+                            {formatRTLText(item.nameFa)}
+                          </Text>
+                          <MapPin
+                            size={16}
+                            color={isSelected ? colors.primary : colors.textFaded}
+                            style={styles.cityItemPin}
+                          />
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  }}
+                />
+              </>
+            ) : (
+              <ScrollView
+                contentContainerStyle={styles.cityListContent}
+                showsVerticalScrollIndicator={false}
+              >
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel="روش خودکار بر اساس شهر"
+                  onPress={() => handleSelectMethod('AUTO')}
+                  style={[
+                    styles.cityListItem,
+                    {
+                      backgroundColor:
+                        storedMethod === 'AUTO' ? colors.primarySubtle : colors.surfaceCard,
+                      borderColor: storedMethod === 'AUTO' ? colors.primary : colors.borderSubtle,
+                    },
+                  ]}
+                >
+                  <View style={styles.cityItemLeft}>
+                    {storedMethod === 'AUTO' && <Check size={20} color={colors.primary} />}
+                  </View>
+                  <View style={styles.methodItemRight}>
+                    <Text
+                      style={[
+                        styles.cityNameFa,
+                        {
+                          color: storedMethod === 'AUTO' ? colors.primary : colors.textPrimary,
+                          fontFamily: storedMethod === 'AUTO' ? fonts.uiBold : fonts.uiMedium,
+                        },
+                      ]}
+                    >
+                      {formatRTLText(
+                        `خودکار (${CALCULATION_METHOD_LABELS_FA[selectedCity.defaultMethod]})`,
+                      )}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+
+                {CALCULATION_METHOD_ORDER.map((methodId) => {
+                  const isSelected = storedMethod === methodId;
+                  return (
+                    <TouchableOpacity
+                      key={methodId}
+                      accessibilityRole="button"
+                      accessibilityLabel={CALCULATION_METHOD_LABELS_FA[methodId]}
+                      onPress={() => handleSelectMethod(methodId)}
+                      style={[
+                        styles.cityListItem,
+                        {
+                          backgroundColor: isSelected ? colors.primarySubtle : colors.surfaceCard,
+                          borderColor: isSelected ? colors.primary : colors.borderSubtle,
+                        },
+                      ]}
+                    >
+                      <View style={styles.cityItemLeft}>
+                        {isSelected && <Check size={20} color={colors.primary} />}
+                      </View>
+                      <View style={styles.methodItemRight}>
+                        <Text
+                          style={[
+                            styles.cityNameFa,
+                            {
+                              color: isSelected ? colors.primary : colors.textPrimary,
+                              fontFamily: isSelected ? fonts.uiBold : fonts.uiMedium,
+                            },
+                          ]}
+                        >
+                          {formatRTLText(CALCULATION_METHOD_LABELS_FA[methodId])}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+            )}
           </View>
         </View>
       </Modal>
@@ -654,9 +908,9 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.pill,
   },
   sectionHeaderRow: {
-    flexDirection: 'row-reverse',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
+    flexDirection: 'column',
+    alignItems: 'flex-end',
+    gap: spacing.xs,
     marginBottom: spacing.md,
   },
   sectionTitle: {
@@ -664,10 +918,21 @@ const styles = StyleSheet.create({
     fontSize: 16,
     textAlign: 'right',
   },
+  methodPillButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderRadius: borderRadius.pill,
+    borderWidth: 1,
+    minHeight: 44,
+    minWidth: 44,
+  },
   sectionSubtitle: {
     fontFamily: fonts.uiRegular,
-    fontSize: 11,
-    textAlign: 'left',
+    fontSize: 12,
+    textAlign: 'right',
   },
   milestonesList: {
     gap: spacing.sm + 2,
@@ -747,6 +1012,27 @@ const styles = StyleSheet.create({
     minWidth: 44,
     minHeight: 44,
   },
+  modalTabsRow: {
+    flexDirection: 'row',
+    marginHorizontal: spacing.lg,
+    marginTop: spacing.md,
+    padding: 4,
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+    gap: 4,
+  },
+  modalTabButton: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 44,
+    minWidth: 44,
+    borderRadius: borderRadius.sm,
+  },
+  modalTabText: {
+    fontFamily: fonts.uiBold,
+    fontSize: 13,
+  },
   searchBoxContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -794,6 +1080,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+  },
+  methodItemRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
   },
   cityItemPin: {
     marginLeft: 4,

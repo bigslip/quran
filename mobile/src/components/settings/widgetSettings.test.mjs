@@ -92,6 +92,27 @@ describe('Widget Settings Section & In-App Previewer Tests', () => {
     assert.strictEqual(cached.prayerTimes.cityNameFa, 'مشهد');
   });
 
+  it('supports global cities in WidgetSettingsSection and widget sync', async () => {
+    const content = fs.readFileSync(widgetSectionFilePath, 'utf8');
+    assert.ok(
+      content.includes('searchCities'),
+      'WidgetSettingsSection must use searchCities to support Iranian and global cities',
+    );
+    assert.strictEqual(
+      /computeDayPrayerSchedule\([^)]*,\s*3\.5\s*\)/.test(content),
+      false,
+      'WidgetSettingsSection must not hardcode 3.5 timezone offset',
+    );
+
+    const syncedLondon = await syncWidgetData({
+      cityId: 'london',
+      date: new Date('2026-01-15T12:00:00Z'),
+      force: true,
+    });
+    assert.strictEqual(syncedLondon.prayerTimes.cityNameFa, 'لندن');
+    assert.strictEqual(syncedLondon.prayerTimes.calculationMethod, 'mwl');
+  });
+
   it('verifies settings.tsx integrates WidgetSettingsSection', () => {
     assert.ok(fs.existsSync(settingsScreenFilePath), 'settings.tsx must exist');
     const content = fs.readFileSync(settingsScreenFilePath, 'utf8');

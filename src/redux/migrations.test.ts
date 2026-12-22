@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 
 import migrations from './migrations';
+import { initialState as prayerTimesInitialState } from './slices/prayerTimes';
 
 import { WordByWordType } from '@/types/QuranReader';
 
@@ -145,5 +146,26 @@ describe('Redux migrations', () => {
     expect(m1.quranReaderStyles.showTajweedRules).toBe(true);
     const m2 = migrations[42]({ quranReaderStyles: { showTajweedRules: false } });
     expect(m2.quranReaderStyles.showTajweedRules).toBe(false);
+  });
+
+  it('migration 50: should initialize prayerTimes when absent and preserve existing slices', () => {
+    const prevState = {
+      theme: { type: 'dark' },
+      readingPreferences: { readingPreference: 'reading' },
+    };
+    const migrated = migrations[50](prevState);
+    expect(migrated.prayerTimes).toEqual(prayerTimesInitialState);
+    expect(migrated.theme).toEqual({ type: 'dark' });
+    expect(migrated.readingPreferences).toEqual({ readingPreference: 'reading' });
+
+    const withPartial = migrations[50]({
+      ...prevState,
+      prayerTimes: { locationMode: 'city', selectedCityId: 'shiraz' },
+    });
+    expect(withPartial.prayerTimes).toEqual({
+      ...prayerTimesInitialState,
+      locationMode: 'city',
+      selectedCityId: 'shiraz',
+    });
   });
 });

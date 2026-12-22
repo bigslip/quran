@@ -6,6 +6,15 @@ import {
   computeWeeklyPrayerSchedule,
 } from './tehranPrayerEngine.ts';
 import { IRANIAN_PROVINCIAL_CAPITALS, DEFAULT_CITY, getCityById } from './iranianCities.ts';
+import {
+  ALL_CITIES,
+  GLOBAL_CITIES,
+  findNearestCity,
+  inferCityFromTimezone,
+  searchCities,
+} from './cities.ts';
+import { calculatePrayerTimesForDate, getTimezoneOffsetHours } from './prayerEngine.ts';
+import { AsrJuristicSchool, CalculationMethodId, HighLatitudeRule } from './types.ts';
 
 describe('Tehran Astronomical Prayer Engine Tests', () => {
   it('matches official Tehran Geophysics published times for Nowruz (2024-03-20)', () => {
@@ -123,5 +132,100 @@ describe('Tehran Astronomical Prayer Engine Tests', () => {
     assert.strictEqual(schedule[0].dateIso, '2026-10-04');
     assert.strictEqual(schedule[1].dateIso, '2026-10-05');
     assert.strictEqual(schedule[6].dateIso, '2026-10-10');
+  });
+
+  it('supports global city catalog, timezone inference, nearest city, and Persian/English search', () => {
+    assert.ok(GLOBAL_CITIES.length >= 60);
+    assert.strictEqual(
+      ALL_CITIES.length,
+      IRANIAN_PROVINCIAL_CAPITALS.length + GLOBAL_CITIES.length,
+    );
+
+    assert.strictEqual(inferCityFromTimezone('Europe/London').id, 'london');
+    assert.strictEqual(inferCityFromTimezone('America/New_York').id, 'new-york');
+    assert.strictEqual(inferCityFromTimezone('Asia/Tehran').id, 'tehran');
+
+    const nearestLondon = findNearestCity(51.51, -0.12);
+    assert.strictEqual(nearestLondon.city.id, 'london');
+    assert.ok(nearestLondon.distanceKm < 5);
+
+    const searchFa = searchCities('لندن', 'fa');
+    assert.strictEqual(searchFa[0]?.id, 'london');
+
+    const searchArabicNormalized = searchCities('كربلاء', 'fa');
+    assert.strictEqual(searchArabicNormalized[0]?.id, 'karbala');
+  });
+
+  it('computes DST-aware global methods, Hanafi Asr, elevation dip, and high-latitude Stockholm', () => {
+    // New York DST transition (EST -5 -> EDT -4 on 2026-03-08)
+    const beforeDst = getTimezoneOffsetHours(new Date('2026-03-07T17:00:00Z'), 'America/New_York');
+    const afterDst = getTimezoneOffsetHours(new Date('2026-03-09T17:00:00Z'), 'America/New_York');
+    assert.strictEqual(beforeDst, -5);
+    assert.strictEqual(afterDst, -4);
+
+    // Makkah Umm al-Qura: Isha is exactly 90 minutes after Maghrib
+    const makkah = calculatePrayerTimesForDate(2026, 10, 4, {
+      latitude: 21.4225,
+      longitude: 39.8262,
+      elevation: 277,
+      timeZone: 'Asia/Riyadh',
+      method: CalculationMethodId.UMM_AL_QURA,
+    });
+    const toMins = (hhmm) => {
+      const [h, m] = hhmm.split(':').map(Number);
+      return h * 60 + m;
+    };
+    assert.strictEqual((toMins(makkah.isha) - toMins(makkah.maghrib) + 1440) % 1440, 90);
+
+    // Hanafi Asr is strictly later than Standard Asr
+    const standardAsr = calculatePrayerTimesForDate(2026, 6, 21, {
+      latitude: 35.7,
+      longitude: 51.42,
+      timeZone: 'Asia/Tehran',
+      method: CalculationMethodId.TEHRAN,
+      asrSchool: AsrJuristicSchool.STANDARD,
+    });
+    const hanafiAsr = calculatePrayerTimesForDate(2026, 6, 21, {
+      latitude: 35.7,
+      longitude: 51.42,
+      timeZone: 'Asia/Tehran',
+      method: CalculationMethodId.TEHRAN,
+      asrSchool: AsrJuristicSchool.HANAFI,
+    });
+    assert.ok(toMins(hanafiAsr.asr) > toMins(standardAsr.asr));
+
+    // Optional elevation dip shifts sunrise earlier and sunset later
+    const seaLevel = calculatePrayerTimesForDate(2026, 6, 21, {
+      latitude: 35.7,
+      longitude: 51.42,
+      elevation: 2000,
+      timeZone: 'Asia/Tehran',
+      useElevationDip: false,
+    });
+    const elevated = calculatePrayerTimesForDate(2026, 6, 21, {
+      latitude: 35.7,
+      longitude: 51.42,
+      elevation: 2000,
+      timeZone: 'Asia/Tehran',
+      useElevationDip: true,
+    });
+    assert.ok(toMins(elevated.sunrise) < toMins(seaLevel.sunrise));
+    assert.ok(toMins(elevated.sunset) > toMins(seaLevel.sunset));
+
+    // Stockholm summer high-latitude: no NaN, strictly ordered Fajr < Sunrise < Dhuhr < Asr < Maghrib < Isha
+    const stockholm = calculatePrayerTimesForDate(2026, 6, 21, {
+      latitude: 59.3293,
+      longitude: 18.0686,
+      timeZone: 'Europe/Stockholm',
+      method: CalculationMethodId.MWL,
+      highLatitudeRule: HighLatitudeRule.ANGLE_BASED,
+    });
+    for (const val of Object.values(stockholm)) {
+      assert.match(val, /^\d{2}:\d{2}$/);
+    }
+    assert.ok(toMins(stockholm.fajr) < toMins(stockholm.sunrise));
+    assert.ok(toMins(stockholm.sunrise) < toMins(stockholm.dhuhr));
+    assert.ok(toMins(stockholm.dhuhr) < toMins(stockholm.asr));
+    assert.ok(toMins(stockholm.asr) < toMins(stockholm.maghrib));
   });
 });

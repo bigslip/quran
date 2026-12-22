@@ -1,4 +1,23 @@
-/* eslint-disable react-func/max-lines-per-function, jsdoc/require-returns */
+import type { PrayerTimeFormat } from '@/redux/slices/prayerTimes';
+import { DEFAULT_CITY } from '@/utils/prayer/cities';
+import {
+  formatLocalizedCountdownParts,
+  formatLocalizedPrayerTime,
+  getFormattedHijriDate,
+  getFormattedSecondaryDate,
+} from '@/utils/prayer/dateFormatting';
+import { computeDayPrayerSchedule, OBLIGATORY_PRAYER_KEYS } from '@/utils/prayer/prayerEngine';
+import { getValidDate } from '@/utils/prayer/timezoneUtils';
+import { ObligatoryPrayerKey, PrayerCalculationOptions } from '@/utils/prayer/types';
+
+export {
+  formatLocalizedCountdownParts,
+  formatLocalizedPrayerTime,
+  getFormattedHijriDate,
+  getFormattedSecondaryDate,
+} from '@/utils/prayer/dateFormatting';
+export type { CountdownParts, HijriDateOptions } from '@/utils/prayer/dateFormatting';
+
 export type TimeOfDayPeriod = 'morning' | 'afternoon' | 'evening' | 'night';
 
 export interface PrayerTimeMilestone {
@@ -20,44 +39,46 @@ export interface SpiritualTimeData {
   timeOfDay: TimeOfDayPeriod;
 }
 
-/**
- * Helper to ensure a valid Date object is used.
- */
-const getValidDate = (date?: Date): Date => {
-  if (date instanceof Date && !Number.isNaN(date.getTime())) {
-    return date;
-  }
-  return new Date();
+export interface DailySpiritualDataOptions extends Partial<PrayerCalculationOptions> {
+  hijriOffsetDays?: number;
+  timeFormat?: PrayerTimeFormat;
+}
+
+const OBLIGATORY_NAME_KEYS: Record<ObligatoryPrayerKey, string> = {
+  fajr: 'Fajr',
+  dhuhr: 'Dhuhr',
+  asr: 'Asr',
+  maghrib: 'Maghrib',
+  isha: 'Isha',
 };
 
 /**
  * Checks if the given date (or current date) is Friday (Jumu'ah).
- * In JavaScript, getDay() returns 5 for Friday.
+ *
+ * @param {Date} [date] - Reference date.
+ * @returns {boolean} True when the date falls on Friday.
  */
-export const isFriday = (date: Date = new Date()): boolean => {
-  const safeDate = getValidDate(date);
-  return safeDate.getDay() === 5;
-};
+export const isFriday = (date: Date = new Date()): boolean => getValidDate(date).getDay() === 5;
 
 /**
  * Checks if the current hour is evening/night (20:00 to 04:59).
+ *
+ * @param {Date} [date] - Reference date.
+ * @returns {boolean} True when the hour is between 20:00 and 04:59.
  */
 export const isNightTime = (date: Date = new Date()): boolean => {
-  const safeDate = getValidDate(date);
-  const hours = safeDate.getHours();
+  const hours = getValidDate(date).getHours();
   return hours >= 20 || hours < 5;
 };
 
 /**
- * Returns the current time of day period:
- * - 'morning': 05:00 - 11:59
- * - 'afternoon': 12:00 - 16:59
- * - 'evening': 17:00 - 19:59
- * - 'night': 20:00 - 04:59
+ * Returns the current time of day period ('morning', 'afternoon', 'evening', or 'night').
+ *
+ * @param {Date} [date] - Reference date.
+ * @returns {TimeOfDayPeriod} Current time-of-day bucket.
  */
 export const getTimeOfDayPeriod = (date: Date = new Date()): TimeOfDayPeriod => {
-  const safeDate = getValidDate(date);
-  const hours = safeDate.getHours();
+  const hours = getValidDate(date).getHours();
   if (hours >= 5 && hours < 12) {
     return 'morning';
   }
@@ -70,114 +91,75 @@ export const getTimeOfDayPeriod = (date: Date = new Date()): TimeOfDayPeriod => 
   return 'night';
 };
 
-/**
- * Formats the current Hijri date using Intl.DateTimeFormat with fallback.
- */
-export const getFormattedHijriDate = (date: Date = new Date(), locale: string = 'en'): string => {
-  try {
-    const safeDate = getValidDate(date);
-    const safeLocale = locale || 'en';
-    const calendarLocale = safeLocale.startsWith('ar')
-      ? 'ar-SA-u-ca-islamic-umalqura'
-      : `${safeLocale}-u-ca-islamic-umalqura`;
-    const formatter = new Intl.DateTimeFormat(calendarLocale, {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    });
-    return formatter.format(safeDate);
-  } catch {
-    try {
-      const safeDate = getValidDate(date);
-      return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      }).format(safeDate);
-    } catch {
-      return '1448 AH';
-    }
+const formatLegacyCountdown = (remainingMs: number): string => {
+  const { hours, minutes, isLessThanMinute } = formatLocalizedCountdownParts(remainingMs);
+  if (isLessThanMinute) {
+    return '< 1m';
   }
+  return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
+};
+
+const resolveCalcOptions = (options?: DailySpiritualDataOptions): PrayerCalculationOptions => ({
+  latitude: options?.latitude ?? DEFAULT_CITY.latitude,
+  longitude: options?.longitude ?? DEFAULT_CITY.longitude,
+  elevation: options?.elevation ?? DEFAULT_CITY.elevation,
+  timeZone: options?.timeZone ?? DEFAULT_CITY.timeZone,
+  method: options?.method ?? DEFAULT_CITY.defaultMethod,
+  asrSchool: options?.asrSchool,
+  highLatitudeRule: options?.highLatitudeRule,
+  useElevationDip: options?.useElevationDip,
+});
+
+const mapObligatoryMilestones = (
+  milestones: ReturnType<typeof computeDayPrayerSchedule>['milestones'],
+  locale: string,
+  timeFormat: PrayerTimeFormat,
+): PrayerTimeMilestone[] => {
+  const milestonesByKey = new Map(milestones.map((m) => [m.key, m]));
+  return OBLIGATORY_PRAYER_KEYS.map((key) => {
+    const computed = milestonesByKey.get(key);
+    return {
+      id: key,
+      nameKey: OBLIGATORY_NAME_KEYS[key],
+      time: computed ? formatLocalizedPrayerTime(computed.time24, locale, timeFormat) : '--:--',
+      isNext: computed?.status === 'next',
+      isCurrent: computed?.status === 'current',
+    };
+  });
 };
 
 /**
- * Computes standard representative prayer times for the daily ribbon.
+ * Computes astronomical daily prayer times and calendar metadata via the prayer engine.
+ *
+ * @param {Date} [date] - Reference instant.
+ * @param {string} [locale] - Target locale code.
+ * @param {DailySpiritualDataOptions} [options] - Optional coordinates, method, and format overrides.
+ * @returns {SpiritualTimeData} Computed daily spiritual data and prayer milestones.
  */
 export const getDailySpiritualData = (
-  date: Date = new Date(),
-  locale: string = 'en',
+  date?: Date,
+  locale?: string,
+  options?: DailySpiritualDataOptions,
 ): SpiritualTimeData => {
   const safeDate = getValidDate(date);
-  const hijri = getFormattedHijriDate(safeDate, locale);
-  let gregorian: string;
-  try {
-    gregorian = new Intl.DateTimeFormat(locale || 'en', {
-      weekday: 'short',
-      month: 'short',
-      day: 'numeric',
-    }).format(safeDate);
-  } catch {
-    gregorian = new Intl.DateTimeFormat('en', {
-      weekday: 'short',
-      month: 'short',
-      day: 'numeric',
-    }).format(safeDate);
-  }
-
-  const hours = safeDate.getHours();
-  const minutes = safeDate.getMinutes();
-  const currentMinutesFromMidnight = hours * 60 + minutes;
-
-  // Approximate solar prayer times in minutes from midnight for aesthetic display
-  const prayerSchedule: {
-    id: PrayerTimeMilestone['id'];
-    nameKey: string;
-    mins: number;
-    timeStr: string;
-  }[] = [
-    { id: 'fajr', nameKey: 'Fajr', mins: 5 * 60 + 12, timeStr: '05:12' },
-    { id: 'dhuhr', nameKey: 'Dhuhr', mins: 12 * 60 + 48, timeStr: '12:48' },
-    { id: 'asr', nameKey: 'Asr', mins: 16 * 60 + 20, timeStr: '16:20' },
-    { id: 'maghrib', nameKey: 'Maghrib', mins: 19 * 60 + 5, timeStr: '19:05' },
-    { id: 'isha', nameKey: 'Isha', mins: 20 * 60 + 30, timeStr: '20:30' },
-  ];
-
-  let nextPrayer = prayerSchedule[0];
-  let remainingMins = 0;
-
-  for (let i = 0; i < prayerSchedule.length; i += 1) {
-    if (currentMinutesFromMidnight < prayerSchedule[i].mins) {
-      nextPrayer = prayerSchedule[i];
-      remainingMins = prayerSchedule[i].mins - currentMinutesFromMidnight;
-      break;
-    }
-  }
-
-  // If past Isha, next is Fajr tomorrow
-  if (currentMinutesFromMidnight >= prayerSchedule[prayerSchedule.length - 1].mins) {
-    nextPrayer = prayerSchedule[0];
-    remainingMins = 24 * 60 - currentMinutesFromMidnight + prayerSchedule[0].mins;
-  }
-
-  const hoursRemaining = Math.floor(remainingMins / 60);
-  const minsRemaining = remainingMins % 60;
-  const remainingStr = `${hoursRemaining > 0 ? `${hoursRemaining}h ` : ''}${minsRemaining}m`;
-
-  const prayerMilestones: PrayerTimeMilestone[] = prayerSchedule.map((p) => ({
-    id: p.id,
-    nameKey: p.nameKey,
-    time: p.timeStr,
-    isNext: p.id === nextPrayer.id,
-  }));
-
+  const safeLocale = locale?.trim() || 'en';
+  const calcOptions = resolveCalcOptions(options);
+  const schedule = computeDayPrayerSchedule(safeDate, calcOptions);
   return {
-    hijriDate: hijri,
-    gregorianDate: gregorian,
-    nextPrayerName: nextPrayer.nameKey,
-    nextPrayerRemaining: remainingStr,
-    prayerMilestones,
-    isFriday: isFriday(date),
-    isNight: isNightTime(date),
-    timeOfDay: getTimeOfDayPeriod(date),
+    hijriDate: getFormattedHijriDate(safeDate, safeLocale, {
+      hijriOffsetDays: options?.hijriOffsetDays,
+      timeZone: calcOptions.timeZone,
+    }),
+    gregorianDate: getFormattedSecondaryDate(safeDate, safeLocale, calcOptions.timeZone),
+    nextPrayerName: OBLIGATORY_NAME_KEYS[schedule.nextPrayerKey],
+    nextPrayerRemaining: formatLegacyCountdown(schedule.nextPrayerRemainingMs),
+    prayerMilestones: mapObligatoryMilestones(
+      schedule.milestones,
+      safeLocale,
+      options?.timeFormat ?? 'auto',
+    ),
+    isFriday: isFriday(safeDate),
+    isNight: isNightTime(safeDate),
+    timeOfDay: getTimeOfDayPeriod(safeDate),
   };
 };

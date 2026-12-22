@@ -7,6 +7,7 @@ import {
   WIDGET_DATA_STORAGE_KEY,
   MAX_WIDGET_PAYLOAD_BYTES,
 } from './widgetSyncService.ts';
+import { CalculationMethodId } from '../prayer/types.ts';
 import { useReadingStore } from '../../stores/useReadingStore.ts';
 
 describe('Widget Sync Service & Shared Storage Bridge Tests', () => {
@@ -88,6 +89,50 @@ describe('Widget Sync Service & Shared Storage Bridge Tests', () => {
       assert.strictEqual(coordData.prayerTimes.latitude, 38.08);
       assert.strictEqual(coordData.prayerTimes.longitude, 46.29);
       assert.ok(coordData.prayerTimes.cityNameFa.length > 0);
+    });
+
+    it('supports global cities with dynamic IANA timezone offsets and calculation methods', async () => {
+      const londonData = await syncWidgetData({
+        cityId: 'london',
+        date: new Date('2026-01-15T12:00:00Z'),
+        force: true,
+      });
+      assert.strictEqual(londonData.prayerTimes.cityNameFa, 'لندن');
+      assert.strictEqual(londonData.prayerTimes.calculationMethod, 'mwl');
+      assert.strictEqual(londonData.prayerTimes.schedule[0].dateIso, '2026-01-15');
+      // In January (UTC+0), London Dhuhr is ~12:10 (never shifted by Tehran +3.5 to ~15:40)
+      const londonDhuhr = londonData.prayerTimes.schedule[0].milestones.find(
+        (m) => m.key === 'dhuhr',
+      );
+      assert.ok(londonDhuhr);
+      assert.ok(
+        londonDhuhr.timeFa.startsWith('۱۲:'),
+        `Expected London winter Dhuhr around 12:xx, got ${londonDhuhr.timeFa}`,
+      );
+
+      // New York summer (EDT UTC-4) with ISNA default
+      const nyData = await syncWidgetData({
+        cityId: 'new-york',
+        date: new Date('2026-07-15T16:00:00Z'),
+        force: true,
+      });
+      assert.strictEqual(nyData.prayerTimes.cityNameFa, 'نیویورک');
+      assert.strictEqual(nyData.prayerTimes.calculationMethod, 'isna');
+      const nyDhuhr = nyData.prayerTimes.schedule[0].milestones.find((m) => m.key === 'dhuhr');
+      assert.ok(nyDhuhr);
+      assert.ok(
+        nyDhuhr.timeFa.startsWith('۱۳:') || nyDhuhr.timeFa.startsWith('۱۲:'),
+        `Expected New York summer Dhuhr around 12:xx/13:xx EDT, got ${nyDhuhr.timeFa}`,
+      );
+
+      // Explicit method override works cleanly
+      const overrideData = await syncWidgetData({
+        cityId: 'london',
+        calculationMethod: CalculationMethodId.TEHRAN,
+        date: new Date('2026-01-15T12:00:00Z'),
+        force: true,
+      });
+      assert.strictEqual(overrideData.prayerTimes.calculationMethod, 'tehran_geophysics');
     });
 
     it('supports deterministic calculation for a target date', async () => {
