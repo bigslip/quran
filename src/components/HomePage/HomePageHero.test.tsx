@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import HomePageHero from './HomePageHero';
 
+import useResumeReadingTarget from '@/hooks/useResumeReadingTarget';
 import { navbarSlice } from '@/redux/slices/navbar';
 import { sidebarNavigationSlice } from '@/redux/slices/QuranReader/sidebarNavigation';
 import { logButtonClick } from '@/utils/eventLogger';
@@ -15,21 +16,29 @@ import { isFriday, isNightTime } from '@/utils/spiritualTime';
 
 vi.mock('next-translate/useTranslation', () => ({
   default: () => ({
-    t: (key: string, options?: any) => options?.defaultValue || key,
+    t: (
+      key: string,
+      query?: Record<string, string | number> | null,
+      options?: { default?: string },
+    ) => options?.default || (query ? key : key),
     lang: 'en',
   }),
 }));
 
-vi.mock('@/hooks/useGetContinueReadingUrl', () => ({
-  default: () => '/1',
+vi.mock('./HeroCalligraphyHeader/HeroCalligraphyHeader', () => ({
+  default: () => <header data-testid="hero-calligraphy-header" />,
+}));
+
+vi.mock('./LivingAyahCard/LivingAyahCard', () => ({
+  default: () => <section data-testid="living-ayah-card" />,
 }));
 
 vi.mock('@/hooks/useHasMounted', () => ({
   default: () => true,
 }));
 
-vi.mock('@/icons/logo_main.svg', () => ({
-  default: () => <svg data-testid="hero-logo-mock" />,
+vi.mock('@/hooks/useResumeReadingTarget', () => ({
+  default: vi.fn(),
 }));
 
 vi.mock('@/icons/search.svg', () => ({
@@ -40,8 +49,8 @@ vi.mock('@/icons/book-open.svg', () => ({
   default: () => <svg data-testid="icon-book-open" />,
 }));
 
-vi.mock('@/icons/bookmark_filled.svg', () => ({
-  default: () => <svg data-testid="icon-bookmark-filled" />,
+vi.mock('@/icons/moon-outline.svg', () => ({
+  default: () => <svg data-testid="icon-moon-outline" />,
 }));
 
 vi.mock('@/utils/eventLogger', () => ({
@@ -65,67 +74,72 @@ const createTestStore = () =>
   });
 
 describe('HomePageHero Component', () => {
-  let store: any;
+  let store: ReturnType<typeof createTestStore>;
 
   beforeEach(() => {
     store = createTestStore();
     vi.clearAllMocks();
+    vi.mocked(isFriday).mockReturnValue(false);
+    vi.mocked(isNightTime).mockReturnValue(false);
+    vi.mocked(useResumeReadingTarget).mockReturnValue({
+      href: '/al-baqarah?startingVerse=142',
+      surahNumber: 2,
+      surahName: 'Al-Baqarah',
+      verseNumber: 142,
+      pageNumber: undefined,
+      isContinueReading: true,
+    });
   });
 
   afterEach(() => {
     cleanup();
   });
 
-  it('renders greeting capsule, logo, command bar, quick jump pills, and action dock CTAs', () => {
+  it('composes calligraphy header, living ayah card, command bar, and quick rail', () => {
     render(
       <Provider store={store}>
         <HomePageHero />
       </Provider>,
     );
 
-    expect(screen.getByTestId('hero-logo-mock')).toBeTruthy();
+    expect(screen.getByTestId('hero-calligraphy-header')).toBeTruthy();
+    expect(screen.getByTestId('living-ayah-card')).toBeTruthy();
     expect(screen.getByTestId('sanctuary-command-bar')).toBeTruthy();
-    expect(screen.getByText('Surah Yaseen (36)')).toBeTruthy();
-    expect(screen.getByText('Surah Al-Mulk (67)')).toBeTruthy();
-    expect(screen.getByText('Surah Al-Kahf (18)')).toBeTruthy();
-    expect(screen.getByText('Ayah Al-Kursi (2:255)')).toBeTruthy();
-    expect(screen.getByText('Juz 30 (Amma)')).toBeTruthy();
+    expect(screen.getByTestId('hero-quick-rail')).toBeTruthy();
 
     const continueBtn = screen.getByTestId('hero-continue-reading-btn');
-    expect(continueBtn).toBeTruthy();
-    expect(continueBtn.getAttribute('href')).toBe('/1');
-    expect(screen.getByText('Continue Reading')).toBeTruthy();
+    expect(continueBtn.getAttribute('href')).toBe('/al-baqarah?startingVerse=142');
+    expect(continueBtn.textContent).toContain('Continue · Al-Baqarah 2:142');
 
-    const exploreBtn = screen.getByTestId('hero-explore-surahs-btn');
-    expect(exploreBtn).toBeTruthy();
-    expect(screen.getByText('Explore 114 Surahs')).toBeTruthy();
+    expect(screen.getByTestId('hero-quick-chip-yaseen')).toBeTruthy();
+    expect(screen.getByTestId('hero-quick-chip-mulk')).toBeTruthy();
+    expect(screen.getByTestId('hero-quick-chip-kahf')).toBeTruthy();
+    expect(screen.getByTestId('hero-explore-surahs-btn').textContent).toBe('114 Surahs');
   });
 
-  it('handles quick jump pill clicks and logs analytics events', () => {
+  it('handles quick jump chip clicks and logs analytics events', () => {
     render(
       <Provider store={store}>
         <HomePageHero />
       </Provider>,
     );
 
-    const yaseenPill = screen.getByText('Surah Yaseen (36)');
-    fireEvent.click(yaseenPill);
+    fireEvent.click(screen.getByTestId('hero-quick-chip-yaseen'));
     expect(logButtonClick).toHaveBeenCalledWith('homepage_hero_quick_jump', { surah: 'yaseen' });
   });
 
-  it('handles continue reading button click and logs event', () => {
+  it('handles continue reading button click and logs analytics event', () => {
     render(
       <Provider store={store}>
         <HomePageHero />
       </Provider>,
     );
 
-    const continueBtn = screen.getByTestId('hero-continue-reading-btn');
-    fireEvent.click(continueBtn);
+    fireEvent.click(screen.getByTestId('hero-continue-reading-btn'));
     expect(logButtonClick).toHaveBeenCalledWith('homepage_hero_continue_reading');
   });
 
-  it('handles explore surahs button click, opens surah navigation sidebar, and logs event', () => {
+  it('handles explore 114 surahs button click, opens sidebar navigation, and logs event', () => {
     render(
       <Provider store={store}>
         <HomePageHero />
@@ -134,14 +148,13 @@ describe('HomePageHero Component', () => {
 
     expect(store.getState().sidebarNavigation.isVisible).toBe(false);
 
-    const exploreBtn = screen.getByTestId('hero-explore-surahs-btn');
-    fireEvent.click(exploreBtn);
+    fireEvent.click(screen.getByTestId('hero-explore-surahs-btn'));
 
     expect(logButtonClick).toHaveBeenCalledWith('homepage_hero_explore_surahs');
     expect(store.getState().sidebarNavigation.isVisible).toBe(true);
   });
 
-  it('displays Friday Sunnah badge when isFriday returns true', () => {
+  it('displays Friday contextual marker on Al-Kahf chip when isFriday returns true', () => {
     vi.mocked(isFriday).mockReturnValue(true);
 
     render(
@@ -150,11 +163,10 @@ describe('HomePageHero Component', () => {
       </Provider>,
     );
 
-    expect(screen.getByText('✦ Friday Sunnah')).toBeTruthy();
+    expect(screen.getByTestId('quick-rail-friday-marker').textContent).toBe('Friday');
   });
 
-  it('displays Night Recitation badge when isNightTime returns true', () => {
-    vi.mocked(isFriday).mockReturnValue(false);
+  it('displays Night contextual marker on Al-Mulk chip when isNightTime returns true', () => {
     vi.mocked(isNightTime).mockReturnValue(true);
 
     render(
@@ -163,6 +175,6 @@ describe('HomePageHero Component', () => {
       </Provider>,
     );
 
-    expect(screen.getByText('☾ Night Recitation')).toBeTruthy();
+    expect(screen.getByTestId('quick-rail-night-marker').textContent).toContain('Night');
   });
 });

@@ -2,13 +2,8 @@
 
 .ribbonWrapper {
   inline-size: 100%;
-  margin-block-start: var(--spacing-small-px);
-  margin-block-end: var(--spacing-medium-px);
-
-  @include breakpoints.tablet {
-    margin-block-start: var(--spacing-medium-px);
-    margin-block-end: var(--spacing-large-px);
-  }
+  margin-block-start: var(--spacing-xsmall-px);
+  margin-block-end: var(--spacing-small-px);
 }
 
 .sanctuaryRibbon {
@@ -18,37 +13,25 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--spacing-small-px);
-  background-color: var(--color-surface-card);
-  backdrop-filter: var(--backdrop-filter-frosted);
-  -webkit-backdrop-filter: var(--backdrop-filter-frosted);
-  border: 1px solid var(--color-border-iridescent);
-  border-radius: var(--border-radius-rounded);
+  background-color: var(--hero-card-bg);
+  border: 1px solid var(--hero-strip-border);
+  border-radius: 12px;
   padding-inline: var(--spacing-medium-px);
-  padding-block: var(--spacing-small-px);
+  padding-block: 6px;
   box-shadow: var(--shadow-card);
-  transition: transform var(--transition-fast) cubic-bezier(0.16, 1, 0.3, 1),
-    border-color var(--transition-fast) ease, background-color var(--transition-fast) ease,
-    box-shadow var(--transition-fast) ease;
+  transition: border-color var(--transition-fast) ease, background-color var(--transition-fast) ease;
 
   @media (hover: hover) {
     &:hover {
-      border-color: var(--color-accent-gold);
-      background-color: var(--color-surface-card-hover);
-      box-shadow: var(--shadow-card-hover), 0 0 20px var(--color-accent-gold-subtle);
+      border-color: var(--hero-card-border-outer);
     }
-  }
-
-  @include breakpoints.smallerThanDesktop {
-    padding-inline: var(--spacing-small-px);
-    padding-block: var(--spacing-small-px);
-    gap: var(--spacing-small-px);
   }
 
   @include breakpoints.smallerThanTablet {
     flex-direction: column;
     align-items: stretch;
     padding-inline: var(--spacing-small-px);
-    padding-block: var(--spacing-small-px);
+    padding-block: var(--spacing-xsmall-px);
   }
 }
 
@@ -58,18 +41,11 @@
   gap: var(--spacing-small-px);
   flex-shrink: 0;
 
-  @include breakpoints.smallerThanDesktop {
-    inline-size: 100%;
-    justify-content: space-between;
-    padding-block-start: var(--spacing-xxsmall-px);
-    border-block-start: 1px solid var(--color-borders-hairline);
-  }
-
   @include breakpoints.smallerThanTablet {
-    border-block-start: 1px solid var(--color-borders-hairline);
+    border-block-start: 1px solid var(--hero-strip-border);
     padding-block-start: var(--spacing-xxsmall-px);
     inline-size: 100%;
-    justify-content: space-between;
+    justify-content: flex-end;
   }
 }
 
@@ -134,5 +110,11 @@
   @include breakpoints.tablet {
     padding-block-start: var(--spacing-small-px);
     font-size: var(--font-size-normal-px);
+  }
+}
+
+@include breakpoints.reducedMotion {
+  .sanctuaryRibbon {
+    transition: none;
   }
 }

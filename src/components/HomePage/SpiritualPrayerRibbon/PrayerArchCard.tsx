@@ -31,7 +31,6 @@ const PrayerArchCard: React.FC<PrayerArchCardProps> = ({ prayer, isStaggered, ca
     [styles.isPassedPrayer]: prayer.status === 'passed',
     [styles.isCurrentPrayer]: prayer.status === 'current',
     [styles.isNextPrayer]: prayer.status === 'next',
-    [styles.showingVirtue]: isShowingVirtue,
   });
   return (
     <div
@@ -49,11 +48,11 @@ const PrayerArchCard: React.FC<PrayerArchCardProps> = ({ prayer, isStaggered, ca
         </div>
         <div className={styles.archHeader}>
           <h3 className={styles.archTitle}>
-            {t(`prayer-${prayer.id}`, { defaultValue: prayer.defaultName })}
+            {t(`prayer-${prayer.id}`, null, { default: prayer.defaultName })}
           </h3>
           {!isArabic && (
             <span className={styles.archSub}>
-              {t(`prayer-${prayer.id}-sub`, { defaultValue: prayer.defaultSub })}
+              {t(`prayer-${prayer.id}-sub`, null, { default: prayer.defaultSub })}
             </span>
           )}
           {!isArabic && <span className={styles.archArabic}>{prayer.arabicName}</span>}

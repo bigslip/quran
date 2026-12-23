@@ -41,37 +41,36 @@
   --color-text-white: #ffffff;
   --color-text-gray: #495057;
 
-  // Royal Indigo, Mosque Emerald & Celestial Gold Tokens (Muezzin Islamic Architecture Inspired)
+  // Illuminated Opening & Sanctuary Tokens - Dark Palette (Tahajjud Midnight)
   --font-family-display: 'Cinzel', 'Playfair Display', Georgia, serif;
   --font-family-sans: 'Plus Jakarta Sans', 'Figtree', sans-serif;
-  --color-primary: #00f2fe;
-  --color-primary-subtle: rgba(0, 242, 254, 0.12);
-  --color-primary-gradient: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
-  --color-on-primary: #070a13;
-  --color-secondary-gradient: linear-gradient(135deg, #05ffa1 0%, #00f2fe 100%);
-  --color-accent-gold: #fbbf24;
-  --color-accent-gold-rich: #f59e0b;
-  --color-accent-gold-subtle: rgba(251, 191, 36, 0.18);
-  --color-accent-emerald: #05ffa1;
-  --color-accent-emerald-subtle: rgba(5, 255, 161, 0.16);
-  --color-surface-bg: #070a13;
-  --color-surface-card: rgba(14, 22, 40, 0.75);
-  --color-surface-card-hover: rgba(22, 36, 64, 0.88);
-  --color-surface-floating: rgba(14, 22, 40, 0.8);
-  --color-text-primary: #f0f4fa;
-  --color-text-secondary: #94a3b8;
-  --color-border-subtle: rgba(251, 191, 36, 0.18);
-  --color-border-iridescent: rgba(0, 242, 254, 0.25);
-  --color-glow-celestial: 0 0 28px rgba(0, 242, 254, 0.25);
-  --color-glow-gold: 0 0 24px rgba(251, 191, 36, 0.22);
-  --color-glow-subtle: 0 8px 32px rgba(0, 242, 254, 0.12);
-  --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.45), 0 0 1px rgba(251, 191, 36, 0.25);
-  --shadow-card-hover: 0 18px 52px rgba(0, 0, 0, 0.65), 0 0 24px rgba(251, 191, 36, 0.28);
+  --color-primary: #2fa8a0;
+  --color-primary-subtle: rgba(47, 168, 160, 0.14);
+  --color-primary-gradient: linear-gradient(135deg, #2fa8a0 0%, #248881 100%);
+  --color-on-primary: #0b1320;
+  --color-secondary-gradient: linear-gradient(135deg, #2fa8a0 0%, #d9a441 100%);
+  --color-accent-gold: #d9a441;
+  --color-accent-gold-rich: #c28e32;
+  --color-accent-gold-subtle: rgba(217, 164, 65, 0.16);
+  --color-accent-emerald: #2fa8a0;
+  --color-accent-emerald-subtle: rgba(47, 168, 160, 0.16);
+  --color-surface-bg: #0b1320;
+  --color-surface-card: rgba(16, 27, 46, 0.88);
+  --color-surface-card-hover: rgba(23, 38, 64, 0.94);
+  --color-surface-floating: rgba(16, 27, 46, 0.9);
+  --color-text-primary: #f3efe6;
+  --color-text-secondary: #9fa8b7;
+  --color-border-subtle: rgba(217, 164, 65, 0.18);
+  --color-border-iridescent: rgba(217, 164, 65, 0.28);
+  --color-glow-celestial: 0 8px 28px rgba(11, 19, 32, 0.55);
+  --color-glow-gold: 0 0 20px rgba(217, 164, 65, 0.16);
+  --color-glow-subtle: 0 8px 28px rgba(47, 168, 160, 0.12);
+  --shadow-card: 0 8px 32px rgba(4, 9, 18, 0.48), 0 0 1px rgba(217, 164, 65, 0.24);
 
-  --color-background-default: #070a13;
-  --color-background-elevated: #0a0e1a;
-  --color-background-elevated-new: #0a0e1a;
-  --color-background-gradient: #0a0e1a;
+  --color-background-default: #0b1320;
+  --color-background-elevated: #0f1a2c;
+  --color-background-elevated-new: #0f1a2c;
+  --color-background-gradient: #0f1a2c;
 
   --color-background-alternative-faded: var(--shade-9);
   --color-background-alternative-faint: var(--shade-8);
@@ -87,15 +86,15 @@
 
   --color-borders-hairline: rgb(70, 75, 80);
 
-  // Text selection tokens (celestial sky/cyan tint)
-  --color-selection-bg: rgba(0, 242, 254, 0.28);
-  --color-selection-fg: #f0f4fa;
-  --color-highlight: rgba(0, 242, 254, 0.3);
-  --color-highlight-dark: #4facfe;
+  // Text selection tokens (glazed firoozeh tint)
+  --color-selection-bg: rgba(47, 168, 160, 0.28);
+  --color-selection-fg: #f3efe6;
+  --color-highlight: rgba(47, 168, 160, 0.3);
+  --color-highlight-dark: #3bc0b7;
 
-  // Focus ring tokens (WCAG 2.2 AA compliant, celestial cyan glow)
-  --color-focus-ring: #00f2fe;
-  --color-focus-ring-subtle: rgba(0, 242, 254, 0.4);
+  // Focus ring tokens (WCAG 2.2 AA compliant, glazed firoozeh ring)
+  --color-focus-ring: #3bc0b7;
+  --color-focus-ring-subtle: rgba(47, 168, 160, 0.4);
   --focus-ring-shadow: 0 0 0 2px var(--color-background-default), 0 0 0 4px var(--color-focus-ring);
   --focus-ring-outline: 2px solid var(--color-focus-ring);
 
@@ -116,8 +115,8 @@
   --shadow-chapter-header-actions: 0px 0px 4px rgba(0, 0, 0, 0.7);
   --shadow-tajweed-trigger: 0px 2px 4px rgba(0, 0, 0, 0.7);
   --shadow-reading-word-three-dots: 0px 0px 4px 0px rgba(0, 0, 0, 0.7);
-  --elevation-floating: 0 12px 32px rgba(0, 242, 254, 0.12), 0 2px 6px rgba(0, 0, 0, 0.4);
-  --shadow-card-hover: 0 12px 32px rgba(0, 242, 254, 0.16), 0 4px 12px rgba(0, 0, 0, 0.4);
+  --elevation-floating: 0 12px 32px rgba(4, 9, 18, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
+  --shadow-card-hover: 0 14px 36px rgba(4, 9, 18, 0.6), 0 0 1px rgba(217, 164, 65, 0.32);
   --shadow-word-glow: 0 0 12px var(--color-primary-subtle);
   font-palette: --Dark;
 
@@ -130,76 +129,61 @@
   --color-grey-icons: #868e96;
   --color-grey-icons-new: #9b9b9b;
   --color-daily-progress: #adb5bd;
-  --color-separators: rgba(0, 242, 254, 0.12);
-  --color-separators-new: rgba(0, 242, 254, 0.12);
-  --color-blue-buttons-and-icons: #00f2fe;
-  --color-faint-blue-icons: rgba(0, 242, 254, 0.2);
+  --color-separators: rgba(217, 164, 65, 0.14);
+  --color-separators-new: rgba(217, 164, 65, 0.14);
+  --color-blue-buttons-and-icons: #2fa8a0;
+  --color-faint-blue-icons: rgba(47, 168, 160, 0.2);
   --color-black-buttons: #ffffff;
   --color-topics-grey: #161616;
   --color-topics-gold: #56354c;
   --color-gqc: #cb955b;
-  --color-qdc-blue: #00f2fe;
-  --color-qdc-faded-blue: rgba(0, 242, 254, 0.1);
-  --color-qdc-faint-blue: rgba(0, 242, 254, 0.2);
-  --color-qdc-deep-blue: #4facfe;
-  --color-streaks-dark: #00f2fe;
-  --color-streaks-light: rgba(0, 242, 254, 0.2);
+  --color-qdc-blue: #2fa8a0;
+  --color-qdc-faded-blue: rgba(47, 168, 160, 0.12);
+  --color-qdc-faint-blue: rgba(47, 168, 160, 0.22);
+  --color-qdc-deep-blue: #3bc0b7;
+  --color-streaks-dark: #2fa8a0;
+  --color-streaks-light: rgba(47, 168, 160, 0.2);
   --color-calligraphy: #060606;
   --color-scholars-say-background: #fff8e4;
   --color-scholars-say-text: #7c6e21;
   --color-search-background: #000000;
   --color-green-light: rgba(228, 244, 233, 1);
-  --color-bookmark-icon: #00f2fe;
+  --color-bookmark-icon: #2fa8a0;
 
-  // Islamic Sanctuary Board & Petal Surah Cards (Dark Theme - Celestial Sanctuary)
-  --color-sanctuary-bg: #0b132b;
-  --color-sanctuary-arch-fill: #0b132b;
+  // Islamic Sanctuary Board & Petal Surah Cards (Dark Theme - Tahajjud Midnight)
+  --color-sanctuary-bg: #0b1320;
+  --color-sanctuary-arch-fill: #0b1320;
   --color-sanctuary-shadow: rgba(0, 0, 0, 0.65);
-  --color-sanctuary-petal-bg: #152238;
-  --color-sanctuary-petal-hover-bg: #00f2fe;
-  --color-sanctuary-petal-hover-text: #070a13;
-  --color-sanctuary-petal-num-bg: #070a13;
-  --color-sanctuary-petal-num-text: #00f2fe;
-  --color-sanctuary-petal-num-border: #00f2fe;
-  --color-sanctuary-petal-title-ar: #f0f4fa;
+  --color-sanctuary-petal-bg: #121e33;
+  --color-sanctuary-petal-hover-bg: #2fa8a0;
+  --color-sanctuary-petal-hover-text: #0b1320;
+  --color-sanctuary-petal-num-bg: #0b1320;
+  --color-sanctuary-petal-num-text: #d9a441;
+  --color-sanctuary-petal-num-border: rgba(217, 164, 65, 0.45);
+  --color-sanctuary-petal-title-ar: #f3efe6;
   --color-sanctuary-petal-title-en: #e2e8f0;
-  --color-sanctuary-petal-meta: #94a3b8;
-  --color-sanctuary-petal-tag-makkah: #fbbf24;
-  --color-sanctuary-petal-tag-makkah-bg: rgba(251, 191, 36, 0.18);
-  --color-sanctuary-petal-tag-madinah: #05ffa1;
-  --color-sanctuary-petal-tag-madinah-bg: rgba(5, 255, 161, 0.18);
+  --color-sanctuary-petal-meta: #9fa8b7;
+  --color-sanctuary-petal-tag-makkah: #d9a441;
+  --color-sanctuary-petal-tag-makkah-bg: rgba(217, 164, 65, 0.18);
+  --color-sanctuary-petal-tag-madinah: #3bc0b7;
+  --color-sanctuary-petal-tag-madinah-bg: rgba(47, 168, 160, 0.18);
 
-  // Hero Pattern Tokens (Dark Mode Celestial Backdrop)
-  --hero-radial-bg: radial-gradient(
-    100% 100% at 0% 0%,
-    rgba(46, 46, 46, 0.45) 0%,
-    rgba(0, 0, 0, 0.9) 100%
-  );
-  --hero-radial-mask: radial-gradient(
-    125% 100% at 0% 0%,
-    rgb(0, 0, 0) 0%,
-    rgba(0, 0, 0, 0.224) 88.2883%,
-    rgba(0, 0, 0, 0) 100%
-  );
-  --hero-radial-opacity: 0.95;
-  --hero-streak-bg: linear-gradient(var(--color-primary) 0%, rgba(0, 242, 254, 0) 100%);
-  --hero-streak-opacity: 0.22;
-  --hero-gold-streak-bg: linear-gradient(var(--color-accent-gold) 0%, rgba(245, 158, 11, 0) 100%);
-  --hero-gold-streak-opacity: 0.16;
-  --hero-emerald-streak-bg: linear-gradient(
-    var(--color-accent-emerald) 0%,
-    rgba(5, 255, 161, 0) 100%
-  );
-  --hero-emerald-streak-opacity: 0.18;
-  --hero-dot-matrix-bg: radial-gradient(
-    circle at 1px 1px,
-    rgba(255, 255, 255, 0.4) 1px,
-    transparent 0
-  );
-  --hero-dot-matrix-opacity: 0.18;
-  --hero-radial-highlight-bg: radial-gradient(
-    circle at 50% 0%,
-    var(--color-primary-subtle) 0%,
-    transparent 70%
-  );
+  // Illuminated Opening Hero Tokens (Tahajjud Midnight)
+  --hero-canvas-bg: #0b1320;
+  --hero-canvas-glow: rgba(217, 164, 65, 0.09);
+  --hero-shamsa-stroke: rgba(217, 164, 65, 0.14);
+  --hero-calligraphy-color: #f3efe6;
+  --hero-card-bg: #101b2e;
+  --hero-card-border-outer: rgba(217, 164, 65, 0.36);
+  --hero-card-border-inner: rgba(217, 164, 65, 0.18);
+  --hero-primary-bg: #2fa8a0;
+  --hero-primary-hover: #3bc0b7;
+  --hero-primary-fg: #0b1320;
+  --hero-accent-gold: #d9a441;
+  --hero-search-bg: #121e33;
+  --hero-search-border: #243452;
+  --hero-strip-bg: #0f1a2c;
+  --hero-strip-border: rgba(217, 164, 65, 0.24);
+  --hero-ink-primary: #f3efe6;
+  --hero-ink-secondary: #9fa8b7;
 }

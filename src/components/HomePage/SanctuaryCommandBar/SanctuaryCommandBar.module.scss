@@ -4,76 +4,99 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  box-sizing: border-box;
   inline-size: 100%;
-  max-inline-size: 560px;
+  max-inline-size: 620px;
+  min-block-size: 48px;
   margin-inline: auto;
-  margin-block-start: var(--spacing-small-px);
-  margin-block-end: var(--spacing-medium-px);
-  padding-inline: var(--spacing-medium-px);
-  padding-block: var(--spacing-small-px);
-  border-radius: var(--border-radius-pill);
-  background: var(--color-surface-floating);
-  border: 1px solid var(--color-border-iridescent);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08), var(--color-glow-celestial);
-  backdrop-filter: var(--backdrop-filter-frosted);
-  -webkit-backdrop-filter: var(--backdrop-filter-frosted);
+  padding-inline: 18px;
+  padding-block: 10px;
+  border-radius: 12px;
+  background-color: var(--hero-search-bg);
+  border: 1px solid var(--hero-search-border);
+  box-shadow: var(--shadow-card);
   cursor: pointer;
-  color: var(--color-text-default-new);
-  transition: all var(--transition-regular) ease;
+  color: var(--hero-ink-primary);
+  font-family: inherit;
+  transition: border-color var(--transition-fast) ease, background-color var(--transition-fast) ease,
+    box-shadow var(--transition-fast) ease;
 
-  &:hover {
-    transform: translateY(-1px);
-    border-color: var(--color-primary);
-    box-shadow: 0 6px 24px rgba(2, 132, 199, 0.16), var(--color-glow-celestial);
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--hero-card-border-outer);
+      box-shadow: var(--shadow-card-hover);
+    }
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--hero-accent-gold);
     outline-offset: 2px;
+    border-color: var(--hero-accent-gold);
   }
 }
 
-.leftGroup {
+.startGroup {
   display: flex;
   align-items: center;
   gap: var(--spacing-small-px);
   min-inline-size: 0;
+  flex: 1 1 auto;
 }
 
 .searchIcon {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-primary);
+  inline-size: 18px;
+  block-size: 18px;
+  color: var(--hero-primary-bg);
   flex-shrink: 0;
 
   svg {
-    inline-size: 18px;
-    block-size: 18px;
+    inline-size: 100%;
+    block-size: 100%;
   }
 }
 
 .placeholderText {
-  font-size: var(--font-size-small-px);
-  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-normal);
+  color: var(--hero-ink-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   text-align: start;
+  line-height: 1.4;
 }
 
 .shortcutBadge {
-  display: flex;
+  display: none;
   align-items: center;
   justify-content: center;
-  padding-inline: var(--spacing-xsmall-px);
-  padding-block: 2px;
-  background: var(--color-surface-card);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--border-radius-pill);
-  font-size: 11px;
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-faded);
-  flex-shrink: 0;
+  padding-inline: 8px;
+  padding-block: 3px;
   margin-inline-start: var(--spacing-small-px);
+  background-color: var(--hero-strip-bg);
+  border: 1px solid var(--hero-search-border);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: var(--font-weight-medium);
+  color: var(--hero-ink-secondary);
+  line-height: 1.2;
+  flex-shrink: 0;
+
+  @include breakpoints.tablet {
+    display: inline-flex;
+  }
+
+  @media (pointer: coarse) {
+    display: none;
+  }
+}
+
+@include breakpoints.reducedMotion {
+  .commandBar {
+    transition: none;
+  }
 }

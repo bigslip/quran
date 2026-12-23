@@ -37,12 +37,15 @@ vi.mock('@/icons/close.svg', () => ({
 
 vi.mock('next-translate/useTranslation', () => ({
   default: () => ({
-    t: (key: string, params?: Record<string, unknown>) => {
+    t: (key: string, params?: Record<string, unknown> | null, options?: { default?: string }) => {
       const normalized = key.startsWith('common:') ? key.replace('common:', '') : key;
       const dictionary = key.startsWith('common:') ? enCommon : enHome;
       const raw = (dictionary as Record<string, unknown>)[normalized];
       if (typeof raw === 'string') {
-        return interpolate(raw, params);
+        return interpolate(raw, params ?? undefined);
+      }
+      if (typeof options?.default === 'string') {
+        return options.default;
       }
       return typeof params?.defaultValue === 'string' ? params.defaultValue : key;
     },
@@ -129,7 +132,7 @@ describe('PrayerArchCard', () => {
   });
 });
 
-describe('SpiritualPrayerRibbon', () => {
+describe('SpiritualPrayerRibbon (Prayer Horizon Strip)', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2024-03-20T09:00:00.000Z'));
@@ -141,7 +144,7 @@ describe('SpiritualPrayerRibbon', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders height-matched loading skeleton during SSR before mount', () => {
+  it('renders height-matched compact loading skeleton during SSR before mount', () => {
     const store = createStore();
     const html = renderToStaticMarkup(
       <Provider store={store}>
@@ -152,31 +155,56 @@ describe('SpiritualPrayerRibbon', () => {
     expect(html).not.toBe('');
   });
 
-  it('renders city, calculation method, sunrise, expandable all times, and 5 prayer arches', () => {
+  it('renders compact horizon strip by default with location, 5 prayers, countdown, and expandable panel', () => {
     const store = createStore({ locationMode: 'city', selectedCityId: 'tehran' });
     renderRibbon(store);
 
+    expect(screen.getByTestId('prayer-horizon-bar')).toBeTruthy();
     expect(screen.getByTestId('prayer-location-name').textContent).toBe('Tehran');
     expect(screen.getByTestId('prayer-method-name').textContent).toBe('University of Tehran');
-    expect(screen.getAllByTestId('prayer-arch-card').length).toBe(5);
-    expect(screen.getByTestId('prayer-sunrise-pill').textContent).toContain('Sunrise');
-    expect(screen.getByTestId('fajr-sunrise-meta').textContent).toContain('Sunrise');
+    expect(screen.getAllByTestId('prayer-horizon-item').length).toBe(5);
+    expect(screen.getByTestId('prayer-countdown-timer').textContent).toContain('in');
+
+    const locationBtn = screen.getByTestId('prayer-location-trigger');
+    expect(locationBtn.textContent).toContain('Tehran');
+    expect(locationBtn.textContent).toContain('University of Tehran');
+    expect(locationBtn.getAttribute('aria-label')).toBeNull();
+
+    // Collapsed by default: expanded panel and 5 arch cards are hidden, aria-controls omitted
+    expect(screen.queryByTestId('prayer-all-times-panel')).toBeNull();
+    expect(screen.queryAllByTestId('prayer-arch-card').length).toBe(0);
 
     const toggleBtn = screen.getByTestId('prayer-all-times-toggle');
     expect(toggleBtn.getAttribute('aria-expanded')).toBe('false');
+    expect(toggleBtn.getAttribute('aria-controls')).toBeNull();
     fireEvent.click(toggleBtn);
     expect(toggleBtn.getAttribute('aria-expanded')).toBe('true');
+
+    // Expanded sanctuary panel reveals dates, secondary milestones, sunrise, and 5 prayer arch cards
+    const expandedPanel = screen.getByTestId('prayer-all-times-panel');
+    expect(expandedPanel).toBeTruthy();
+    expect(toggleBtn.getAttribute('aria-controls')).toBe(expandedPanel.getAttribute('id'));
+    expect(screen.getByTestId('prayer-hijri-date').textContent).toBeTruthy();
+    expect(screen.getByTestId('prayer-secondary-date').textContent).toBeTruthy();
+    expect(screen.getByTestId('prayer-sunrise-pill').textContent).toContain('Sunrise');
     expect(screen.getByTestId('milestone-imsak')).toBeTruthy();
     expect(screen.getByTestId('milestone-sunrise')).toBeTruthy();
     expect(screen.getByTestId('milestone-sunset')).toBeTruthy();
     expect(screen.getByTestId('milestone-midnight')).toBeTruthy();
+    expect(screen.getAllByTestId('prayer-arch-card').length).toBe(5);
+    expect(screen.getByTestId('fajr-sunrise-meta').textContent).toContain('Sunrise');
+
+    // Collapsing hides the panel cleanly
+    fireEvent.click(toggleBtn);
+    expect(toggleBtn.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByTestId('prayer-all-times-panel')).toBeNull();
   });
 
   it('opens location modal, searches a city, and updates displayed city, method, and prayer times', () => {
     const store = createStore({ locationMode: 'city', selectedCityId: 'tehran' });
     renderRibbon(store);
 
-    const tehranFajr = screen.getAllByTestId('prayer-arch-card')[0].textContent;
+    const tehranFajr = screen.getByTestId('prayer-time-fajr').textContent;
     fireEvent.click(screen.getByTestId('prayer-location-trigger'));
     expect(screen.getByTestId('prayer-location-modal')).toBeTruthy();
 
@@ -185,7 +213,7 @@ describe('SpiritualPrayerRibbon', () => {
 
     expect(screen.getByTestId('prayer-location-name').textContent).toBe('London');
     expect(screen.getByTestId('prayer-method-name').textContent).toBe('Muslim World League');
-    expect(screen.getAllByTestId('prayer-arch-card')[0].textContent).not.toBe(tehranFajr);
+    expect(screen.getByTestId('prayer-time-fajr').textContent).not.toBe(tehranFajr);
 
     fireEvent.click(screen.getByTestId('prayer-location-trigger'));
     fireEvent.change(screen.getByTestId('prayer-city-search'), { target: { value: 'مشهد' } });

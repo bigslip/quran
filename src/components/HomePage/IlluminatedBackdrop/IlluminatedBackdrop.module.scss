@@ -1,0 +1,79 @@
+@use 'src/styles/breakpoints';
+
+.backdropContainer {
+  position: relative;
+  inline-size: 100%;
+  overflow: hidden;
+  background-color: var(--hero-canvas-bg);
+  transition: background-color var(--transition-regular) ease;
+}
+
+.atmosphericLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.topRadialWash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 72% 56% at 50% 0%,
+    var(--hero-canvas-glow) 0%,
+    transparent 74%
+  );
+}
+
+.shamsaFrame {
+  position: absolute;
+  inset-block-start: -72px;
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  -webkit-mask-image: radial-gradient(
+    ellipse 64% 70% at 50% 34%,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.72) 48%,
+    rgba(0, 0, 0, 0) 84%
+  );
+  mask-image: radial-gradient(
+    ellipse 64% 70% at 50% 34%,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.72) 48%,
+    rgba(0, 0, 0, 0) 84%
+  );
+
+  @include breakpoints.tablet {
+    inset-block-start: -96px;
+  }
+}
+
+.shamsaRosette {
+  inline-size: 360px;
+  block-size: 360px;
+  flex-shrink: 0;
+  color: var(--hero-shamsa-stroke);
+
+  @include breakpoints.tablet {
+    inline-size: 520px;
+    block-size: 520px;
+  }
+
+  @include breakpoints.desktop {
+    inline-size: 580px;
+    block-size: 580px;
+  }
+}
+
+.contentContainer {
+  position: relative;
+  z-index: 1;
+}
+
+@include breakpoints.reducedMotion {
+  .backdropContainer {
+    transition: none;
+  }
+}

@@ -4,59 +4,298 @@
 .ribbonContainer {
   box-sizing: border-box;
   inline-size: 100%;
-  max-inline-size: var(--page-container-max-width, 1280px);
+  max-inline-size: 1040px;
   margin-inline: auto;
-  margin-block-start: var(--spacing-small, 12px);
-  margin-block-end: var(--spacing-large, 24px);
-  padding-inline: var(--spacing-medium, 16px);
+  margin-block-start: 0;
+  margin-block-end: 10px;
+  padding-inline: var(--spacing-medium-px, 16px);
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-small, 12px);
+  gap: var(--spacing-small-px, 12px);
 }
 
-.headerPlaque {
+// Integrated Single-Row Prayer Horizon Strip
+.horizonBar {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 56px;
+  padding-inline: 14px;
+  padding-block: 8px;
+  background-color: var(--hero-strip-bg);
+  border: 1px solid var(--hero-strip-border);
+  border-radius: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'location toggle'
+    'prayers prayers';
+  align-items: center;
+  row-gap: 8px;
+  column-gap: 8px;
+  transition: background-color var(--transition-regular) ease,
+    border-color var(--transition-regular) ease;
+
+  @include breakpoints.desktop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-inline: 14px;
+    padding-block: 6px;
+  }
+}
+
+.locationTrigger {
+  grid-area: location;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  max-inline-size: 100%;
+  padding-inline: 8px;
+  padding-block: 4px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--hero-ink-primary);
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color var(--transition-fast) ease, background-color var(--transition-fast) ease,
+    color var(--transition-fast) ease;
+
+  @include breakpoints.tablet {
+    min-block-size: 40px;
+    min-inline-size: 40px;
+  }
+
+  @include breakpoints.desktop {
+    max-inline-size: 185px;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--hero-card-bg);
+      border-color: var(--hero-strip-border);
+    }
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-outline);
+    outline-offset: 2px;
+  }
+}
+
+.locationPinIcon {
+  flex-shrink: 0;
+  color: var(--hero-accent-gold);
+}
+
+.locationMeta {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  gap: 1px;
+}
+
+.locationName {
+  font-size: 0.84rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--hero-ink-primary);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.locationMethod {
+  font-size: 0.68rem;
+  font-weight: var(--font-weight-medium);
+  color: var(--hero-ink-secondary);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.horizonPrayers {
+  grid-area: prayers;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--hero-strip-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 12px;
+  min-inline-size: 0;
+
+  @include breakpoints.desktop {
+    flex: 1 1 auto;
+    padding-block-start: 0;
+    border-block-start: 0;
+    gap: 6px 12px;
+  }
+}
+
+.horizonItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-inline: 6px;
+  padding-block: 4px;
+  border-radius: var(--border-radius-pill, 999px);
+  font-size: 0.79rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  transition: background-color var(--transition-fast) ease, color var(--transition-fast) ease;
+}
+
+.horizonName {
+  color: var(--hero-ink-secondary);
+  font-weight: var(--font-weight-medium);
+}
+
+.horizonTime {
+  color: var(--hero-ink-primary);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.horizonDot {
+  opacity: 0.72;
+}
+
+.horizonCountdown {
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.horizonItemPassed {
+  .horizonTime {
+    color: var(--hero-ink-secondary);
+    font-weight: var(--font-weight-medium);
+  }
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.horizonItemCurrent {
+  background-color: var(--hero-card-bg);
+  border: 1px solid var(--hero-card-border-outer);
+  padding-inline: 10px;
+}
+
+.horizonItemNext {
+  background-color: var(--hero-primary-bg);
+  color: var(--hero-primary-fg);
+  padding-inline: 13px;
+  padding-block: 6px;
+  box-shadow: var(--shadow-small);
+
+  .horizonName,
+  .horizonTime,
+  .horizonDot,
+  .horizonCountdown {
+    color: var(--hero-primary-fg);
+  }
+}
+
+.allTimesTrigger {
+  grid-area: toggle;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding-inline: 10px;
+  padding-block: 6px;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--hero-ink-secondary);
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color var(--transition-fast) ease, background-color var(--transition-fast) ease,
+    color var(--transition-fast) ease;
+
+  @include breakpoints.tablet {
+    min-block-size: 40px;
+    min-inline-size: 40px;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--hero-strip-border);
+      background-color: var(--hero-card-bg);
+      color: var(--hero-ink-primary);
+    }
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-outline);
+    outline-offset: 2px;
+  }
+}
+
+.chevronIcon,
+.chevronRotated {
+  flex-shrink: 0;
+  transition: transform var(--transition-fast) ease;
+}
+
+.chevronRotated {
+  transform: rotate(180deg);
+}
+
+// Expandable Sanctuary Panel
+.sanctuaryPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-small-px, 12px);
+  padding: var(--spacing-medium-px, 16px);
+  border-radius: 14px;
+  background-color: var(--hero-card-bg);
+  border: 1px solid var(--hero-strip-border);
+  box-shadow: var(--shadow-card);
+  animation: fadeIn 0.2s ease;
+}
+
+.panelMetaRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--spacing-medium, 16px);
-  padding-inline: var(--spacing-large, 24px);
-  padding-block: var(--spacing-small, 12px);
-  background: var(--color-surface-floating);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--border-radius-rounded, 16px);
-  box-shadow: var(--shadow-card);
-  position: relative;
-  overflow: hidden;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline: 0;
-    block-size: 2px;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      var(--color-accent-gold-rich) 50%,
-      transparent 100%
-    );
-    opacity: 0.85;
-  }
-
-  @include breakpoints.smallerThanTablet {
-    flex-direction: column;
-    align-items: stretch;
-    padding-inline: var(--spacing-medium, 16px);
-    gap: var(--spacing-xsmall, 10px);
-  }
+  flex-wrap: wrap;
+  gap: var(--spacing-small-px, 12px);
+  padding-block-end: var(--spacing-small-px, 12px);
+  border-block-end: 1px solid var(--hero-card-border-inner);
 }
 
 .dateBlock {
   display: flex;
   align-items: center;
-  gap: var(--spacing-small, 10px);
+  gap: 10px;
   flex-shrink: 0;
 }
 
@@ -64,12 +303,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 36px;
-  block-size: 36px;
-  border-radius: 50%;
-  background: var(--color-accent-gold-subtle);
-  color: var(--color-accent-gold);
-  border: 1px solid var(--color-border-subtle);
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: var(--border-radius-circle);
+  background-color: var(--hero-strip-bg);
+  color: var(--hero-accent-gold);
+  border: 1px solid var(--hero-strip-border);
   flex-shrink: 0;
 }
 
@@ -81,238 +320,53 @@
 
 .hijriDate {
   font-family: var(--font-family-display);
-  font-size: var(--font-size-small-px, 14px);
-  font-weight: 600;
-  color: var(--color-text-default-new);
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--hero-ink-primary);
   letter-spacing: 0.02em;
-}
-
-.gregorianDate {
-  font-size: var(--font-size-xsmall-px, 12px);
-  color: var(--color-text-faded-new);
-}
-
-.centerBlock {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  min-inline-size: 0;
-
-  @include breakpoints.smallerThanTablet {
-    align-items: flex-start;
-  }
-}
-
-.titleBlock {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  @include breakpoints.smallerThanTablet {
-    display: none;
-  }
-}
-
-.sanctuaryHeading {
-  font-family: var(--font-family-display);
-  font-size: var(--font-size-medium-px, 15px);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-accent-gold);
-  margin: 0;
 
   &:dir(rtl),
   [dir='rtl'] & {
     font-family: inherit;
     letter-spacing: normal;
-    text-transform: none;
   }
 }
 
-.locationTrigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-block-size: 40px;
-  padding-inline: 12px;
-  padding-block: 6px;
-  max-inline-size: 100%;
-  border-radius: var(--border-radius-pill, 999px);
-  border: 1px solid var(--color-border-subtle);
-  background: var(--color-background-default);
-  color: var(--color-text-default-new);
-  font-size: var(--font-size-xsmall-px, 12.5px);
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
-
-  &:hover {
-    border-color: var(--color-accent-gold);
-    background: var(--color-accent-gold-subtle);
-    color: var(--color-accent-gold);
-  }
-
-  &:focus-visible {
-    outline: var(--focus-ring-outline);
-    outline-offset: 2px;
-  }
-
-  @include breakpoints.smallerThanTablet {
-    min-block-size: 44px;
-    inline-size: 100%;
-    justify-content: space-between;
-  }
-}
-
-.locationPinIcon {
-  flex-shrink: 0;
-  color: var(--color-accent-gold);
-}
-
-.locationName {
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.locationSeparator {
-  opacity: 0.55;
-}
-
-.locationMethod {
-  color: var(--color-text-faded-new);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.chevronIcon,
-.chevronRotated {
-  flex-shrink: 0;
-  transition: transform 0.2s ease;
-}
-
-.chevronRotated {
-  transform: rotate(180deg);
-}
-
-.countdownBadge {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xsmall, 8px);
-  flex-shrink: 0;
-
-  @include breakpoints.smallerThanTablet {
-    justify-content: space-between;
-    border-block-start: 1px dashed var(--color-border-subtle);
-    padding-block-start: 8px;
-  }
-}
-
-.countdownLabel {
-  font-size: var(--font-size-small-px, 13px);
-  color: var(--color-text-faded-new);
-
-  strong {
-    color: var(--color-accent-gold);
-    font-weight: 700;
-  }
-}
-
-.countdownTimer {
-  font-size: var(--font-size-xsmall-px, 12.5px);
-  font-weight: 700;
-  padding-inline: 10px;
-  padding-block: 4px;
-  background: var(--color-accent-gold-subtle);
-  color: var(--color-accent-gold);
-  border-radius: var(--border-radius-pill, 999px);
-  border: 1px solid var(--color-border-subtle);
-  font-variant-numeric: tabular-nums;
-}
-
-// Secondary Astronomical Strip (Sunrise + Expandable All Times)
-.secondaryStrip {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xsmall, 8px);
-}
-
-.secondaryStripRow {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: var(--spacing-small, 12px);
+.gregorianDate {
+  font-size: 0.75rem;
+  color: var(--hero-ink-secondary);
 }
 
 .sunriseSummary {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-block-size: 40px;
+  min-block-size: 36px;
   padding-inline: 14px;
   border-radius: var(--border-radius-pill, 999px);
-  background: var(--color-surface-floating);
-  border: 1px solid var(--color-border-subtle);
-  font-size: var(--font-size-xsmall-px, 12.5px);
+  background-color: var(--hero-strip-bg);
+  border: 1px solid var(--hero-strip-border);
+  font-size: 0.78rem;
 }
 
 .sunriseSummaryLabel {
-  color: var(--color-text-faded-new);
-  font-weight: 600;
+  color: var(--hero-ink-secondary);
+  font-weight: var(--font-weight-semibold);
 }
 
 .sunriseSummaryTime {
-  color: var(--color-text-default-new);
-  font-weight: 700;
+  color: var(--hero-ink-primary);
+  font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
 }
 
-.allTimesTrigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-block-size: 40px;
-  padding-inline: 14px;
-  border-radius: var(--border-radius-pill, 999px);
-  background: transparent;
-  color: var(--color-text-default-new);
-  border: 1px solid var(--color-border-subtle);
-  font-size: var(--font-size-xsmall-px, 12.5px);
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
-
-  &:hover {
-    border-color: var(--color-accent-gold);
-    background: var(--color-accent-gold-subtle);
-    color: var(--color-accent-gold);
-  }
-
-  &:focus-visible {
-    outline: var(--focus-ring-outline);
-    outline-offset: 2px;
-  }
-
-  @include breakpoints.smallerThanTablet {
-    min-block-size: 44px;
-  }
-}
-
-.allTimesPanel {
+.milestonesGrid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--spacing-xsmall, 8px);
-  padding: var(--spacing-small, 10px);
-  border-radius: var(--border-radius-rounded, 14px);
-  background: var(--color-surface-floating);
-  border: 1px solid var(--color-border-subtle);
-  animation: fadeIn 0.2s ease;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 
-  @include breakpoints.smallerThanTablet {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  @include breakpoints.tablet {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -321,50 +375,49 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding-block: 6px;
-  padding-inline: 8px;
-  border-radius: var(--border-radius-default, 10px);
-  background: var(--color-background-default);
-  border: 1px solid var(--color-border-subtle);
+  padding-block: 8px;
+  padding-inline: 10px;
+  border-radius: 10px;
+  background-color: var(--hero-strip-bg);
+  border: 1px solid var(--hero-strip-border);
 }
 
 .secondaryTimeLabel {
-  font-size: var(--font-size-xsmall-px, 12px);
-  color: var(--color-text-faded-new);
-  font-weight: 600;
+  font-size: 0.75rem;
+  color: var(--hero-ink-secondary);
+  font-weight: var(--font-weight-semibold);
 }
 
 .secondaryTimeValue {
-  font-size: var(--font-size-small-px, 13.5px);
-  color: var(--color-text-default-new);
-  font-weight: 700;
+  font-size: 0.84rem;
+  color: var(--hero-ink-primary);
+  font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
 }
 
-// 5-Arch Islamic Prayer Grid
+// 5-Arch Islamic Prayer Grid inside Expanded Panel
 .archGrid {
   box-sizing: border-box;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--spacing-medium, 16px);
-  inline-size: 100%;
-  align-items: stretch;
-  padding-block-start: var(--spacing-small, 10px);
-  padding-block-end: var(--spacing-medium, 14px);
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  gap: 12px;
+  padding-block-start: 12px;
+  padding-block-end: 8px;
+  scrollbar-width: none;
 
-  @include breakpoints.smallerThanDesktop {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    gap: var(--spacing-small, 12px);
-    padding-inline: var(--spacing-medium, 16px);
-    padding-block-start: var(--spacing-medium, 16px);
-    scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 
-    &::-webkit-scrollbar {
-      display: none;
-    }
+  @include breakpoints.desktop {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    overflow-x: visible;
+    gap: 12px;
+    inline-size: 100%;
+    align-items: stretch;
   }
 }
 
@@ -376,88 +429,99 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-block-size: 400px;
+  min-block-size: 360px;
   inline-size: 100%;
-  min-inline-size: 200px;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+  min-inline-size: 176px;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
   scroll-snap-align: center;
 
-  @include breakpoints.tablet {
+  @include breakpoints.desktop {
+    min-inline-size: 0;
+
     &.staggered {
-      transform: translateY(-10px);
+      transform: translateY(-6px);
     }
   }
 
-  &:hover {
-    transform: translateY(-6px) scale(1.01);
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-4px);
 
-    @include breakpoints.tablet {
-      &.staggered {
-        transform: translateY(-16px) scale(1.01);
+      @include breakpoints.desktop {
+        &.staggered {
+          transform: translateY(-10px);
+        }
       }
-    }
 
-    .archStroke {
-      stroke: var(--color-accent-gold-rich);
-      stroke-width: 2px;
-    }
+      .archStroke {
+        stroke: var(--hero-card-border-outer);
+        stroke-width: 2px;
+      }
 
-    .archMiddleBody {
-      border-inline-color: var(--color-accent-gold-rich);
-    }
+      .archMiddleBody {
+        border-inline-color: var(--hero-card-border-outer);
+      }
 
-    .goldMedallion {
-      transform: scale(1.04);
-      border-color: var(--color-accent-gold-rich);
-      box-shadow: 0 0 0 3px var(--color-accent-gold-subtle);
+      .goldMedallion {
+        border-color: var(--hero-card-border-outer);
+      }
     }
   }
 
   &.isPassedPrayer {
-    opacity: 0.72;
+    .topEmblem,
+    .archStroke,
+    .archMiddleBody {
+      opacity: 0.7;
+    }
+
+    .medallionTime {
+      color: var(--hero-ink-secondary);
+    }
 
     &:hover,
     &:focus-within {
-      opacity: 0.96;
+      .topEmblem,
+      .archStroke,
+      .archMiddleBody {
+        opacity: 1;
+      }
     }
   }
 
   &.isCurrentPrayer {
     .archStroke {
-      stroke: var(--color-accent-emerald);
+      stroke: var(--hero-primary-bg);
       stroke-width: 2px;
     }
 
     .archMiddleBody {
-      border-inline-color: var(--color-accent-emerald);
+      border-inline-color: var(--hero-primary-bg);
     }
 
     .goldMedallion {
-      border-color: var(--color-accent-emerald);
-      box-shadow: 0 0 0 3px var(--color-accent-emerald-subtle);
-      background: var(--color-background-elevated);
+      border-color: var(--hero-primary-bg);
+      background-color: var(--hero-card-bg);
     }
   }
 
   &.isNextPrayer {
     .archStroke {
-      stroke: var(--color-accent-gold-rich);
+      stroke: var(--hero-accent-gold);
       stroke-width: 2px;
     }
 
     .archMiddleBody {
-      border-inline-color: var(--color-accent-gold-rich);
+      border-inline-color: var(--hero-accent-gold);
     }
 
     .goldMedallion {
-      border-color: var(--color-accent-gold-rich);
-      box-shadow: 0 0 0 3px var(--color-accent-gold-subtle);
-      background: var(--color-background-elevated);
+      border-color: var(--hero-accent-gold);
+      background-color: var(--hero-card-bg);
     }
   }
 }
 
-// 3-Part Non-Distorting Islamic Multi-foil Arch Frame
 .archFrame {
   position: absolute;
   inset: 0;
@@ -465,7 +529,6 @@
   flex-direction: column;
   z-index: 0;
   pointer-events: none;
-  filter: drop-shadow(0 8px 20px var(--color-sanctuary-shadow));
 }
 
 .archCapSvg {
@@ -476,15 +539,15 @@
 }
 
 .archFill {
-  fill: var(--color-surface-card);
-  transition: fill 0.25s ease;
+  fill: var(--hero-canvas-bg);
+  transition: fill 0.2s ease;
 }
 
 .archStroke {
   fill: none;
-  stroke: var(--color-border-subtle);
+  stroke: var(--hero-strip-border);
   stroke-width: 1.5px;
-  transition: stroke 0.25s ease;
+  transition: stroke 0.2s ease;
 }
 
 .archMiddleBody {
@@ -492,10 +555,10 @@
   inline-size: 90%;
   margin-inline: auto;
   margin-block: -1px;
-  background: var(--color-surface-card);
-  border-inline: 1.5px solid var(--color-border-subtle);
+  background-color: var(--hero-canvas-bg);
+  border-inline: 1.5px solid var(--hero-strip-border);
   box-sizing: border-box;
-  transition: border-color 0.25s ease;
+  transition: border-color 0.2s ease;
 }
 
 .archContent {
@@ -506,9 +569,9 @@
   align-items: center;
   justify-content: space-between;
   text-align: center;
-  padding-block-start: 40px;
-  padding-block-end: 34px;
-  padding-inline: 18px;
+  padding-block-start: 34px;
+  padding-block-end: 28px;
+  padding-inline: 14px;
   inline-size: 100%;
   flex: 1;
   box-sizing: border-box;
@@ -518,7 +581,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-accent-gold);
+  color: var(--hero-accent-gold);
   margin-block-end: 4px;
 }
 
@@ -532,10 +595,10 @@
 
 .archTitle {
   font-family: var(--font-family-display);
-  font-size: var(--font-size-medium-px, 16px);
-  font-weight: 800;
-  color: var(--color-text-default-new);
-  letter-spacing: 0.06em;
+  font-size: 0.95rem;
+  font-weight: var(--font-weight-bold);
+  color: var(--hero-ink-primary);
+  letter-spacing: 0.05em;
   line-height: 1.15;
   margin: 0;
   overflow-wrap: break-word;
@@ -548,53 +611,52 @@
 }
 
 .archSub {
-  font-size: var(--font-size-xsmall-px, 12px);
-  font-weight: 700;
-  color: var(--color-accent-gold);
+  font-size: 0.7rem;
+  font-weight: var(--font-weight-bold);
+  color: var(--hero-accent-gold);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .archArabic {
   font-family: var(--font-family-arabic, 'Amiri', serif);
-  font-size: 14px;
-  color: var(--color-text-faded-new);
+  font-size: 0.85rem;
+  color: var(--hero-ink-secondary);
 }
 
 .medallionWrapper {
   position: relative;
-  margin-block: 10px;
+  margin-block: 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
 .goldMedallion {
-  inline-size: 92px;
-  block-size: 92px;
-  border-radius: 50%;
-  border: 1.5px solid var(--color-border-subtle);
-  background: var(--color-background-default);
+  inline-size: 82px;
+  block-size: 82px;
+  border-radius: var(--border-radius-circle);
+  border: 1.5px solid var(--hero-strip-border);
+  background-color: var(--hero-card-bg);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  box-shadow: var(--shadow-small);
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: border-color 0.2s ease;
 }
 
 .medallionSparkle {
-  font-size: 12px;
-  color: var(--color-accent-gold);
+  font-size: 11px;
+  color: var(--hero-accent-gold);
   line-height: 1;
 }
 
 .medallionTime {
   font-family: var(--font-family-display);
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--color-text-primary);
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-bold);
+  color: var(--hero-ink-primary);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
 }
@@ -606,31 +668,25 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: var(--font-size-xsmall-px, 12px);
-  font-weight: 800;
+  font-size: 0.7rem;
+  font-weight: var(--font-weight-bold);
   padding-inline: 10px;
   padding-block: 2px;
   border-radius: var(--border-radius-pill, 999px);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   white-space: nowrap;
-  border: 1px solid var(--color-background-elevated);
+  border: 1px solid var(--hero-card-bg);
 }
 
 .nextPillBadge {
-  background: var(--color-accent-gold);
-  color: var(--color-on-primary);
-  box-shadow: var(--color-glow-gold);
-
-  @include theme.dark {
-    background: var(--color-accent-gold-rich);
-    color: var(--color-on-primary);
-  }
+  background-color: var(--hero-primary-bg);
+  color: var(--hero-primary-fg);
 }
 
 .currentPillBadge {
-  background: var(--color-accent-emerald);
-  color: var(--color-on-primary);
+  background-color: var(--hero-accent-gold);
+  color: var(--hero-primary-fg);
 }
 
 .nextPillIcon {
@@ -642,24 +698,24 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  min-block-size: 72px;
+  gap: 6px;
+  min-block-size: 68px;
   justify-content: flex-end;
   inline-size: 100%;
 }
 
 .archDesc {
-  font-size: var(--font-size-xsmall-px, 12px);
-  color: var(--color-text-secondary);
+  font-size: 0.72rem;
+  color: var(--hero-ink-secondary);
   line-height: 1.4;
-  max-inline-size: 175px;
+  max-inline-size: 160px;
   margin: 0;
 }
 
 .sunriseMeta {
-  font-size: var(--font-size-xsmall-px, 12px);
-  font-weight: 600;
-  color: var(--color-accent-gold);
+  font-size: 0.72rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--hero-accent-gold);
   font-variant-numeric: tabular-nums;
 }
 
@@ -668,22 +724,22 @@
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  max-inline-size: 180px;
-  animation: fadeIn 0.25s ease;
+  max-inline-size: 164px;
+  animation: fadeIn 0.2s ease;
 }
 
 .virtueText {
-  font-size: var(--font-size-xsmall-px, 12px);
+  font-size: 0.72rem;
   font-style: italic;
   line-height: 1.4;
-  color: var(--color-accent-gold);
+  color: var(--hero-accent-gold);
   margin: 0;
 }
 
 .virtueSource {
-  font-size: var(--font-size-xsmall-px, 12px);
-  font-weight: 700;
-  color: var(--color-text-faded-new);
+  font-size: 0.72rem;
+  font-weight: var(--font-weight-bold);
+  color: var(--hero-ink-secondary);
 }
 
 .virtueTrigger {
@@ -691,143 +747,159 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  font-size: var(--font-size-xsmall-px, 12px);
-  font-weight: 600;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-semibold);
   padding-inline: 12px;
   padding-block: 6px;
-  min-block-size: 40px;
+  min-block-size: 44px;
   min-inline-size: 64px;
   border-radius: var(--border-radius-pill, 999px);
   background: transparent;
-  color: var(--color-text-default-new);
-  border: 1px solid var(--color-border-subtle);
+  color: var(--hero-ink-primary);
+  border: 1px solid var(--hero-strip-border);
   cursor: pointer;
   transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 
-  &:hover {
-    color: var(--color-accent-gold);
-    border-color: var(--color-accent-gold);
-    background: var(--color-accent-gold-subtle);
+  @include breakpoints.tablet {
+    min-block-size: 40px;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--hero-accent-gold);
+      border-color: var(--hero-accent-gold);
+      background-color: var(--hero-strip-bg);
+    }
   }
 
   &:focus-visible {
     outline: var(--focus-ring-outline);
     outline-offset: 2px;
   }
-
-  @include breakpoints.smallerThanTablet {
-    min-block-size: 44px;
-  }
 }
 
-// Mobile Quick-Jump Indicators (<1024px)
+// Mobile Quick-Jump Indicators (<1024px) inside Expanded Panel
 .mobileNav {
-  display: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
 
-  @include breakpoints.smallerThanDesktop {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 6px;
+  @include breakpoints.desktop {
+    display: none;
   }
 }
 
 .mobileJumpPill {
-  min-block-size: 40px;
+  min-block-size: 44px;
   padding-inline: 12px;
   border-radius: var(--border-radius-pill, 999px);
-  border: 1px solid var(--color-border-subtle);
-  background: var(--color-surface-floating);
-  color: var(--color-text-default-new);
-  font-size: var(--font-size-xsmall-px, 12px);
-  font-weight: 600;
+  border: 1px solid var(--hero-strip-border);
+  background-color: var(--hero-strip-bg);
+  color: var(--hero-ink-primary);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
+
+  @include breakpoints.tablet {
+    min-block-size: 40px;
+  }
 
   &:focus-visible {
     outline: var(--focus-ring-outline);
     outline-offset: 2px;
   }
-
-  @include breakpoints.smallerThanTablet {
-    min-block-size: 44px;
-  }
 }
 
 .mobileJumpCurrent {
-  border-color: var(--color-accent-emerald);
-  background: var(--color-accent-emerald-subtle);
-  color: var(--color-accent-emerald);
+  border-color: var(--hero-primary-bg);
+  color: var(--hero-primary-bg);
 }
 
 .mobileJumpNext {
-  border-color: var(--color-accent-gold-rich);
-  background: var(--color-accent-gold-subtle);
-  color: var(--color-accent-gold);
+  border-color: var(--hero-accent-gold);
+  color: var(--hero-accent-gold);
 }
 
-// Height-Matched CLS Skeleton
-.skeletonHeader {
-  min-block-size: 74px;
+// Height-Matched CLS Skeleton for Compact Prayer Horizon Strip
+.skeletonHorizonBar {
+  min-block-size: 108px;
+
+  @include breakpoints.desktop {
+    min-block-size: 56px;
+  }
 }
 
-.skeletonCircle {
-  inline-size: 36px;
-  block-size: 36px;
-  border-radius: 50%;
+.skeletonLocationChip {
+  grid-area: location;
+  inline-size: 112px;
+  block-size: 32px;
+  border-radius: 10px;
 }
 
-.skeletonDateLine {
-  inline-size: 132px;
-  block-size: 16px;
+.skeletonPrayersRow {
+  grid-area: prayers;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  flex: 1 1 auto;
 }
 
-.skeletonSubLine {
-  inline-size: 96px;
-  block-size: 12px;
-}
-
-.skeletonTitleLine {
-  inline-size: 180px;
-  block-size: 16px;
-}
-
-.skeletonLocationPill {
-  inline-size: 210px;
-  block-size: 36px;
+.skeletonPrayerSlot {
+  inline-size: 74px;
+  block-size: 24px;
   border-radius: var(--border-radius-pill, 999px);
 }
 
-.skeletonCountdownPill {
-  inline-size: 150px;
+.skeletonNextPill {
+  inline-size: 164px;
   block-size: 32px;
   border-radius: var(--border-radius-pill, 999px);
 }
 
-.skeletonStripPill {
-  inline-size: 240px;
-  block-size: 40px;
-  margin-inline: auto;
-  border-radius: var(--border-radius-pill, 999px);
-}
-
-.skeletonArchCard {
-  pointer-events: none;
-}
-
-.skeletonArchBody {
-  inline-size: 100%;
-  block-size: 400px;
-  border-radius: var(--border-radius-rounded, 24px);
+.skeletonToggleChip {
+  grid-area: toggle;
+  justify-self: end;
+  inline-size: 86px;
+  block-size: 32px;
+  border-radius: 10px;
 }
 
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(3px);
+    transform: translateY(-4px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@include breakpoints.reducedMotion {
+  .horizonBar,
+  .locationTrigger,
+  .horizonItem,
+  .allTimesTrigger,
+  .chevronIcon,
+  .chevronRotated,
+  .archCardWrapper,
+  .archFill,
+  .archStroke,
+  .archMiddleBody,
+  .goldMedallion,
+  .virtueTrigger {
+    transition: none;
+  }
+
+  .sanctuaryPanel,
+  .virtueBox {
+    animation: none;
   }
 }

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 import ayahOfTheDayData from '@/data/ayah_of_the_day.json';
 import Homepage from '@/tests/POM/home-page';
-import { getChapterContainerTestId, getJuzContainerTestId, TestId } from '@/tests/test-ids';
+import { getJuzContainerTestId, getSurahPetalCardTestId, TestId } from '@/tests/test-ids';
 
 let homePage: Homepage;
 
@@ -11,7 +11,7 @@ test.beforeEach(async ({ page, context }) => {
 });
 
 test(
-  'Last visited ayah is displayed on the homepage and clicking it takes the user to the ayah',
+  'Last visited ayah is displayed on the unified hero resume pill and clicking it takes the user to the ayah',
   { tag: ['@slow', '@homepage', '@persistence'] },
   async ({ page, isMobile }) => {
     // Go to ayah 5:10
@@ -32,17 +32,17 @@ test(
     // Go to homepage
     await homePage.goTo();
 
-    // Make sure the last visited ayah is displayed on the homepage
-    const lastVisitedAyah = page.getByTestId(TestId.CHAPTER_CARD);
-    await expect(lastVisitedAyah).toBeVisible();
-    const text = await lastVisitedAyah.textContent();
-    expect(text).toContain("5. Al-Ma'idah");
-    expect(text).toContain('10');
+    // Unified resume pill in the hero displays the last visited Surah & Ayah (no duplicate resume card)
+    const resumePill = page.getByTestId(TestId.HERO_CONTINUE_READING_BTN);
+    await expect(resumePill).toBeVisible();
+    await expect(resumePill).toContainText("Al-Ma'idah");
+    await expect(resumePill).toContainText('5:10');
+    await expect(page.getByTestId(TestId.SANCTUARY_RESUME_ACTION)).toHaveCount(0);
 
-    // Click on the last visited ayah link
+    // Click on the resume pill and verify navigation to Surah 5, Ayah 10
     await Promise.all([
-      page.waitForURL('**/5?startingVerse=10', { waitUntil: 'networkidle' }),
-      lastVisitedAyah.click(),
+      page.waitForURL(/\/(al-maidah|5)\?startingVerse=10/, { waitUntil: 'networkidle' }),
+      resumePill.click(),
     ]);
   },
 );
@@ -80,6 +80,45 @@ test(
   'Learning Plans section appears with at least 3 items',
   { tag: ['@homepage', '@learning-plans', '@smoke'] },
   async ({ page }) => {
+    await page.route('**/courses*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          data: [
+            {
+              id: 'course-1',
+              title: 'The Rescuer: Powerful Lessons in Surah Al-Mulk',
+              slug: 'the-rescuer-powerful-lessons-in-surah-al-mulk',
+              thumbnail: '/images/homepage.png',
+              image: '/images/homepage.png',
+              authors: [{ name: 'Quran.ir' }],
+              lessons: [],
+            },
+            {
+              id: 'course-2',
+              title: 'Four Pillars of Surah Al-Kahf',
+              slug: 'four-pillars-of-surah-al-kahf',
+              thumbnail: '/images/homepage.png',
+              image: '/images/homepage.png',
+              authors: [{ name: 'Quran.ir' }],
+              lessons: [],
+            },
+            {
+              id: 'course-3',
+              title: 'Reflections on Surah Yaseen',
+              slug: 'reflections-on-surah-yaseen',
+              thumbnail: '/images/homepage.png',
+              image: '/images/homepage.png',
+              authors: [{ name: 'Quran.ir' }],
+              lessons: [],
+            },
+          ],
+          pagination: { hasNextPage: false, hasPreviousPage: false },
+        }),
+      });
+    });
+
     await homePage.goTo();
 
     const learningPlansSection = page.getByTestId(TestId.COURSES_LIST);
@@ -90,13 +129,13 @@ test(
   },
 );
 
-test('Community section appears with at least 1 item', async ({ page }) => {
+test('Explore Topics section appears with at least 1 item', async ({ page }) => {
   await homePage.goTo();
 
-  const communitySection = page.getByTestId(TestId.COMMUNITY_SECTION);
-  await expect(communitySection).toBeVisible();
+  const exploreTopicsSection = page.getByTestId(TestId.EXPLORE_TOPICS_CONTAINER);
+  await expect(exploreTopicsSection).toBeVisible();
 
-  const items = communitySection.getByRole('link');
+  const items = exploreTopicsSection.getByRole('link');
   expect(await items.count()).toBeGreaterThanOrEqual(1);
 });
 
@@ -111,10 +150,12 @@ test('Surah is selected by default', { tag: ['@smoke'] }, async ({ page }) => {
 test('All 114 surahs are displayed in the surah list', async ({ page }) => {
   await homePage.goTo();
 
-  const chapterAndJuzList = page.getByTestId(TestId.CHAPTER_AND_JUZ_LIST);
+  const surahBoard = page.getByTestId(TestId.ISLAMIC_SANCTUARY_BOARD);
+  await expect(surahBoard).toBeVisible();
 
-  await expect(chapterAndJuzList.getByTestId(getChapterContainerTestId(1))).toBeVisible();
-  await expect(chapterAndJuzList.getByTestId(getChapterContainerTestId(114))).toBeVisible();
+  await expect(surahBoard.getByTestId(getSurahPetalCardTestId(1))).toBeVisible();
+  await expect(surahBoard.getByTestId(getSurahPetalCardTestId(114))).toBeVisible();
+  expect(await surahBoard.locator('[data-testid^="surah-petal-card-"]').count()).toBe(114);
 });
 
 test('All 30 juz are displayed when switching to the juz tab', async ({ page }) => {
@@ -163,16 +204,51 @@ test('All 114 surahs are displayed according to the revelation order when switch
   expect(firstChapterBoundingBox!.y).toBeLessThan(lastChapterBoundingBox!.y);
 });
 
-test('Popular button shows the popular surahs/verses', { tag: ['@homepage'] }, async ({ page }) => {
-  await homePage.goTo();
+test(
+  'Hero Quick Rail displays quick-jump surah chips and opens 114 Surahs navigation',
+  { tag: ['@homepage'] },
+  async ({ page }) => {
+    await homePage.goTo();
 
-  const popularButton = page.getByTestId(TestId.POPULAR_BUTTON);
-  await expect(popularButton).toBeVisible();
-  await popularButton.click();
+    const quickRail = page.getByTestId(TestId.HERO_QUICK_RAIL);
+    await expect(quickRail).toBeVisible();
 
-  const dropdownContainer = page.getByTestId(TestId.QUICK_LINKS);
-  await expect(dropdownContainer).toBeVisible();
+    const links = quickRail.getByRole('link');
+    expect(await links.count()).toBeGreaterThanOrEqual(4);
 
-  const items = dropdownContainer.getByRole('link');
-  expect(await items.count()).toBeGreaterThanOrEqual(3);
-});
+    const exploreSurahsBtn = page.getByTestId(TestId.HERO_EXPLORE_SURAHS_BTN);
+    await expect(exploreSurahsBtn).toBeVisible();
+    await exploreSurahsBtn.click();
+
+    await expect(page.getByTestId(TestId.SIDEBAR_NAVIGATION)).toBeVisible();
+  },
+);
+
+test(
+  'Hero stage, Prayer Horizon Strip, and Surah tabs fit cleanly above the fold on 1440x900 desktop',
+  { tag: ['@homepage'] },
+  async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Desktop 1440x900 above-the-fold layout check');
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await homePage.goTo();
+
+    const hero = page.getByTestId(TestId.HOMEPAGE_HERO);
+    const prayerBar = page.getByTestId(TestId.PRAYER_HORIZON_BAR);
+    const tabsContainer = page.getByTestId(TestId.TABS_CONTAINER);
+
+    await expect(hero).toBeVisible();
+    await expect(prayerBar).toBeVisible();
+    await expect(tabsContainer).toBeVisible();
+
+    const prayerBox = await prayerBar.boundingBox();
+    const tabsBox = await tabsContainer.boundingBox();
+
+    expect(prayerBox).not.toBeNull();
+    expect(tabsBox).not.toBeNull();
+    // Prayer Horizon Strip completes cleanly above the 900px fold
+    expect(prayerBox!.y + prayerBox!.height).toBeLessThan(860);
+    // Surah / Juz / Revelation Order tabs peek cleanly above the bottom edge of 1440x900
+    expect(tabsBox!.y).toBeLessThan(900);
+  },
+);

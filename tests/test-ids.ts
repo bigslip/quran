@@ -145,8 +145,18 @@ export enum TestId {
   STUDY_MODE_RETRY_BUTTON = 'study-mode-retry-button',
   STUDY_MODE_VERSE_TEXT = 'study-mode-verse-text',
 
+  // Homepage Hero Quick Rail & Sanctuary Board Test IDs
+  HOMEPAGE_HERO = 'homepage-hero',
+  HERO_QUICK_RAIL = 'hero-quick-rail',
+  HERO_CONTINUE_READING_BTN = 'hero-continue-reading-btn',
+  HERO_EXPLORE_SURAHS_BTN = 'hero-explore-surahs-btn',
+  SANCTUARY_RESUME_ACTION = 'sanctuary-resume-action',
+  ISLAMIC_SANCTUARY_BOARD = 'islamic-sanctuary-board',
+
   // Prayer Times Ribbon & Location Modal Test IDs
   SPIRITUAL_PRAYER_RIBBON = 'spiritual-prayer-ribbon',
+  PRAYER_HORIZON_BAR = 'prayer-horizon-bar',
+  PRAYER_HORIZON_ITEM = 'prayer-horizon-item',
   PRAYER_HIJRI_DATE = 'prayer-hijri-date',
   PRAYER_SECONDARY_DATE = 'prayer-secondary-date',
   PRAYER_LOCATION_TRIGGER = 'prayer-location-trigger',
@@ -209,3 +219,10 @@ export const getPrayerMethodOptionTestId = (methodId: string): string =>
 
 export const getPrayerMilestoneTestId = (milestoneKey: string): string =>
   `milestone-${milestoneKey}`;
+
+export const getPrayerTimeTestId = (prayerId: string): string => `prayer-time-${prayerId}`;
+
+export const getSurahPetalCardTestId = (chapterId: number): string =>
+  `surah-petal-card-${chapterId}`;
+
+export const getThemeOptionTestId = (theme: string): string => `theme-option-${theme}`;

@@ -82,18 +82,17 @@ const useMinuteAlignedClock = (isActive: boolean): Date => {
 /**
  * Provides reactive, timezone-aware astronomical prayer times, calendar dates, and GPS detection.
  *
+ * @param {boolean} [enabled] Whether timers and schedule computations should run.
  * @returns {UsePrayerTimesResult} Prayer schedule state, metadata, and location detection controls.
  */
-const usePrayerTimes = (): UsePrayerTimesResult => {
+const usePrayerTimes = (enabled = true): UsePrayerTimesResult => {
   const { lang } = useTranslation();
   const hasMounted = useHasMounted();
+  const isActive = enabled && hasMounted;
   const prayerState = useSelector(selectPrayerTimesState);
-  const now = useMinuteAlignedClock(hasMounted);
+  const now = useMinuteAlignedClock(isActive);
   const geo = usePrayerLocationDetection(lang);
-  const browserTimeZone = useMemo(
-    () => (hasMounted ? getBrowserTimeZone() : undefined),
-    [hasMounted],
-  );
+  const browserTimeZone = useMemo(() => (isActive ? getBrowserTimeZone() : undefined), [isActive]);
   const location = useMemo(
     () => resolveEffectivePrayerLocation(prayerState, browserTimeZone, lang),
     [prayerState, browserTimeZone, lang],
@@ -102,9 +101,9 @@ const usePrayerTimes = (): UsePrayerTimesResult => {
     prayerState.calculationMethod === 'AUTO'
       ? location.defaultMethod
       : prayerState.calculationMethod;
-  const dateKey = hasMounted ? getDateIsoInTimezone(now, location.timeZone) : '';
+  const dateKey = isActive ? getDateIsoInTimezone(now, location.timeZone) : '';
   const dayBundle = useMemo(() => {
-    if (!hasMounted || !dateKey) {
+    if (!isActive || !dateKey) {
       return null;
     }
     return computeDayScheduleBundle(dateKey, {
@@ -116,7 +115,7 @@ const usePrayerTimes = (): UsePrayerTimesResult => {
       asrSchool: prayerState.asrSchool,
     });
   }, [
-    hasMounted,
+    isActive,
     dateKey,
     location.latitude,
     location.longitude,
@@ -149,7 +148,7 @@ const usePrayerTimes = (): UsePrayerTimesResult => {
   );
 
   return {
-    isReady: hasMounted,
+    isReady: isActive,
     resolvedCity: location.resolvedCity,
     locationDisplayName: location.locationDisplayName,
     isAutoDetected: location.isAutoDetected,

@@ -1,7 +1,10 @@
 @use 'src/styles/breakpoints';
 
 .sanctuaryBoard {
+  box-sizing: border-box;
   inline-size: 100%;
+  max-inline-size: 100%;
+  overflow-x: clip;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -35,7 +38,10 @@
 }
 
 .boardBody {
+  box-sizing: border-box;
   inline-size: 100%;
+  max-inline-size: 100%;
+  overflow-x: clip;
   background-color: var(--color-sanctuary-bg, #004b39);
   background-image: url('/images/islamic-tapestry-bg.png');
   background-repeat: repeat;
@@ -120,7 +126,8 @@
   }
 
   @include breakpoints.smallerThanTablet {
-    gap: 16px;
+    gap: 10px;
+    max-inline-size: 100%;
     margin-block-start: -8px;
     contain-intrinsic-size: auto 155px;
   }

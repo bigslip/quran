@@ -1,42 +1,23 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useId, useMemo, useState } from 'react';
 
 import useTranslation from 'next-translate/useTranslation';
 
-import PrayerArchCard from './PrayerArchCard';
-import PrayerHeaderPlaque from './PrayerHeaderPlaque';
+import PrayerHorizonBar from './PrayerHorizonBar';
 import PrayerLocationModal from './PrayerLocationModal';
-import PrayerMobileNav from './PrayerMobileNav';
 import { buildPrayerArchItems, buildSecondaryMilestones } from './prayerRibbonHelpers';
-import PrayerSecondaryStrip from './PrayerSecondaryStrip';
+import PrayerSanctuaryPanel from './PrayerSanctuaryPanel';
 import styles from './SpiritualPrayerRibbon.module.scss';
 import SpiritualPrayerRibbonSkeleton from './SpiritualPrayerRibbonSkeleton';
 
-import usePrayerTimes from '@/hooks/usePrayerTimes';
-import { ObligatoryPrayerKey } from '@/utils/prayer/types';
+import { useSharedPrayerTimes } from '@/contexts/PrayerTimesContext';
 
-const scrollCardIntoCenter = (
-  container: HTMLDivElement | null,
-  element: HTMLDivElement | null,
-): void => {
-  if (!container || !element || container.scrollWidth <= container.clientWidth) {
-    return;
-  }
-  const containerRect = container.getBoundingClientRect();
-  const elementRect = element.getBoundingClientRect();
-  const delta =
-    elementRect.left - containerRect.left - (containerRect.width - elementRect.width) / 2;
-  if (typeof container.scrollBy === 'function') {
-    container.scrollBy({ left: delta, behavior: 'smooth' });
-  }
-};
-
-const SpiritualPrayerRibbon: React.FC = () => {
+const SpiritualPrayerRibbon: React.FC = (): JSX.Element => {
   const { t, lang } = useTranslation('home');
-  const prayerTimes = usePrayerTimes();
+  const panelId = useId();
+  const prayerTimes = useSharedPrayerTimes();
+  const [isExpanded, setIsExpanded] = useState(false);
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
-  const archGridRef = useRef<HTMLDivElement | null>(null);
-  const cardRefs = useRef<Partial<Record<ObligatoryPrayerKey, HTMLDivElement | null>>>({});
-  const hasAutoCenteredRef = useRef(false);
+
   const {
     isReady,
     schedule,
@@ -54,26 +35,15 @@ const SpiritualPrayerRibbon: React.FC = () => {
     [schedule, lang, timeFormat],
   );
 
-  useEffect(() => {
-    if (!isReady || !schedule || hasAutoCenteredRef.current) {
-      return;
-    }
-    hasAutoCenteredRef.current = true;
-    const focusKey = schedule.currentPrayerKey ?? schedule.nextPrayerKey;
-    scrollCardIntoCenter(archGridRef.current, cardRefs.current[focusKey] ?? null);
-  }, [isReady, schedule]);
-
   const handleOpenModal = useCallback(() => setIsLocationModalOpen(true), []);
   const handleCloseModal = useCallback(() => setIsLocationModalOpen(false), []);
-  const handleSelectPrayer = useCallback(
-    (prayerId: ObligatoryPrayerKey) =>
-      scrollCardIntoCenter(archGridRef.current, cardRefs.current[prayerId] ?? null),
-    [],
-  );
+  const handleToggleExpanded = useCallback(() => setIsExpanded((prev) => !prev), []);
 
   if (!isReady || !schedule) {
     return <SpiritualPrayerRibbonSkeleton />;
   }
+
+  const focusPrayerKey = schedule.currentPrayerKey ?? schedule.nextPrayerKey;
 
   return (
     <section
@@ -81,29 +51,29 @@ const SpiritualPrayerRibbon: React.FC = () => {
       aria-label={t('daily-spiritual-sanctuary')}
       data-testid="spiritual-prayer-ribbon"
     >
-      <PrayerHeaderPlaque
-        hijriDate={prayerTimes.hijriDate}
-        secondaryDate={prayerTimes.secondaryDate}
+      <PrayerHorizonBar
         locationDisplayName={prayerTimes.locationDisplayName}
         resolvedMethod={prayerTimes.resolvedMethod}
+        prayers={prayers}
         nextPrayerKey={schedule.nextPrayerKey}
         nextPrayerRemainingMs={schedule.nextPrayerRemainingMs}
+        isExpanded={isExpanded}
+        panelId={panelId}
         onOpenLocationModal={handleOpenModal}
+        onToggleExpanded={handleToggleExpanded}
       />
-      <PrayerSecondaryStrip milestones={secondaryMilestones} />
-      <div ref={archGridRef} className={styles.archGrid} role="list">
-        {prayers.map((prayer, index) => (
-          <PrayerArchCard
-            key={prayer.id}
-            prayer={prayer}
-            isStaggered={index % 2 === 1}
-            cardRef={(el) => {
-              cardRefs.current[prayer.id] = el;
-            }}
-          />
-        ))}
-      </div>
-      <PrayerMobileNav prayers={prayers} onSelectPrayer={handleSelectPrayer} />
+
+      {isExpanded && (
+        <PrayerSanctuaryPanel
+          panelId={panelId}
+          hijriDate={prayerTimes.hijriDate}
+          secondaryDate={prayerTimes.secondaryDate}
+          prayers={prayers}
+          secondaryMilestones={secondaryMilestones}
+          focusPrayerKey={focusPrayerKey}
+        />
+      )}
+
       <PrayerLocationModal
         isOpen={isLocationModalOpen}
         onClose={handleCloseModal}

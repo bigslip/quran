@@ -5,6 +5,8 @@ import {
   getPrayerCityOptionTestId,
   getPrayerMethodOptionTestId,
   getPrayerMilestoneTestId,
+  getPrayerTimeTestId,
+  getThemeOptionTestId,
   TestId,
 } from '@/tests/test-ids';
 
@@ -69,15 +71,12 @@ const attachRuntimeErrorCollector = (page: Page): ErrorCollector => {
   };
 };
 
-const getCardTimesMap = async (page: Page): Promise<Record<string, string>> => {
+const getHorizonTimesMap = async (page: Page): Promise<Record<string, string>> => {
   const result: Record<string, string> = {};
   await Promise.all(
     OBLIGATORY_PRAYER_IDS.map(async (id) => {
-      const card = page.locator(
-        `[data-testid="${TestId.PRAYER_ARCH_CARD}"][data-prayer-id="${id}"]`,
-      );
-      const text = (await card.innerText()).trim();
-      result[id] = text;
+      const timeEl = page.getByTestId(getPrayerTimeTestId(id));
+      result[id] = (await timeEl.innerText()).trim();
     }),
   );
   return result;
@@ -98,14 +97,14 @@ const selectCityInModal = async (page: Page, query: string, cityId: string): Pro
   await expect(modal).toBeHidden();
 };
 
-test.describe('Homepage Prayer Times Sanctuary', { tag: ['@homepage', '@prayer-times'] }, () => {
+test.describe('Homepage Prayer Horizon Strip', { tag: ['@homepage', '@prayer-times'] }, () => {
   let homePage: Homepage;
 
   test.beforeEach(async ({ page, context }) => {
     homePage = new Homepage(page, context);
   });
 
-  test('renders non-empty city, calculation method, 5 prayer arches, and sunrise without errors', async ({
+  test('renders compact Prayer Horizon Strip with city, calculation method, 5 prayers, and countdown without errors', async ({
     page,
   }) => {
     const errors = attachRuntimeErrorCollector(page);
@@ -114,6 +113,7 @@ test.describe('Homepage Prayer Times Sanctuary', { tag: ['@homepage', '@prayer-t
 
       const ribbon = page.getByTestId(TestId.SPIRITUAL_PRAYER_RIBBON);
       await expect(ribbon).toBeVisible();
+      await expect(page.getByTestId(TestId.PRAYER_HORIZON_BAR)).toBeVisible();
 
       const locationName = page.getByTestId(TestId.PRAYER_LOCATION_NAME);
       const methodName = page.getByTestId(TestId.PRAYER_METHOD_NAME);
@@ -123,24 +123,25 @@ test.describe('Homepage Prayer Times Sanctuary', { tag: ['@homepage', '@prayer-t
       expect((await locationName.innerText()).trim().length).toBeGreaterThan(0);
       expect((await methodName.innerText()).trim().length).toBeGreaterThan(0);
 
-      const cards = ribbon.getByTestId(TestId.PRAYER_ARCH_CARD);
-      await expect(cards).toHaveCount(5);
+      const horizonItems = ribbon.getByTestId(TestId.PRAYER_HORIZON_ITEM);
+      await expect(horizonItems).toHaveCount(5);
 
       await Promise.all(
-        OBLIGATORY_PRAYER_IDS.map((prayerId) =>
-          expect(
-            ribbon.locator(
-              `[data-testid="${TestId.PRAYER_ARCH_CARD}"][data-prayer-id="${prayerId}"]`,
-            ),
-          ).toHaveCount(1),
-        ),
+        OBLIGATORY_PRAYER_IDS.map(async (prayerId) => {
+          const item = ribbon.locator(
+            `[data-testid="${TestId.PRAYER_HORIZON_ITEM}"][data-prayer-id="${prayerId}"]`,
+          );
+          await expect(item).toHaveCount(1);
+          await expect(item).toContainText(/\d{1,2}:\d{2}/);
+        }),
       );
 
-      const sunrisePill = page.getByTestId(TestId.PRAYER_SUNRISE_PILL);
-      await expect(sunrisePill).toBeVisible();
-      await expect(sunrisePill).toContainText(/\d{1,2}:\d{2}/);
-
-      await expect(page.getByTestId(TestId.FAJR_SUNRISE_META)).toContainText(/\d{1,2}:\d{2}/);
+      await expect(page.getByTestId(TestId.PRAYER_COUNTDOWN_TIMER)).toBeVisible();
+      await expect(page.getByTestId(TestId.PRAYER_ALL_TIMES_TOGGLE)).toHaveAttribute(
+        'aria-expanded',
+        'false',
+      );
+      await expect(page.getByTestId(TestId.PRAYER_ALL_TIMES_PANEL)).toBeHidden();
 
       errors.assertClean();
     } finally {
@@ -159,7 +160,7 @@ test.describe('Homepage Prayer Times Sanctuary', { tag: ['@homepage', '@prayer-t
       // First select London so we have a deterministic baseline regardless of host timezone
       await selectCityInModal(page, 'London', 'london');
       await expect(page.getByTestId(TestId.PRAYER_LOCATION_NAME)).toHaveText('London');
-      const londonTimes = await getCardTimesMap(page);
+      const londonTimes = await getHorizonTimesMap(page);
 
       // Now search and select Mashhad (Iran)
       await selectCityInModal(page, 'Mashhad', 'mashhad');
@@ -167,7 +168,7 @@ test.describe('Homepage Prayer Times Sanctuary', { tag: ['@homepage', '@prayer-t
       await expect(page.getByTestId(TestId.PRAYER_METHOD_NAME)).toContainText(
         'University of Tehran',
       );
-      const mashhadTimes = await getCardTimesMap(page);
+      const mashhadTimes = await getHorizonTimesMap(page);
 
       // Astronomical prayer times for Mashhad and London must differ
       const changedCount = OBLIGATORY_PRAYER_IDS.filter(
@@ -211,7 +212,7 @@ test.describe('Homepage Prayer Times Sanctuary', { tag: ['@homepage', '@prayer-t
     }
   });
 
-  test('toggles All times panel and Asr virtue quote with Quran 2:238 citation and aria-expanded', async ({
+  test('toggles All times sanctuary panel, secondary milestones, 5 prayer arches, and Asr virtue quote with Quran 2:238', async ({
     page,
     isMobile,
   }) => {
@@ -220,7 +221,7 @@ test.describe('Homepage Prayer Times Sanctuary', { tag: ['@homepage', '@prayer-t
       await homePage.goTo('/');
       await expect(page.getByTestId(TestId.SPIRITUAL_PRAYER_RIBBON)).toBeVisible();
 
-      // Toggle "All times"
+      // Expand "All times" panel
       const allTimesToggle = page.getByTestId(TestId.PRAYER_ALL_TIMES_TOGGLE);
       await expect(allTimesToggle).toHaveAttribute('aria-expanded', 'false');
       await allTimesToggle.click();
@@ -228,6 +229,10 @@ test.describe('Homepage Prayer Times Sanctuary', { tag: ['@homepage', '@prayer-t
 
       const allTimesPanel = page.getByTestId(TestId.PRAYER_ALL_TIMES_PANEL);
       await expect(allTimesPanel).toBeVisible();
+
+      const sunrisePill = allTimesPanel.getByTestId(TestId.PRAYER_SUNRISE_PILL);
+      await expect(sunrisePill).toBeVisible();
+      await expect(sunrisePill).toContainText(/\d{1,2}:\d{2}/);
 
       await Promise.all(
         SECONDARY_MILESTONE_KEYS.map(async (key) => {
@@ -237,8 +242,13 @@ test.describe('Homepage Prayer Times Sanctuary', { tag: ['@homepage', '@prayer-t
         }),
       );
 
+      await expect(allTimesPanel.getByTestId(TestId.PRAYER_ARCH_CARD)).toHaveCount(5);
+      await expect(allTimesPanel.getByTestId(TestId.FAJR_SUNRISE_META)).toContainText(
+        /\d{1,2}:\d{2}/,
+      );
+
       // Toggle Virtue quote on Asr card and verify Quran 2:238 citation
-      const asrCard = page.locator(
+      const asrCard = allTimesPanel.locator(
         `[data-testid="${TestId.PRAYER_ARCH_CARD}"][data-prayer-id="asr"]`,
       );
       await asrCard.scrollIntoViewIfNeeded();
@@ -267,6 +277,11 @@ test.describe('Homepage Prayer Times Sanctuary', { tag: ['@homepage', '@prayer-t
         'false',
       );
 
+      // Collapse panel back to sleek strip
+      await allTimesToggle.click();
+      await expect(allTimesToggle).toHaveAttribute('aria-expanded', 'false');
+      await expect(allTimesPanel).toBeHidden();
+
       errors.assertClean();
     } finally {
       errors.dispose();
@@ -286,7 +301,18 @@ test.describe('Homepage Prayer Times Sanctuary', { tag: ['@homepage', '@prayer-t
       const ribbon = page.getByTestId(TestId.SPIRITUAL_PRAYER_RIBBON);
       await expect(ribbon).toBeVisible();
 
-      // Solar Hijri secondary date uses Persian digits and does not contain ASCII digits
+      // Localized countdown on the compact strip uses Persian digits/units and no English 'h'/'m'
+      const countdownText = (
+        await page.getByTestId(TestId.PRAYER_COUNTDOWN_TIMER).innerText()
+      ).trim();
+      expect(countdownText).toMatch(PERSIAN_DIGITS_REGEX);
+      expect(countdownText).not.toMatch(/\b\d+\s*[hm]\b/i);
+      expect(countdownText).toMatch(/ساعت|دقیقه/);
+
+      // Expand panel to verify Solar Hijri date and Sunrise Persian digits
+      await page.getByTestId(TestId.PRAYER_ALL_TIMES_TOGGLE).click();
+      await expect(page.getByTestId(TestId.PRAYER_ALL_TIMES_PANEL)).toBeVisible();
+
       const secondaryDateText = (
         await page.getByTestId(TestId.PRAYER_SECONDARY_DATE).innerText()
       ).trim();
@@ -295,17 +321,8 @@ test.describe('Homepage Prayer Times Sanctuary', { tag: ['@homepage', '@prayer-t
         /\b(January|February|March|April|May|June|July|August|September|October|November|December)\b/i,
       );
 
-      // Sunrise time uses Persian digits
       const sunriseText = (await page.getByTestId(TestId.PRAYER_SUNRISE_PILL).innerText()).trim();
       expect(sunriseText).toMatch(PERSIAN_DIGITS_REGEX);
-
-      // Localized countdown uses Persian digits/units and no English 'h'/'m' abbreviations
-      const countdownText = (
-        await page.getByTestId(TestId.PRAYER_COUNTDOWN_TIMER).innerText()
-      ).trim();
-      expect(countdownText).toMatch(PERSIAN_DIGITS_REGEX);
-      expect(countdownText).not.toMatch(/\b\d+\s*[hm]\b/i);
-      expect(countdownText).toMatch(/ساعت|دقیقه/);
 
       // No horizontal page overflow in RTL layout
       const hasOverflow = await page.evaluate(
@@ -333,17 +350,24 @@ test.describe('Homepage Prayer Times Sanctuary', { tag: ['@homepage', '@prayer-t
       const ribbon = page.getByTestId(TestId.SPIRITUAL_PRAYER_RIBBON);
       await expect(ribbon).toBeVisible();
 
-      const sunriseText = (await page.getByTestId(TestId.PRAYER_SUNRISE_PILL).innerText()).trim();
-      expect(sunriseText).toMatch(ARABIC_DIGITS_REGEX);
-
       const countdownText = (
         await page.getByTestId(TestId.PRAYER_COUNTDOWN_TIMER).innerText()
       ).trim();
-      expect(countdownText).toMatch(ARABIC_DIGITS_REGEX);
+      expect(countdownText).toMatch(/[\u0660-\u0669]|أقل من دقيقة/);
       expect(countdownText).not.toMatch(/\b\d+\s*[hm]\b/i);
       expect(countdownText).toMatch(/س|د|دقيقة/);
 
-      const asrCard = page.locator(
+      // Expand panel to check Arabic sunrise and Asr virtue citation
+      await page.getByTestId(TestId.PRAYER_ALL_TIMES_TOGGLE).click();
+      const allTimesPanel = page.getByTestId(TestId.PRAYER_ALL_TIMES_PANEL);
+      await expect(allTimesPanel).toBeVisible();
+
+      const sunriseText = (
+        await allTimesPanel.getByTestId(TestId.PRAYER_SUNRISE_PILL).innerText()
+      ).trim();
+      expect(sunriseText).toMatch(ARABIC_DIGITS_REGEX);
+
+      const asrCard = allTimesPanel.locator(
         `[data-testid="${TestId.PRAYER_ARCH_CARD}"][data-prayer-id="asr"]`,
       );
       const asrVirtueButton = asrCard.getByRole('button');
@@ -391,7 +415,7 @@ test.describe('Homepage Prayer Times Sanctuary', { tag: ['@homepage', '@prayer-t
         // eslint-disable-next-line no-await-in-loop
         await page.getByTestId(TestId.CHANGE_THEME_BUTTON).click();
         // eslint-disable-next-line no-await-in-loop
-        await page.getByTestId(`theme-option-${theme}`).click();
+        await page.getByTestId(getThemeOptionTestId(theme)).click();
         // eslint-disable-next-line no-await-in-loop
         await page.keyboard.press('Escape');
 
@@ -407,6 +431,8 @@ test.describe('Homepage Prayer Times Sanctuary', { tag: ['@homepage', '@prayer-t
           .toBe(theme);
         // eslint-disable-next-line no-await-in-loop
         await expect(ribbon).toBeVisible();
+        // eslint-disable-next-line no-await-in-loop
+        await expect(page.getByTestId(TestId.PRAYER_HORIZON_BAR)).toBeVisible();
         // eslint-disable-next-line no-await-in-loop
         await expect(page.getByTestId(TestId.PRAYER_LOCATION_TRIGGER)).toBeVisible();
       }

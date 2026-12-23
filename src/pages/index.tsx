@@ -12,10 +12,11 @@ import styles from './index.module.scss';
 
 import ChapterAndJuzListWrapper from '@/components/chapters/ChapterAndJuzList';
 import HomePageHero from '@/components/HomePage/HomePageHero';
+import IlluminatedBackdrop from '@/components/HomePage/IlluminatedBackdrop/IlluminatedBackdrop';
 import LearningPlansLoading from '@/components/HomePage/LearningPlansSection/Loading';
 import SpiritualPrayerRibbonSkeleton from '@/components/HomePage/SpiritualPrayerRibbon/SpiritualPrayerRibbonSkeleton';
 import NextSeoWrapper from '@/components/NextSeoWrapper';
-import { ElegantDarkPattern } from '@/components/ui/elegant-dark-pattern';
+import { PrayerTimesProvider } from '@/contexts/PrayerTimesContext';
 import useAuthData from '@/hooks/auth/useAuthData';
 import useIsMobile from '@/hooks/useIsMobile';
 import { selectIsHomepageBannerVisible } from '@/redux/slices/fundraisingBanner';
@@ -92,10 +93,12 @@ const Index: NextPage<IndexProps> = ({
       />
       <div className={styles.pageContainer}>
         <div className={styles.flow}>
-          <ElegantDarkPattern className={styles.sanctuaryHeroStage}>
-            <HomePageHero />
-            <SpiritualPrayerRibbon />
-          </ElegantDarkPattern>
+          <IlluminatedBackdrop className={styles.sanctuaryHeroStage}>
+            <PrayerTimesProvider>
+              <HomePageHero />
+              <SpiritualPrayerRibbon />
+            </PrayerTimesProvider>
+          </IlluminatedBackdrop>
           <div className={styles.bodyContainer}>
             <div className={classNames(styles.flowItem, styles.homepageRibbon)}>
               <ReadingSection />
@@ -114,7 +117,12 @@ const Index: NextPage<IndexProps> = ({
             ) : null}
             <div
               id="chapter-and-juz-list"
-              className={classNames(styles.flowItem, styles.fullWidth, styles.homepageCard)}
+              className={classNames(
+                styles.flowItem,
+                styles.fullWidth,
+                styles.homepageCard,
+                styles.chapterListCard,
+              )}
             >
               <ChapterAndJuzListWrapper chapters={chapters} />
             </div>

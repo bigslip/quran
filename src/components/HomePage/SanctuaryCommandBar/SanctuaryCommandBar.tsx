@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 
+import classNames from 'classnames';
 import useTranslation from 'next-translate/useTranslation';
 import { useDispatch } from 'react-redux';
 
@@ -9,49 +10,68 @@ import SearchIcon from '@/icons/search.svg';
 import { setIsSearchDrawerOpen } from '@/redux/slices/navbar';
 import { logButtonClick } from '@/utils/eventLogger';
 
-const SanctuaryCommandBar: React.FC = () => {
-  const { t } = useTranslation('common');
-  const dispatch = useDispatch();
-  const [isMac, setIsMac] = useState(true);
+export interface SanctuaryCommandBarProps {
+  className?: string;
+}
 
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const isMacPlatform =
-        // @ts-ignore
-        navigator.userAgentData?.platform === 'macOS' ||
-        /(Mac|iPhone|iPod|iPad)/i.test(navigator.userAgent || navigator.platform);
-      setIsMac(isMacPlatform);
-    }
-  }, []);
+interface NavigatorWithUserAgentData extends Navigator {
+  userAgentData?: {
+    platform?: string;
+  };
+}
 
-  const handleClick = useCallback(() => {
-    dispatch(setIsSearchDrawerOpen(true));
-    logButtonClick('homepage_hero_command_bar');
-  }, [dispatch]);
-
+const detectMacPlatform = (): boolean => {
+  if (typeof navigator === 'undefined') {
+    return true;
+  }
+  const nav = navigator as NavigatorWithUserAgentData;
   return (
-    <button
-      type="button"
-      className={styles.commandBar}
-      onClick={handleClick}
-      aria-label={t('search.title', { defaultValue: 'Search Quran' })}
-      data-testid="sanctuary-command-bar"
-    >
-      <div className={styles.leftGroup}>
-        <span className={styles.searchIcon} aria-hidden="true">
-          <SearchIcon />
-        </span>
-        <span className={styles.placeholderText}>
-          {t('search.placeholder', {
-            defaultValue: 'Search verses, surahs, topics, or jump to ayah...',
-          })}
-        </span>
-      </div>
-      <div className={styles.shortcutBadge} aria-hidden="true">
-        <span>{isMac ? '⌘K' : 'Ctrl+K'}</span>
-      </div>
-    </button>
+    nav.userAgentData?.platform === 'macOS' ||
+    /(Mac|iPhone|iPod|iPad)/i.test(navigator.userAgent || navigator.platform)
   );
 };
+
+const SanctuaryCommandBar: React.FC<SanctuaryCommandBarProps> = React.memo(
+  ({ className }): JSX.Element => {
+    const { t } = useTranslation('common');
+    const dispatch = useDispatch();
+    const [isMac, setIsMac] = useState<boolean>(true);
+
+    useEffect(() => {
+      setIsMac(detectMacPlatform());
+    }, []);
+
+    const handleClick = useCallback((): void => {
+      dispatch(setIsSearchDrawerOpen(true));
+      logButtonClick('homepage_hero_command_bar');
+    }, [dispatch]);
+
+    return (
+      <button
+        type="button"
+        className={classNames(styles.commandBar, className)}
+        onClick={handleClick}
+        aria-label={t('search.title', null, { default: 'Search Quran' })}
+        data-testid="sanctuary-command-bar"
+      >
+        <span className={styles.startGroup}>
+          <span className={styles.searchIcon} aria-hidden="true">
+            <SearchIcon />
+          </span>
+          <span className={styles.placeholderText}>
+            {t('search.placeholder', null, {
+              default: 'Search verses, surahs, topics, or jump to ayah...',
+            })}
+          </span>
+        </span>
+        <kbd className={styles.shortcutBadge} aria-hidden="true" data-testid="command-bar-shortcut">
+          {isMac ? '⌘K' : 'Ctrl+K'}
+        </kbd>
+      </button>
+    );
+  },
+);
+
+SanctuaryCommandBar.displayName = 'SanctuaryCommandBar';
 
 export default SanctuaryCommandBar;

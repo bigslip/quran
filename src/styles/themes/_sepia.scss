@@ -41,36 +41,36 @@
   --color-text-white: #ffffff;
   --color-text-gray: #495057;
 
-  // Modern Spiritual Sanctuary Tokens - Sepia Palette
+  // Illuminated Opening & Sanctuary Tokens - Sepia Palette (Heirloom Parchment)
   --font-family-display: 'Cinzel', 'Playfair Display', Georgia, serif;
   --font-family-sans: 'Plus Jakarta Sans', 'Figtree', sans-serif;
-  --color-primary: #1b5e20;
-  --color-primary-subtle: rgba(27, 94, 32, 0.1);
-  --color-primary-gradient: linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%);
-  --color-on-primary: #ffffff;
-  --color-secondary-gradient: linear-gradient(135deg, #b45309 0%, #d97706 100%);
-  --color-accent-gold: #b45309;
-  --color-accent-gold-rich: #d97706;
-  --color-accent-gold-subtle: rgba(180, 83, 9, 0.12);
-  --color-accent-emerald: #1b5e20;
-  --color-accent-emerald-subtle: rgba(27, 94, 32, 0.1);
-  --color-surface-bg: #fbf7ee;
-  --color-surface-card: #f4ebd9;
+  --color-primary: #1b4d3e;
+  --color-primary-subtle: rgba(27, 77, 62, 0.1);
+  --color-primary-gradient: linear-gradient(135deg, #1b4d3e 0%, #143d31 100%);
+  --color-on-primary: #fbf7ee;
+  --color-secondary-gradient: linear-gradient(135deg, #1b4d3e 0%, #8a5614 100%);
+  --color-accent-gold: #8a5614;
+  --color-accent-gold-rich: #9a631a;
+  --color-accent-gold-subtle: rgba(154, 99, 26, 0.12);
+  --color-accent-emerald: #1b4d3e;
+  --color-accent-emerald-subtle: rgba(27, 77, 62, 0.1);
+  --color-surface-bg: #f5ecd8;
+  --color-surface-card: #fbf7ee;
   --color-surface-card-hover: #efe4ce;
-  --color-surface-floating: rgba(244, 235, 217, 0.9);
-  --color-text-primary: #2a241c;
+  --color-surface-floating: rgba(251, 247, 238, 0.92);
+  --color-text-primary: #261e16;
   --color-text-secondary: #6b5e4f;
-  --color-border-subtle: rgba(215, 201, 178, 0.7);
-  --color-border-iridescent: rgba(215, 201, 178, 0.9);
-  --color-glow-celestial: 0 0 16px rgba(27, 94, 32, 0.15);
-  --color-glow-gold: 0 0 20px rgba(180, 83, 9, 0.16);
+  --color-border-subtle: rgba(200, 169, 110, 0.55);
+  --color-border-iridescent: rgba(200, 169, 110, 0.75);
+  --color-glow-celestial: 0 0 16px rgba(27, 77, 62, 0.12);
+  --color-glow-gold: 0 0 20px rgba(154, 99, 26, 0.14);
   --color-glow-subtle: 0 8px 24px rgba(100, 80, 50, 0.08);
-  --shadow-card: 0 6px 24px rgba(100, 80, 50, 0.08), 0 0 1px rgba(180, 83, 9, 0.2);
+  --shadow-card: 0 6px 24px rgba(100, 80, 50, 0.08), 0 0 1px rgba(154, 99, 26, 0.22);
 
-  --color-background-default: #fbf7ee;
-  --color-background-elevated: #f4ebd9;
-  --color-background-elevated-new: #f4ebd9;
-  --color-background-gradient: #f4ebd9;
+  --color-background-default: #f5ecd8;
+  --color-background-elevated: #fbf7ee;
+  --color-background-elevated-new: #fbf7ee;
+  --color-background-gradient: #fbf7ee;
 
   --color-background-alternative-faded: #efe2cd;
   --color-background-alternative-faint: #f0e2cc;
@@ -92,9 +92,9 @@
   --color-highlight: rgba(180, 83, 9, 0.22);
   --color-highlight-dark: #9d5c01;
 
-  // Focus ring tokens (WCAG 2.2 AA compliant, rich emerald / gold)
-  --color-focus-ring: #1b5e20;
-  --color-focus-ring-subtle: rgba(27, 94, 32, 0.35);
+  // Focus ring tokens (WCAG 2.2 AA compliant, botanical emerald)
+  --color-focus-ring: #1b4d3e;
+  --color-focus-ring-subtle: rgba(27, 77, 62, 0.35);
   --focus-ring-shadow: 0 0 0 2px var(--color-background-default), 0 0 0 4px var(--color-focus-ring);
   --focus-ring-outline: 2px solid var(--color-focus-ring);
 
@@ -169,25 +169,22 @@
   --color-sanctuary-petal-tag-madinah: #1b5e20;
   --color-sanctuary-petal-tag-madinah-bg: rgba(27, 94, 32, 0.14);
 
-  // Hero Pattern Tokens (Sepia Mode Tone-on-Tone Whisper)
-  --hero-radial-bg: radial-gradient(100% 100% at 0% 0%, #fdfbf7 0%, #fbf7ee 100%);
-  --hero-radial-mask: none;
-  --hero-radial-opacity: 1;
-  --hero-streak-bg: linear-gradient(rgba(180, 83, 9, 0.08) 0%, rgba(251, 247, 238, 0) 100%);
-  --hero-streak-opacity: 0.12;
-  --hero-gold-streak-bg: linear-gradient(rgba(217, 119, 6, 0.09) 0%, rgba(251, 247, 238, 0) 100%);
-  --hero-gold-streak-opacity: 0.12;
-  --hero-emerald-streak-bg: linear-gradient(rgba(180, 83, 9, 0.06) 0%, rgba(251, 247, 238, 0) 100%);
-  --hero-emerald-streak-opacity: 0.1;
-  --hero-dot-matrix-bg: radial-gradient(
-    circle at 1px 1px,
-    rgba(100, 80, 50, 0.35) 1px,
-    transparent 0
-  );
-  --hero-dot-matrix-opacity: 0.1;
-  --hero-radial-highlight-bg: radial-gradient(
-    circle at 50% 0%,
-    rgba(180, 83, 9, 0.05) 0%,
-    transparent 70%
-  );
+  // Illuminated Opening Hero Tokens (Heirloom Parchment)
+  --hero-canvas-bg: #f5ecd8;
+  --hero-canvas-glow: rgba(154, 99, 26, 0.08);
+  --hero-shamsa-stroke: rgba(154, 99, 26, 0.17);
+  --hero-calligraphy-color: #1b4d3e;
+  --hero-card-bg: #fbf7ee;
+  --hero-card-border-outer: #c8a96e;
+  --hero-card-border-inner: rgba(200, 169, 110, 0.45);
+  --hero-primary-bg: #1b4d3e;
+  --hero-primary-hover: #143d31;
+  --hero-primary-fg: #fbf7ee;
+  --hero-accent-gold: #8a5614;
+  --hero-search-bg: #fbf7ee;
+  --hero-search-border: #cdbb99;
+  --hero-strip-bg: #efe4ce;
+  --hero-strip-border: #d4c19c;
+  --hero-ink-primary: #261e16;
+  --hero-ink-secondary: #6b5e4f;
 }

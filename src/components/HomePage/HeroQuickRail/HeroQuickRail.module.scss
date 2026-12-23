@@ -1,0 +1,232 @@
+@use 'src/styles/breakpoints';
+
+.rail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  inline-size: 100%;
+  max-inline-size: 760px;
+  margin-inline: auto;
+
+  @include breakpoints.tablet {
+    gap: 10px;
+  }
+}
+
+.continuePill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  gap: 8px;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding-inline: 18px;
+  padding-block: 6px;
+  border-radius: var(--border-radius-pill);
+  background-color: var(--hero-primary-bg);
+  border: 1px solid transparent;
+  color: var(--hero-primary-fg);
+  font-size: 0.84rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--transition-fast) ease, transform var(--transition-fast) ease;
+
+  @include breakpoints.tablet {
+    min-block-size: 40px;
+    min-inline-size: 40px;
+    padding-inline: 18px;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--hero-primary-hover);
+      color: var(--hero-primary-fg);
+    }
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--hero-accent-gold);
+    outline-offset: 2px;
+  }
+}
+
+.continueIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 15px;
+  block-size: 15px;
+  flex-shrink: 0;
+
+  svg {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+}
+
+.pillLabel {
+  white-space: nowrap;
+}
+
+.surahChip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  gap: 6px;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding-inline: 14px;
+  padding-block: 6px;
+  border-radius: var(--border-radius-pill);
+  background-color: var(--hero-card-bg);
+  border: 1px solid var(--hero-search-border);
+  color: var(--hero-ink-primary);
+  font-size: 0.84rem;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color var(--transition-fast) ease, background-color var(--transition-fast) ease,
+    color var(--transition-fast) ease, transform var(--transition-fast) ease;
+
+  @include breakpoints.tablet {
+    min-block-size: 40px;
+    min-inline-size: 40px;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--hero-card-border-outer);
+      color: var(--hero-calligraphy-color);
+      transform: translateY(-1px);
+    }
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--hero-accent-gold);
+    outline-offset: 2px;
+  }
+}
+
+.surahChipHighlighted {
+  border-color: var(--hero-card-border-outer);
+}
+
+.calligraphyGlyph {
+  font-family: 'surahnames' !important;
+  font-size: 1.25rem;
+  font-weight: var(--font-weight-normal);
+  line-height: 1;
+  color: var(--hero-calligraphy-color);
+}
+
+.chipLabel {
+  color: var(--hero-ink-primary);
+}
+
+.markerDot {
+  display: inline-block;
+  inline-size: 3px;
+  block-size: 3px;
+  border-radius: var(--border-radius-circle);
+  background-color: var(--hero-accent-gold);
+  flex-shrink: 0;
+}
+
+.contextMarker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: var(--font-weight-medium);
+  color: var(--hero-accent-gold);
+}
+
+.nightCrescent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 12px;
+  block-size: 12px;
+  color: var(--hero-accent-gold);
+  flex-shrink: 0;
+
+  svg {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+}
+
+.fridayStarDot {
+  position: absolute;
+  inset-block-start: -3px;
+  inset-inline-end: 2px;
+  inline-size: 11px;
+  block-size: 11px;
+  color: var(--hero-accent-gold);
+  pointer-events: none;
+}
+
+.exploreButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding-inline: 16px;
+  padding-block: 6px;
+  border-radius: var(--border-radius-pill);
+  background-color: transparent;
+  border: 1px solid var(--hero-search-border);
+  color: var(--hero-ink-secondary);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--transition-fast) ease, background-color var(--transition-fast) ease,
+    color var(--transition-fast) ease;
+
+  @include breakpoints.tablet {
+    min-block-size: 40px;
+    min-inline-size: 40px;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--hero-card-bg);
+      border-color: var(--hero-card-border-outer);
+      color: var(--hero-ink-primary);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--hero-accent-gold);
+    outline-offset: 2px;
+  }
+}
+
+@include breakpoints.reducedMotion {
+  .continuePill,
+  .surahChip,
+  .exploreButton {
+    transition: none;
+  }
+}
