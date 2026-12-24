@@ -1,0 +1,211 @@
+@use 'src/styles/breakpoints';
+
+@mixin footerControlTrigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 46px;
+  padding-block: 8px;
+  padding-inline: 14px;
+  border-radius: 12px;
+  background-color: var(--footer-control-bg);
+  border: 1px solid var(--footer-control-border);
+  box-shadow: var(--footer-control-shadow);
+  color: var(--footer-ink-primary);
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color var(--transition-fast) ease, border-color var(--transition-fast) ease,
+    box-shadow var(--transition-fast) ease,
+    transform var(--transition-fast) cubic-bezier(0.22, 1, 0.36, 1);
+
+  @include breakpoints.tablet {
+    inline-size: auto;
+    min-inline-size: 168px;
+  }
+
+  &:hover:not(:disabled) {
+    background-color: var(--footer-control-bg-hover);
+    border-color: var(--footer-control-border-hover);
+    transform: translateY(-1px);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-outline);
+    outline-offset: 2px;
+  }
+
+  &[aria-expanded='true'],
+  &[data-state='open'] {
+    background-color: var(--footer-control-bg-hover);
+    border-color: var(--footer-control-border-hover);
+  }
+
+  &:disabled {
+    opacity: var(--opacity-50);
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  @include breakpoints.reducedMotion {
+    transition: none;
+
+    &:hover:not(:disabled),
+    &:active:not(:disabled) {
+      transform: none;
+    }
+  }
+}
+
+@mixin footerControlBadge {
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: var(--border-radius-circle);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+@mixin footerControlTextStack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+  min-inline-size: 0;
+  gap: 1px;
+  line-height: 1.2;
+}
+
+@mixin footerControlEyebrow {
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.15;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--footer-ink-secondary);
+  white-space: nowrap;
+
+  [dir='rtl'] & {
+    letter-spacing: normal;
+    text-transform: none;
+  }
+}
+
+@mixin footerControlValue {
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.25;
+  color: var(--footer-ink-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-inline-size: 100%;
+}
+
+@mixin footerControlChevron {
+  inline-size: 16px;
+  block-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--footer-accent-gold);
+  transition: transform var(--transition-fast) cubic-bezier(0.22, 1, 0.36, 1);
+
+  svg {
+    inline-size: 15px;
+    block-size: 15px;
+  }
+
+  @include breakpoints.reducedMotion {
+    transition: none;
+  }
+}
+
+@mixin footerControlMenu {
+  z-index: var(--z-index-dropdown);
+  background-color: var(--footer-menu-bg);
+  border: 1px solid var(--footer-menu-border);
+  box-shadow: var(--footer-menu-shadow);
+  border-radius: 12px;
+  padding-block: 6px;
+  padding-inline: 6px;
+  min-inline-size: 196px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-sizing: border-box;
+
+  @include breakpoints.reducedMotion {
+    animation: none;
+  }
+}
+
+@mixin footerControlMenuItem {
+  min-block-size: 44px;
+  border-radius: 8px;
+  padding-block: 8px;
+  padding-inline: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-normal);
+  line-height: 1.3;
+  color: var(--footer-ink-primary);
+  box-sizing: border-box;
+  transition: background-color var(--transition-fast) ease, color var(--transition-fast) ease;
+
+  @include breakpoints.tablet {
+    min-block-size: 40px;
+  }
+
+  &:hover,
+  &:focus,
+  &[data-highlighted] {
+    background-color: var(--footer-menu-item-hover);
+    color: var(--footer-ink-primary);
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-outline);
+    outline-offset: -2px;
+  }
+
+  &[data-selected='true'] {
+    background-color: var(--footer-menu-item-selected);
+    font-weight: var(--font-weight-semibold);
+    color: var(--footer-ink-primary);
+  }
+
+  @include breakpoints.reducedMotion {
+    transition: none;
+  }
+}
+
+@mixin footerControlActiveCheck {
+  inline-size: 14px;
+  block-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--footer-accent-gold);
+
+  svg {
+    inline-size: 14px;
+    block-size: 14px;
+  }
+}

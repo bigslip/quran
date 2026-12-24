@@ -1,26 +1,34 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 
 import dynamic from 'next/dynamic';
 import { shallowEqual, useDispatch, useSelector } from 'react-redux';
-
-import NavigationDrawerBodySkeleton from './NavigationDrawerBodySkeleton';
 
 import { selectNavbar, setIsNavigationDrawerOpen } from '@/redux/slices/navbar';
 
 const SterlingGateNav = dynamic(() => import('./SterlingGateNav'), {
   ssr: false,
-  loading: () => <NavigationDrawerBodySkeleton />,
 });
 
 const NavigationDrawer = () => {
   const dispatch = useDispatch();
   const { isNavigationDrawerOpen, isLanguageDrawerOpen } = useSelector(selectNavbar, shallowEqual);
+  const [hasOpened, setHasOpened] = useState(isNavigationDrawerOpen);
+
+  useEffect(() => {
+    if (isNavigationDrawerOpen) {
+      setHasOpened(true);
+    }
+  }, [isNavigationDrawerOpen]);
 
   const handleClose = useCallback(() => {
     if (!isLanguageDrawerOpen) {
       dispatch(setIsNavigationDrawerOpen(false));
     }
   }, [dispatch, isLanguageDrawerOpen]);
+
+  if (!isNavigationDrawerOpen && !hasOpened) {
+    return null;
+  }
 
   return (
     <SterlingGateNav

@@ -1,0 +1,400 @@
+@use 'src/styles/breakpoints';
+
+.toolbar {
+  inline-size: 100%;
+  margin-block-end: var(--spacing-medium);
+}
+
+.toolbarRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--spacing-xsmall) var(--spacing-medium);
+  border-block-end: 1px solid var(--body-row-divider);
+  padding-block-end: var(--spacing-xsmall);
+}
+
+.tabsRoot {
+  flex-shrink: 0;
+
+  @include breakpoints.smallerThanTablet {
+    inline-size: 100%;
+  }
+}
+
+.tabsRoot .tabsList {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-small);
+  border-block-end: none;
+  margin-block-end: 0;
+  padding: 0;
+  background-color: transparent;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.tabsList .tabTrigger {
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  border-block-end: 2px solid transparent;
+  box-shadow: none;
+  color: var(--body-ink-secondary);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  padding-block: var(--spacing-xxsmall);
+  padding-inline: var(--spacing-xxsmall);
+  block-size: auto;
+  min-block-size: 40px;
+  min-inline-size: 40px;
+  white-space: nowrap;
+  transition: color var(--transition-fast) ease, border-color var(--transition-fast) ease;
+
+  @include breakpoints.smallerThanTablet {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+
+  &:hover {
+    color: var(--body-ink-primary);
+    background-color: transparent;
+  }
+
+  &[data-state='active'] {
+    color: var(--body-ink-primary);
+    font-weight: var(--font-weight-semibold);
+    border-block-end: 2px solid var(--body-row-accent);
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.controlsCluster {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-xsmall-px);
+  flex: 1 1 auto;
+  justify-content: flex-end;
+
+  @include breakpoints.smallerThanTablet {
+    inline-size: 100%;
+    justify-content: flex-start;
+  }
+}
+
+.searchWrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 1 220px;
+  min-inline-size: 180px;
+  min-block-size: 40px;
+  background-color: var(--body-control-bg);
+  border: 1px solid var(--body-control-border);
+  border-radius: var(--border-radius-small-px);
+  padding-inline-start: var(--spacing-small-px);
+  padding-inline-end: var(--spacing-micro-px);
+  transition: border-color var(--transition-fast) ease;
+
+  @include breakpoints.smallerThanTablet {
+    flex: 1 1 100%;
+    min-block-size: 44px;
+  }
+
+  &:hover,
+  &:focus-within {
+    border-color: var(--body-control-border-hover);
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.searchIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 14px;
+  block-size: 14px;
+  flex-shrink: 0;
+  color: var(--body-ink-secondary);
+  margin-inline-end: var(--spacing-xsmall-px);
+  pointer-events: none;
+
+  svg {
+    inline-size: 100%;
+    block-size: 100%;
+    display: block;
+  }
+}
+
+.searchInput {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  block-size: 100%;
+  min-block-size: 38px;
+  background-color: transparent;
+  border: none;
+  color: var(--body-ink-primary);
+  font-size: var(--font-size-small);
+  font-family: inherit;
+  padding-block: var(--spacing-xxsmall-px);
+  padding-inline-start: 0;
+  padding-inline-end: var(--spacing-xsmall-px);
+
+  @include breakpoints.smallerThanTablet {
+    min-block-size: 42px;
+  }
+
+  &::placeholder {
+    color: var(--body-ink-secondary);
+    opacity: 1;
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  &::-webkit-search-cancel-button {
+    appearance: none;
+  }
+}
+
+.clearButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-inline-size: 40px;
+  min-block-size: 40px;
+  padding: 0;
+  background-color: transparent;
+  border: none;
+  border-radius: var(--border-radius-xsmall2-px);
+  color: var(--body-ink-secondary);
+  cursor: pointer;
+  transition: color var(--transition-fast) ease, background-color var(--transition-fast) ease;
+
+  @include breakpoints.smallerThanTablet {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+
+  &:hover {
+    color: var(--body-ink-primary);
+    background-color: var(--body-row-hover-bg);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.pillsGroup {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-xxsmall2-px);
+}
+
+.filterPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 40px;
+  min-inline-size: 40px;
+  padding-block: var(--spacing-xxsmall2-px);
+  padding-inline: var(--spacing-small2-px);
+  background-color: var(--body-control-bg);
+  border: 1px solid var(--body-control-border);
+  border-radius: var(--border-radius-pill);
+  color: var(--body-ink-secondary);
+  font-size: var(--font-size-xsmall);
+  font-weight: var(--font-weight-medium);
+  font-family: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--transition-fast) ease, background-color var(--transition-fast) ease,
+    border-color var(--transition-fast) ease;
+
+  @include breakpoints.smallerThanTablet {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+
+  &:hover {
+    color: var(--body-ink-primary);
+    border-color: var(--body-control-border-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.activePill {
+  background-color: var(--body-row-accent);
+  color: var(--body-accent-fg);
+  border-color: transparent;
+
+  &:hover {
+    background-color: var(--body-row-accent);
+    color: var(--body-accent-fg);
+    border-color: transparent;
+  }
+}
+
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xxsmall2-px);
+  min-block-size: 40px;
+  min-inline-size: 40px;
+  padding-block: var(--spacing-xxsmall2-px);
+  padding-inline: var(--spacing-small2-px);
+  background-color: var(--body-control-bg);
+  border: 1px solid var(--body-control-border);
+  border-radius: var(--border-radius-small-px);
+  color: var(--body-ink-primary);
+  font-size: var(--font-size-xsmall);
+  font-weight: var(--font-weight-medium);
+  font-family: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--transition-fast) ease, border-color var(--transition-fast) ease,
+    background-color var(--transition-fast) ease;
+
+  @include breakpoints.smallerThanTablet {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+
+  &:hover {
+    border-color: var(--body-control-border-hover);
+    background-color: var(--body-row-hover-bg);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.sortIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 14px;
+  block-size: 14px;
+  flex-shrink: 0;
+  color: var(--body-ink-secondary);
+  transition: transform var(--transition-fast) ease;
+
+  svg {
+    inline-size: 100%;
+    block-size: 100%;
+    display: block;
+  }
+}
+
+.sortIconAsc {
+  transform: rotate(180deg);
+}
+
+.layoutGroup {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--body-control-bg);
+  border: 1px solid var(--body-control-border);
+  border-radius: var(--border-radius-small-px);
+  padding: var(--spacing-micro-px);
+  gap: var(--spacing-micro-px);
+
+  @include breakpoints.smallerThanTablet {
+    display: none;
+  }
+}
+
+.layoutButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 40px;
+  min-block-size: 40px;
+  padding: 0;
+  background-color: transparent;
+  border: none;
+  border-radius: var(--border-radius-xsmall2-px);
+  color: var(--body-ink-secondary);
+  cursor: pointer;
+  transition: color var(--transition-fast) ease, background-color var(--transition-fast) ease;
+
+  &:hover {
+    color: var(--body-ink-primary);
+    background-color: var(--body-row-hover-bg);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.activeLayoutButton {
+  background-color: var(--body-row-accent);
+  color: var(--body-accent-fg);
+
+  &:hover {
+    background-color: var(--body-row-accent);
+    color: var(--body-accent-fg);
+  }
+}
+
+.iconWrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 15px;
+  block-size: 15px;
+
+  svg {
+    inline-size: 100%;
+    block-size: 100%;
+    display: block;
+  }
+}
+
+.iconSvg {
+  inline-size: 15px;
+  block-size: 15px;
+  flex-shrink: 0;
+}
+
+@include breakpoints.reducedMotion {
+  .tabsList .tabTrigger,
+  .searchWrapper,
+  .clearButton,
+  .filterPill,
+  .sortButton,
+  .sortIcon,
+  .layoutButton {
+    transition: none;
+  }
+}

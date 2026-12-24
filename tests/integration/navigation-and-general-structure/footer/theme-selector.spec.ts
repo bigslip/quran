@@ -16,7 +16,7 @@ test('Theme selector in the footer works', { tag: ['@footer', '@theme'] }, async
   const themeSelector = footer.getByTestId(TestId.THEME_SWITCHER);
   await expect(themeSelector).toBeVisible();
 
-  await themeSelector.click();
+  await themeSelector.getByRole('button').click();
   await Promise.all(
     themeOptions.map(async (theme) => {
       await expect(page.getByRole('menuitem', { name: theme })).toBeVisible();

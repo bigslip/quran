@@ -33,6 +33,17 @@
   "calendar-cta": "Calendar",
   "chapters-and-verses": "Chapters and Verses",
   "clear-filters": "Clear filters",
+  "codex": {
+    "filter-placeholder": "Filter surah or number...",
+    "grid-view": "Grid",
+    "juz-jump-aria": "Jump to Juz {{juz}}",
+    "juz-jump-label": "Juz Jump",
+    "juz-label": "Juz {{number}}",
+    "ledger-view": "Ledger",
+    "results-count": "{{count}} Surahs",
+    "surah-range": "Surahs {{start}} – {{end}}",
+    "view-mode-aria": "Surah layout view"
+  },
   "community-subtitle": "Connect, reflect, and share insights with the global Ummah",
   "companion-desc": "Read offline, listen to 30+ reciters, set custom goals, and sync your reading seamlessly across all your devices.",
   "companion-title": "Carry the Quran Everywhere",
@@ -60,6 +71,10 @@
   "greeting-sub-morning": "Begin your day with the divine light of the Quran",
   "greeting-sub-night": "Peace and stillness in the words of Allah",
   "grow-beyond-ramadan": "Grow with us <modalLink>Beyond Ramadan</modalLink>",
+  "guides": {
+    "quranic-calendar": "Quranic Calendar",
+    "title": "Curated Reading Guides"
+  },
   "hero": {
     "al-quran-al-karim": "The Noble Quran",
     "ayah-loading": "Loading daily ayah",

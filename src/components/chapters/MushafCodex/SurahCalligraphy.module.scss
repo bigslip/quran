@@ -1,0 +1,20 @@
+.calligraphy {
+  display: inline-block;
+  font-family: 'surahnames' !important;
+  color: var(--body-calligraphy-color);
+  font-weight: var(--font-weight-normal);
+  line-height: 1;
+  user-select: none;
+}
+
+.sm {
+  font-size: 1.35rem;
+}
+
+.md {
+  font-size: 1.6rem;
+}
+
+.lg {
+  font-size: 1.85rem;
+}

@@ -1,0 +1,86 @@
+@use 'src/styles/breakpoints';
+
+.frame {
+  position: relative;
+  box-sizing: border-box;
+  background-color: var(--body-folio-bg);
+  border: 1px solid var(--body-folio-border-outer);
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+  transition: background-color var(--transition-regular) ease,
+    border-color var(--transition-regular) ease, box-shadow var(--transition-regular) ease;
+}
+
+.innerFrame {
+  position: absolute;
+  inset: 6px;
+  border: 1px solid var(--body-folio-border-inner);
+  border-radius: 9px;
+  pointer-events: none;
+}
+
+.cornerLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--body-folio-border-outer);
+}
+
+.cornerTopStart,
+.cornerTopEnd,
+.cornerBottomStart,
+.cornerBottomEnd {
+  position: absolute;
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+.cornerTopStart {
+  inset-block-start: -1px;
+  inset-inline-start: -1px;
+}
+
+.cornerTopEnd {
+  inset-block-start: -1px;
+  inset-inline-end: -1px;
+  transform: scaleX(-1);
+}
+
+.cornerBottomStart {
+  inset-block-end: -1px;
+  inset-inline-start: -1px;
+  transform: scaleY(-1);
+}
+
+.cornerBottomEnd {
+  inset-block-end: -1px;
+  inset-inline-end: -1px;
+  transform: scale(-1, -1);
+}
+
+[dir='rtl'] .cornerTopStart {
+  transform: scaleX(-1);
+}
+
+[dir='rtl'] .cornerTopEnd {
+  transform: none;
+}
+
+[dir='rtl'] .cornerBottomStart {
+  transform: scale(-1, -1);
+}
+
+[dir='rtl'] .cornerBottomEnd {
+  transform: scaleY(-1);
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+}
+
+@include breakpoints.reducedMotion {
+  .frame {
+    transition: none;
+  }
+}

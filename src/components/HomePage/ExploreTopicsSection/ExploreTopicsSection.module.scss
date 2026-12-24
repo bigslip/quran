@@ -1,188 +1,149 @@
 @use 'src/styles/breakpoints';
-@use 'src/styles/theme';
 
 .section {
   display: flex;
   flex-direction: column;
+  gap: 12px;
   inline-size: 100%;
 }
 
-.header {
-  padding-block-end: var(--spacing-medium);
-  @include breakpoints.tablet {
-    padding-block-end: var(--spacing-large-px);
-  }
-}
-
-.titleWrapper {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-small);
-}
-
 .title {
-  font-family: var(--font-family-display);
-  font-size: var(--font-size-xlarge-px);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-default-new);
-  line-height: 1.2;
-  letter-spacing: 0.04em;
   margin: 0;
+  color: var(--body-accent-gold);
+  font-size: 0.78rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
 
-  @include breakpoints.tablet {
-    font-size: var(--font-size-xxlarge-px);
-  }
+[dir='rtl'] .title {
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .container {
   display: flex;
-  inline-size: 100%;
-  gap: var(--spacing-small);
   flex-wrap: nowrap;
-  align-items: center;
-  padding-block-start: var(--spacing-micro2-px);
-  padding-block-end: var(--spacing-xsmall);
+  align-items: stretch;
+  gap: 10px;
+  inline-size: 100%;
   overflow-x: auto;
   overflow-y: hidden;
+  scroll-snap-type: x proximity;
   scrollbar-width: none;
   -ms-overflow-style: none;
   -webkit-overflow-scrolling: touch;
-  scroll-behavior: smooth;
-  scroll-snap-type: x proximity;
 
   &::-webkit-scrollbar {
     display: none;
   }
 
-  @include breakpoints.smallerThanTablet {
-    gap: var(--spacing-xxsmall);
+  @include breakpoints.tablet {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    overflow-x: visible;
+    overflow-y: visible;
+    scroll-snap-type: none;
+  }
+
+  @include breakpoints.desktop {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
   }
 }
 
-.topic {
-  background-color: var(--color-surface-card);
-  border: 1px solid var(--color-border-subtle);
-  padding-inline: var(--spacing-medium-px) !important;
-  padding-block: var(--spacing-small-px) !important;
-  min-inline-size: max-content;
-  min-block-size: 44px;
-  display: inline-flex;
+.tile {
+  display: flex;
   align-items: center;
-  color: var(--color-text-default-new);
+  gap: 10px;
+  flex: 0 0 auto;
+  min-block-size: 44px;
+  padding-block: 10px;
+  padding-inline: 14px;
+  background-color: var(--body-folio-bg);
+  border: 1px solid var(--body-control-border);
+  border-radius: 10px;
+  color: var(--body-ink-primary);
+  text-decoration: none;
   white-space: nowrap;
   scroll-snap-align: start;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease,
-    background-color 0.2s ease;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-  text-decoration: none;
+  transition: border-color var(--transition-fast) ease, background-color var(--transition-fast) ease;
 
   @include breakpoints.tablet {
-    padding-inline: var(--spacing-medium2-px) !important;
-    padding-block: var(--spacing-medium-px) !important;
-    font-size: var(--font-size-normal-px);
+    flex: initial;
+    min-inline-size: 0;
+    min-block-size: 48px;
+    padding-block: 11px;
+    padding-inline: 14px;
+    white-space: normal;
+  }
+
+  @include breakpoints.desktop {
+    padding-inline: 13px;
   }
 
   &:hover {
-    transform: translateY(-2px);
-    border-color: var(--color-border-iridescent);
-    box-shadow: var(--shadow-card-hover);
-    color: var(--color-primary);
+    border-color: var(--body-folio-border-outer);
+    background-color: var(--body-row-hover-bg);
+    text-decoration: none;
 
     .arrowIcon {
-      transform: translateX(3px);
-
-      [dir='rtl'] & {
-        transform: rotate(180deg) translateX(3px);
-      }
+      color: var(--body-row-accent);
+      transform: translateX(2px);
     }
   }
 
-  &:active {
-    transform: translateY(0);
-  }
-
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-focus-ring);
     outline-offset: 2px;
   }
 }
 
-.topicContent {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-small-px);
-}
-
-.iconWrapper {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: 20px;
-  block-size: 20px;
-  border-radius: var(--border-radius-circle);
-  background-color: var(--color-primary-subtle);
-  color: var(--color-primary);
+.starIcon {
   flex-shrink: 0;
-
-  svg {
-    inline-size: 12px;
-    block-size: 12px;
-    path {
-      fill: currentColor;
-    }
-  }
+  inline-size: 16px;
+  block-size: 16px;
+  color: var(--body-accent-gold);
 }
 
-.iconBadge {
-  display: inline-block;
-  vertical-align: middle;
-}
-
-.topicText {
+.tileLabel {
+  flex: 1;
+  min-inline-size: 0;
+  color: var(--body-ink-primary);
+  font-size: 0.875rem;
   font-weight: var(--font-weight-medium);
-  font-size: var(--font-size-small-px);
-
-  @include breakpoints.tablet {
-    font-size: var(--font-size-normal-px);
-  }
+  line-height: 1.35;
 }
 
 .arrowIcon {
-  display: inline-block;
-  inline-size: 12px;
-  block-size: 12px;
-  margin-inline-start: var(--spacing-xxsmall-px);
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  opacity: 0.8;
-
-  [dir='rtl'] & {
-    transform: rotate(180deg);
-  }
-
-  path {
-    fill: currentColor;
-  }
+  flex-shrink: 0;
+  inline-size: 14px;
+  block-size: 14px;
+  color: var(--body-ink-secondary);
+  transition: color var(--transition-fast) ease, transform var(--transition-fast) ease;
 }
 
-.highlighted {
-  position: relative;
-  background: var(--color-surface-card);
-  border-color: var(--color-accent-gold);
-  box-shadow: 0 0 12px rgba(217, 119, 6, 0.2);
+[dir='rtl'] .arrowIcon {
+  transform: rotate(180deg);
+}
 
-  .iconWrapper {
-    background-color: var(--color-accent-gold-subtle);
-    color: var(--color-accent-gold);
+[dir='rtl'] .tile:hover .arrowIcon {
+  transform: rotate(180deg) translateX(2px);
+}
+
+@include breakpoints.reducedMotion {
+  .tile,
+  .arrowIcon {
+    transition: none;
   }
 
-  .topicText {
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-text-default-new);
+  .tile:hover .arrowIcon {
+    transform: none;
   }
 
-  &:hover {
-    border-color: var(--color-accent-gold);
-    box-shadow: 0 0 18px rgba(217, 119, 6, 0.35);
+  [dir='rtl'] .tile:hover .arrowIcon {
+    transform: rotate(180deg);
   }
 }

@@ -33,6 +33,17 @@
   "calendar-cta": "تقویم",
   "chapters-and-verses": "سوره ها و آیات",
   "clear-filters": "پاک کردن فیلترها",
+  "codex": {
+    "filter-placeholder": "جستجوی سوره یا شماره...",
+    "grid-view": "شبکه‌ای",
+    "juz-jump-aria": "پرش به جزء {{juz}}",
+    "juz-jump-label": "پرش به جزء",
+    "juz-label": "جزء {{number}}",
+    "ledger-view": "فهرستی",
+    "results-count": "{{count}} سوره",
+    "surah-range": "سوره‌های {{start}} تا {{end}}",
+    "view-mode-aria": "نمای چیدمان سوره‌ها"
+  },
   "community-subtitle": "ارتباط، تدبر و تبادل بینش با امت جهانی اسلام",
   "companion-desc": "مطالعه آفلاین، گوش دادن به بیش از ۳۰ قاری، تعیین اهداف و همگام‌سازی آسان در تمام دستگاه‌ها.",
   "companion-title": "قرآن را همیشه همراه داشته باشید",
@@ -60,6 +71,10 @@
   "greeting-sub-morning": "روز خود را با نور الهی قرآن آغاز کنید",
   "greeting-sub-night": "آرامش و سکون در کلام خداوند",
   "grow-beyond-ramadan": "با ما رشد کنید <modalLink> فراتر از ماه رمضان </modalLink>",
+  "guides": {
+    "quranic-calendar": "تقویم قرآنی",
+    "title": "راهنماهای منتخب مطالعه"
+  },
   "hero": {
     "al-quran-al-karim": "قرآن کریم",
     "ayah-loading": "در حال بارگذاری آیه روز",

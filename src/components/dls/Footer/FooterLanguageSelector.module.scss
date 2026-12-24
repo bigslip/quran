@@ -1,0 +1,77 @@
+@use './footerControlMixins' as mixins;
+
+.trigger {
+  @include mixins.footerControlTrigger;
+
+  &[aria-expanded='true'] .chevron,
+  &[data-state='open'] .chevron {
+    transform: rotate(180deg);
+  }
+}
+
+.medallion {
+  @include mixins.footerControlBadge;
+  background-color: var(--footer-bg);
+  border: 1px solid var(--footer-control-border);
+  color: var(--footer-accent-primary);
+
+  svg {
+    inline-size: 14px;
+    block-size: 14px;
+  }
+}
+
+.textStack {
+  @include mixins.footerControlTextStack;
+}
+
+.eyebrow {
+  @include mixins.footerControlEyebrow;
+}
+
+.value {
+  @include mixins.footerControlValue;
+}
+
+.chevron {
+  @include mixins.footerControlChevron;
+}
+
+.menu {
+  max-block-size: 280px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-background);
+  @include mixins.footerControlMenu;
+
+  &::-webkit-scrollbar {
+    /* stylelint-disable-next-line csstools/use-logical */
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background-color: var(--scrollbar-background);
+    border-radius: var(--border-radius-pill);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border-radius: var(--border-radius-pill);
+
+    &:hover {
+      background-color: var(--scrollbar-thumb-hover);
+    }
+  }
+}
+
+.menuItem {
+  @include mixins.footerControlMenuItem;
+}
+
+.menuItemLabel {
+  white-space: nowrap;
+}
+
+.activeCheck {
+  @include mixins.footerControlActiveCheck;
+}

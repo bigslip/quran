@@ -1,13 +1,117 @@
-.triggerContainer {
-  border: 1px solid var(--color-text-default);
+@use './footerControlMixins' as mixins;
+
+.trigger {
+  @include mixins.footerControlTrigger;
+
+  &[aria-expanded='true'] .chevron,
+  &[data-state='open'] .chevron {
+    transform: rotate(180deg);
+  }
 }
 
-.iconContainer {
-  display: flex;
+.triggerSwatch {
+  @include mixins.footerControlBadge;
+  border: 1px solid var(--footer-control-border-hover);
+  box-shadow: inset 0 0 0 1px var(--footer-divider);
 }
-.suffixIconContainer {
-  display: flex;
-  position: relative;
-  inset-block-end: 1px;
-  transform: rotate(180deg);
+
+.textStack {
+  @include mixins.footerControlTextStack;
+}
+
+.eyebrow {
+  @include mixins.footerControlEyebrow;
+}
+
+.value {
+  @include mixins.footerControlValue;
+}
+
+.chevron {
+  @include mixins.footerControlChevron;
+}
+
+.menu {
+  @include mixins.footerControlMenu;
+}
+
+.menuItem {
+  @include mixins.footerControlMenuItem;
+
+  &[data-selected='true'] .menuThemeIcon {
+    color: var(--footer-accent-primary);
+  }
+}
+
+.menuItemLead {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.menuSwatch {
+  inline-size: 18px;
+  block-size: 18px;
+  border-radius: var(--border-radius-circle);
+  border: 1px solid var(--footer-control-border);
+  box-shadow: inset 0 0 0 1px var(--footer-divider);
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.menuThemeIcon {
+  inline-size: 15px;
+  block-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--footer-ink-secondary);
+
+  svg {
+    inline-size: 14px;
+    block-size: 14px;
+    color: inherit;
+  }
+}
+
+.menuItemLabel {
+  white-space: nowrap;
+}
+
+.activeCheck {
+  @include mixins.footerControlActiveCheck;
+}
+
+.swatchAuto {
+  background: linear-gradient(
+    135deg,
+    var(--swatch-auto-light) 0% 50%,
+    var(--swatch-auto-dark) 50% 100%
+  );
+}
+
+.swatchLight {
+  background: linear-gradient(
+    135deg,
+    var(--swatch-light-bg) 0% 54%,
+    var(--swatch-light-accent) 54% 100%
+  );
+}
+
+.swatchSepia {
+  background: linear-gradient(
+    135deg,
+    var(--swatch-sepia-bg) 0% 54%,
+    var(--swatch-sepia-accent) 54% 100%
+  );
+}
+
+.swatchDark {
+  background: linear-gradient(
+    135deg,
+    var(--swatch-dark-bg) 0% 54%,
+    var(--swatch-dark-accent) 54% 100%
+  );
 }

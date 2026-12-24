@@ -57,6 +57,8 @@ const HomepageFundraisingBanner = ({
   const isQuranReaderFloatingVisible = useSelector(selectIsQuranReaderFloatingBannerVisible);
   const isFloatingReaderBanner =
     context === FundraisingBannerContext.QuranReader && layout === FundraisingBannerLayout.Floating;
+  const isHomepageManuscript =
+    context === FundraisingBannerContext.Homepage && layout === FundraisingBannerLayout.Inline;
 
   const isVisible = (() => {
     if (context !== FundraisingBannerContext.QuranReader) return isHomepageVisible;
@@ -87,25 +89,32 @@ const HomepageFundraisingBanner = ({
     }
   };
 
+  const title = t('demo-banner.title', null, { default: 'Demo Version' });
+  const description = t('demo-banner.description', null, {
+    default:
+      'This is a demo version of Quran.ir for preview purposes. Some features are still in progress.',
+  });
+
   return (
     <div
       className={classNames(styles.container, {
         [styles.inline]: layout === FundraisingBannerLayout.Inline,
         [styles.floating]: layout === FundraisingBannerLayout.Floating,
+        [styles.homepageManuscript]: isHomepageManuscript,
       })}
       role="region"
-      aria-label={t('demo-banner.title')}
+      aria-label={title}
       data-testid="demo-version-banner"
     >
       <div className={classNames(styles.content, { [styles.dismissibleContent]: isDismissible })}>
-        <h2 className={styles.title}>{t('demo-banner.title')}</h2>
-        <p className={styles.description}>{t('demo-banner.description')}</p>
+        <h2 className={styles.title}>{title}</h2>
+        <p className={styles.description}>{description}</p>
       </div>
 
       {isDismissible && (
         <button
           onClick={onCloseClicked}
-          aria-label={t('close')}
+          aria-label={t('close', null, { default: 'Close' })}
           className={styles.closeButton}
           type="button"
         >

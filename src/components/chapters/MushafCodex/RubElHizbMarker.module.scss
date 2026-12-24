@@ -1,0 +1,45 @@
+.marker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.sm {
+  inline-size: 32px;
+  block-size: 32px;
+
+  .label {
+    font-size: 0.6875rem;
+  }
+}
+
+.md {
+  inline-size: 36px;
+  block-size: 36px;
+
+  .label {
+    font-size: 0.75rem;
+  }
+}
+
+.star {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  color: var(--body-folio-border-outer);
+  pointer-events: none;
+}
+
+.label {
+  position: relative;
+  z-index: 1;
+  color: var(--body-accent-gold);
+  opacity: 1;
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}

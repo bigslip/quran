@@ -1,7 +1,12 @@
-/* eslint-disable no-await-in-loop */
 import { expect, test } from '@playwright/test';
 
 import Homepage from '@/tests/POM/home-page';
+
+const expectedFooterLinks = [
+  { text: 'Sitemap', href: '/sitemap.xml', target: '_blank' },
+  { text: 'Privacy', href: '/privacy', target: '_blank' },
+  { text: 'Terms and Conditions', href: '/terms-and-conditions', target: '_blank' },
+] as const;
 
 let homePage: Homepage;
 
@@ -17,97 +22,40 @@ test('Copyright year is current', { tag: ['@fast', '@footer'] }, async ({ page }
 });
 
 test(
-  'Functional navigation links and legal links in the footer',
-  { tag: ['@footer'] },
+  'Only Sitemap, Privacy, and Terms and Conditions links are present in the footer',
+  { tag: ['@fast', '@footer'] },
   async ({ page }) => {
-    // Check that the links in the footer are working
     const footer = page.locator('footer');
-
     const allLinks = footer.locator('a');
 
-    const links = await allLinks.all();
-    // For loop is used here because the DOM can change while iterating over the links
-    // eslint-disable-next-line no-restricted-syntax
-    for (const link of links) {
-      const text = (await link.textContent())?.trim() || '';
-      const href = (await link.getAttribute('href')) || '';
-      const target = (await link.getAttribute('target')) || '';
+    await expect(allLinks).toHaveCount(expectedFooterLinks.length);
 
-      const expectedLink = footerLinks.find((l) => l.text === text);
-
-      if (expectedLink && expectedLink.target) {
-        // I did not put the links to the app stores in the footerLinks mock because they may change
-        if (expectedLink.href) {
-          expect(href, `Link with text "${text}" should have href "${expectedLink?.href}"`).toBe(
-            expectedLink.href,
-          );
-        }
-        if (expectedLink.target) {
-          expect(
-            target,
-            `Link with text "${text}" should have target "${expectedLink?.target}"`,
-          ).toBe(expectedLink.target);
-        }
-      }
-    }
-  },
-);
-
-test(
-  'Android and iOS app links are correct (the links should open the application store pages)',
-  { tag: ['@slow', '@footer'] },
-  async ({ page }) => {
-    const footer = page.locator('footer');
-
-    expect(
-      await footer.getByRole('link', { name: 'Quran For Android' }).getAttribute('href'),
-    ).toContain('play.google.com');
-    expect(await footer.getByRole('link', { name: 'Quran iOS' }).getAttribute('href')).toContain(
-      'apps.apple.com',
+    await Promise.all(
+      expectedFooterLinks.map(async (expectedLink, index) => {
+        const link = allLinks.nth(index);
+        await expect(link).toHaveText(expectedLink.text);
+        await expect(link).toHaveAttribute('href', expectedLink.href);
+        await expect(link).toHaveAttribute('target', expectedLink.target);
+      }),
     );
   },
 );
 
-const footerLinks = [
-  // Navigate section
-  { text: 'Home', href: '/', target: '' },
-  { text: 'Quran Radio', href: '/radio', target: '' },
-  { text: 'Reciters', href: '/reciters', target: '' },
-  { text: 'About Us', href: '/about-us', target: '' },
-  { text: 'Developers', href: '/developers', target: '' },
-  { text: 'Product Updates', href: '/product-updates', target: '' },
-  { text: 'Feedback', href: 'https://feedback.quran.ir/', target: '_blank' },
-  { text: 'Help', href: '/support', target: '' },
+test(
+  'No app download links are rendered in the footer',
+  { tag: ['@fast', '@footer'] },
+  async ({ page }) => {
+    const footer = page.locator('footer');
 
-  // Our Projects section
-  { text: 'Quran.ir', href: 'https://quran.ir', target: '' },
-  {
-    text: 'Quran For Android',
-    href: '',
-    target: '_blank',
+    await expect(footer.locator('a[href*="play.google.com"]')).toHaveCount(0);
+    await expect(footer.locator('a[href*="apps.apple.com"]')).toHaveCount(0);
+
+    const retiredAppLabels = ['Quran For Android', 'Quran iOS', 'App Store', 'Google Play'];
+    await Promise.all(
+      retiredAppLabels.map(async (label) => {
+        await expect(footer.getByRole('link', { name: new RegExp(label, 'i') })).toHaveCount(0);
+        await expect(footer.getByText(new RegExp(label, 'i'))).toHaveCount(0);
+      }),
+    );
   },
-  {
-    text: 'Quran iOS',
-    href: '',
-    target: '_blank',
-  },
-  { text: 'QuranReflect.com', href: 'https://quranreflect.com', target: '_blank' },
-  { text: 'Thaqalayn.net', href: 'https://thaqalayn.net', target: '_blank' },
-  { text: 'Al-Islam.org', href: 'https://al-islam.org', target: '_blank' },
-  { text: 'Nuqayah.com', href: 'https://nuqayah.com', target: '_blank' },
-  { text: 'Legacy.Quran.ir', href: 'https://legacy.quran.ir', target: '_blank' },
-  { text: 'Corpus.Quran.ir', href: 'https://corpus.quran.ir', target: '_blank' },
-  { text: 'Quran.Foundation', href: 'https://quran.foundation', target: '_blank' },
-
-  // Popular Links section
-  { text: 'Ayatul Kursi', href: '/ayatul-kursi', target: '' },
-  { text: 'Yaseen', href: '/ya-sin', target: '' },
-  { text: 'Al Mulk', href: '/al-mulk', target: '' },
-  { text: 'Ar-Rahman', href: '/ar-rahman', target: '' },
-  { text: 'Al Kahf', href: '/al-kahf', target: '' },
-
-  // Bottom Links section
-  { text: 'Sitemap', href: '/sitemap.xml', target: '_blank' },
-  { text: 'Privacy', href: '/privacy', target: '_blank' },
-  { text: 'Terms and Conditions', href: '/terms-and-conditions', target: '_blank' },
-];
+);

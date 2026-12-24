@@ -1,6 +1,4 @@
-/* eslint-disable max-lines */
-/* eslint-disable react/no-multi-comp */
-import React, { useEffect, useMemo, useState } from 'react';
+import React from 'react';
 
 import classNames from 'classnames';
 import { NextPage, GetStaticProps } from 'next';
@@ -11,19 +9,17 @@ import { useSelector } from 'react-redux';
 import styles from './index.module.scss';
 
 import ChapterAndJuzListWrapper from '@/components/chapters/ChapterAndJuzList';
+import ExploreTopicsSection from '@/components/HomePage/ExploreTopicsSection';
+import OrnamentalDivider from '@/components/HomePage/HeroCalligraphyHeader/OrnamentalDivider';
 import HomePageHero from '@/components/HomePage/HomePageHero';
 import IlluminatedBackdrop from '@/components/HomePage/IlluminatedBackdrop/IlluminatedBackdrop';
-import LearningPlansLoading from '@/components/HomePage/LearningPlansSection/Loading';
 import SpiritualPrayerRibbonSkeleton from '@/components/HomePage/SpiritualPrayerRibbon/SpiritualPrayerRibbonSkeleton';
 import NextSeoWrapper from '@/components/NextSeoWrapper';
 import { PrayerTimesProvider } from '@/contexts/PrayerTimesContext';
-import useAuthData from '@/hooks/auth/useAuthData';
-import useIsMobile from '@/hooks/useIsMobile';
 import { selectIsHomepageBannerVisible } from '@/redux/slices/fundraisingBanner';
 import { getAllChaptersData } from '@/utils/chapter';
 import { getLanguageAlternates } from '@/utils/locale';
 import { getCanonicalUrl } from '@/utils/navigation';
-import getCurrentDayAyah from '@/utils/quranInYearCalendar';
 import { ChaptersResponse } from 'types/ApiResponses';
 import ChaptersData from 'types/ChaptersData';
 
@@ -44,44 +40,13 @@ const HomepageFundraisingBanner = dynamic(
   { ssr: false },
 );
 
-const MobileHomepageSections = dynamic(
-  () => import('@/components/HomePage/MobileHomepageSections'),
-  { ssr: false },
-);
-
-const LearningPlansSection = dynamic(() => import('@/components/HomePage/LearningPlansSection'), {
-  ssr: false,
-  loading: () => <LearningPlansLoading />,
-});
-
-const QuranInYearSection = dynamic(() => import('@/components/HomePage/QuranInYearSection'), {
-  ssr: false,
-});
-
-const ExploreTopicsSection = dynamic(() => import('@/components/HomePage/ExploreTopicsSection'), {
-  ssr: false,
-});
-
 type IndexProps = {
   chaptersResponse: ChaptersResponse;
   chaptersData: ChaptersData;
 };
 
-const Index: NextPage<IndexProps> = ({
-  chaptersResponse: { chapters },
-  chaptersData,
-}): JSX.Element => {
+const Index: NextPage<IndexProps> = ({ chaptersResponse: { chapters } }): JSX.Element => {
   const { t, lang } = useTranslation('home');
-  const [isMounted, setIsMounted] = useState(false);
-  const isMobile = useIsMobile();
-  const { isAuthenticated } = useAuthData();
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
-  const isUserLoggedIn = isMounted && isAuthenticated;
-  const todayAyah = useMemo(() => getCurrentDayAyah(), []);
   const isBannerVisible = useSelector(selectIsHomepageBannerVisible);
 
   return (
@@ -91,7 +56,7 @@ const Index: NextPage<IndexProps> = ({
         url={getCanonicalUrl(lang, '')}
         languageAlternates={getLanguageAlternates('')}
       />
-      <div className={styles.pageContainer}>
+      <main className={styles.pageContainer}>
         <div className={styles.flow}>
           <IlluminatedBackdrop className={styles.sanctuaryHeroStage}>
             <PrayerTimesProvider>
@@ -104,90 +69,27 @@ const Index: NextPage<IndexProps> = ({
               <ReadingSection />
             </div>
             {isBannerVisible ? (
-              <div
-                className={classNames(
-                  styles.flowItem,
-                  styles.fullWidth,
-                  styles.homepageCard,
-                  styles.homepageFundraisingCard,
-                )}
-              >
+              <div className={classNames(styles.flowItem, styles.bannerSlot)}>
                 <HomepageFundraisingBanner />
               </div>
             ) : null}
             <div
               id="chapter-and-juz-list"
-              className={classNames(
-                styles.flowItem,
-                styles.fullWidth,
-                styles.homepageCard,
-                styles.chapterListCard,
-              )}
+              className={classNames(styles.flowItem, styles.codexSlot)}
             >
               <ChapterAndJuzListWrapper chapters={chapters} />
             </div>
-            {isMounted && isMobile ? (
-              <MobileHomepageSections
-                isUserLoggedIn={isUserLoggedIn}
-                todayAyah={todayAyah}
-                chaptersData={chaptersData}
-              />
-            ) : (
-              <>
-                {isUserLoggedIn ? (
-                  <>
-                    <div
-                      className={classNames(styles.flowItem, styles.fullWidth, styles.homepageCard)}
-                    >
-                      <LearningPlansSection />
-                    </div>
-                    {todayAyah ? (
-                      <div
-                        className={classNames(
-                          styles.flowItem,
-                          styles.fullWidth,
-                          styles.homepageCard,
-                        )}
-                      >
-                        <QuranInYearSection chaptersData={chaptersData} />
-                      </div>
-                    ) : null}
-                    <div
-                      className={classNames(styles.flowItem, styles.fullWidth, styles.homepageCard)}
-                    >
-                      <ExploreTopicsSection />
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div
-                      className={classNames(styles.flowItem, styles.fullWidth, styles.homepageCard)}
-                    >
-                      <ExploreTopicsSection />
-                    </div>
-                    <div
-                      className={classNames(styles.flowItem, styles.fullWidth, styles.homepageCard)}
-                    >
-                      <LearningPlansSection />
-                    </div>
-                    {todayAyah ? (
-                      <div
-                        className={classNames(
-                          styles.flowItem,
-                          styles.fullWidth,
-                          styles.homepageCard,
-                        )}
-                      >
-                        <QuranInYearSection chaptersData={chaptersData} />
-                      </div>
-                    ) : null}
-                  </>
-                )}
-              </>
-            )}
+            <div className={classNames(styles.flowItem, styles.dividerSlot)} aria-hidden="true">
+              <span className={styles.dividerRule} />
+              <OrnamentalDivider className={styles.guidesDivider} />
+              <span className={styles.dividerRule} />
+            </div>
+            <div className={classNames(styles.flowItem, styles.guidesSlot)}>
+              <ExploreTopicsSection />
+            </div>
           </div>
         </div>
-      </div>
+      </main>
     </>
   );
 };

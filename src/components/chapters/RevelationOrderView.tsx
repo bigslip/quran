@@ -3,7 +3,7 @@ import React, { useCallback, useContext, useMemo } from 'react';
 import { useRouter } from 'next/router';
 import { useDispatch } from 'react-redux';
 
-import IslamicSanctuaryBoard from './IslamicSanctuaryBoard/IslamicSanctuaryBoard';
+import { CodexLayoutMode, MushafCodexSpread } from './MushafCodex';
 
 import DataContext from '@/contexts/DataContext';
 import usePersistPreferenceGroup from '@/hooks/auth/usePersistPreferenceGroup';
@@ -23,11 +23,13 @@ const REVELATION_ORDER_MAP = new Map<number, number>(
 type RevelationOrderViewProps = {
   isDescending: boolean;
   chapters: Chapter[];
+  layoutMode?: CodexLayoutMode;
 };
 
 const RevelationOrderView: React.FC<RevelationOrderViewProps> = ({
   isDescending,
   chapters,
+  layoutMode = CodexLayoutMode.Ledger,
 }: RevelationOrderViewProps) => {
   const router = useRouter();
   const dispatch = useDispatch();
@@ -87,8 +89,10 @@ const RevelationOrderView: React.FC<RevelationOrderViewProps> = ({
   );
 
   return (
-    <IslamicSanctuaryBoard
+    <MushafCodexSpread
       chapters={sortedChaptersByRevelationOrder}
+      layoutMode={layoutMode}
+      showJuzJump={false}
       getOrderNumber={getOrderNumber}
       onChapterClick={onSurahClicked}
     />

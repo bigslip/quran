@@ -48,6 +48,7 @@ export default defineConfig({
       '@/styles': path.resolve(__dirname, './src/styles'),
       types: path.resolve(__dirname, './types'),
       src: path.resolve(__dirname, './src'),
+      'i18n.json': path.resolve(__dirname, './i18n.json'),
       '@/api': path.resolve(__dirname, './src/api.ts'),
       '@/lib': path.resolve(__dirname, './src/lib'),
       '@/hooks': path.resolve(__dirname, './src/hooks'),

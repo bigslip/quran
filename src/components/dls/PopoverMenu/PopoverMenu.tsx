@@ -163,6 +163,7 @@ export const PopoverMenuItem = ({
       id={id}
       data-testid={dataTestId}
       data-selected={isSelected}
+      aria-current={isSelected ? 'true' : undefined}
     >
       {icon && (
         <span

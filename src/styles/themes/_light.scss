@@ -195,4 +195,43 @@
   --hero-strip-border: #dfcfa9;
   --hero-ink-primary: #1c1917;
   --hero-ink-secondary: #5c554b;
+
+  // Illuminated Colophon Footer Tokens (Daylight Vellum)
+  --footer-bg: #f3ecdc;
+  --footer-glow: rgba(176, 125, 43, 0.08);
+  --footer-shamsa-stroke: rgba(176, 125, 43, 0.11);
+  --footer-top-rule: rgba(176, 125, 43, 0.42);
+  --footer-divider: rgba(176, 125, 43, 0.22);
+  --footer-calligraphy-color: #0b4f3f;
+  --footer-ink-primary: #1c1917;
+  --footer-ink-secondary: #544c42;
+  --footer-accent-gold: #825513;
+  --footer-accent-primary: #0b4f3f;
+  --footer-control-bg: #fffdf8;
+  --footer-control-bg-hover: #faf6ee;
+  --footer-control-border: #d8c5a0;
+  --footer-control-border-hover: #b07d2b;
+  --footer-control-shadow: 0 2px 10px rgba(28, 25, 23, 0.05);
+  --footer-menu-bg: #fffdf8;
+  --footer-menu-border: #d4b475;
+  --footer-menu-item-hover: rgba(11, 79, 63, 0.08);
+  --footer-menu-item-selected: rgba(11, 79, 63, 0.13);
+  --footer-menu-shadow: 0 12px 32px rgba(28, 25, 23, 0.12), 0 0 1px rgba(176, 125, 43, 0.3);
+
+  // Mushaf Codex Body Tokens (Daylight Vellum)
+  --body-canvas-bg: #faf6ee;
+  --body-folio-bg: #fffdf8;
+  --body-folio-border-outer: #d4b475;
+  --body-folio-border-inner: rgba(212, 180, 117, 0.42);
+  --body-row-divider: rgba(176, 125, 43, 0.16);
+  --body-row-hover-bg: #f3ecdc;
+  --body-row-accent: #0b4f3f;
+  --body-accent-fg: #faf6ee;
+  --body-control-bg: #fffdf8;
+  --body-control-border: #ddd3be;
+  --body-control-border-hover: #b07d2b;
+  --body-ink-primary: #1c1917;
+  --body-ink-secondary: #5c554b;
+  --body-accent-gold: #8f6019;
+  --body-calligraphy-color: #0b4f3f;
 }

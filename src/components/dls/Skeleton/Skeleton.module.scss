@@ -13,24 +13,37 @@ $animationDuration: 8s;
   border-radius: var(--border-radius-default);
 }
 
-.active::before {
-  border-radius: var(--border-radius-default);
+.active {
+  &::before {
+    border-radius: var(--border-radius-default);
+
+    animation: 1.5s ease-in-out 0.5s infinite normal none running loading;
+
+    content: ' ';
+    position: absolute;
+
+    inset-block: 0;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
+  }
 
   @include theme.light {
-    background-color: var(--color-secondary-faded);
+    &::before {
+      background-color: var(--color-secondary-faded);
+    }
   }
+
   @include theme.dark {
-    background-color: var(--color-background-alternative-faded);
+    &::before {
+      background-color: var(--color-background-alternative-faded);
+    }
   }
 
-  animation: 1.5s ease-in-out 0.5s infinite normal none running loading;
-
-  content: ' ';
-  position: absolute;
-
-  inset-block: 0;
-  inset-inline-start: 0;
-  inset-inline-end: 0;
+  @include theme.sepia {
+    &::before {
+      background-color: var(--color-secondary-faded);
+    }
+  }
 }
 
 .rounded::before {

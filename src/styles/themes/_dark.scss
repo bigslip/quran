@@ -186,4 +186,43 @@
   --hero-strip-border: rgba(217, 164, 65, 0.24);
   --hero-ink-primary: #f3efe6;
   --hero-ink-secondary: #9fa8b7;
+
+  // Illuminated Colophon Footer Tokens (Tahajjud Midnight)
+  --footer-bg: #080f1a;
+  --footer-glow: rgba(217, 164, 65, 0.08);
+  --footer-shamsa-stroke: rgba(217, 164, 65, 0.1);
+  --footer-top-rule: rgba(217, 164, 65, 0.34);
+  --footer-divider: rgba(217, 164, 65, 0.16);
+  --footer-calligraphy-color: #f3efe6;
+  --footer-ink-primary: #f3efe6;
+  --footer-ink-secondary: #a7b1c2;
+  --footer-accent-gold: #d9a441;
+  --footer-accent-primary: #2fa8a0;
+  --footer-control-bg: #101b2e;
+  --footer-control-bg-hover: #162540;
+  --footer-control-border: rgba(217, 164, 65, 0.26);
+  --footer-control-border-hover: rgba(217, 164, 65, 0.56);
+  --footer-control-shadow: 0 4px 16px rgba(4, 9, 18, 0.45);
+  --footer-menu-bg: #101b2e;
+  --footer-menu-border: rgba(217, 164, 65, 0.34);
+  --footer-menu-item-hover: rgba(47, 168, 160, 0.14);
+  --footer-menu-item-selected: rgba(47, 168, 160, 0.22);
+  --footer-menu-shadow: 0 16px 40px rgba(4, 9, 18, 0.65), 0 0 1px rgba(217, 164, 65, 0.32);
+
+  // Mushaf Codex Body Tokens (Tahajjud Midnight)
+  --body-canvas-bg: #0b1320;
+  --body-folio-bg: #101b2e;
+  --body-folio-border-outer: rgba(217, 164, 65, 0.36);
+  --body-folio-border-inner: rgba(217, 164, 65, 0.16);
+  --body-row-divider: rgba(217, 164, 65, 0.12);
+  --body-row-hover-bg: #16243d;
+  --body-row-accent: #2fa8a0;
+  --body-accent-fg: #0b1320;
+  --body-control-bg: #121e33;
+  --body-control-border: #243452;
+  --body-control-border-hover: rgba(217, 164, 65, 0.48);
+  --body-ink-primary: #f3efe6;
+  --body-ink-secondary: #9fa8b7;
+  --body-accent-gold: #d9a441;
+  --body-calligraphy-color: #f3efe6;
 }

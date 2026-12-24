@@ -33,6 +33,17 @@
   "calendar-cta": "التقويم",
   "chapters-and-verses": "السور والآيات",
   "clear-filters": "مسح التصفية",
+  "codex": {
+    "filter-placeholder": "تصفية السورة أو رقمها...",
+    "grid-view": "شبكة",
+    "juz-jump-aria": "الانتقال إلى الجزء {{juz}}",
+    "juz-jump-label": "انتقال سريع للجزء",
+    "juz-label": "الجزء {{number}}",
+    "ledger-view": "فهرس",
+    "results-count": "{{count}} سورة",
+    "surah-range": "السور {{start}} – {{end}}",
+    "view-mode-aria": "طريقة عرض السور"
+  },
   "community-subtitle": "تواصل، وتدبر، وشارك الأفكار مع الأمة الإسلامية حول العالم",
   "companion-desc": "اقرأ بدون إنترنت، واستمع لأكثر من 30 قارئًا، وحدد أهدافك وقم بمزامنة قراءتك بسهولة عبر جميع أجهزتك.",
   "companion-title": "احمل القرآن في كل مكان",
@@ -60,6 +71,10 @@
   "greeting-sub-morning": "ابدأ يومك بنور القرآن الكريم وبركته",
   "greeting-sub-night": "طمأنينة وسكون مع آيات الله عز وجل",
   "grow-beyond-ramadan": "استمر فى التقدم معنا <modalLink> بعد رمضان </modalLink>",
+  "guides": {
+    "quranic-calendar": "التقويم القرآني",
+    "title": "أدلة قراءة مختارة"
+  },
   "hero": {
     "al-quran-al-karim": "القرآن الكريم",
     "ayah-loading": "جارٍ تحميل آية اليوم",

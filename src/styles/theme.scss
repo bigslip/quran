@@ -130,6 +130,16 @@
   // Modern Spiritual Sanctuary Tokens
   --backdrop-filter-frosted: blur(16px) saturate(180%);
 
+  // Theme Swatch Preview Tokens (constant across active themes)
+  --swatch-light-bg: #faf6ee;
+  --swatch-light-accent: #0b4f3f;
+  --swatch-dark-bg: #0b1320;
+  --swatch-dark-accent: #2fa8a0;
+  --swatch-sepia-bg: #f5ecd8;
+  --swatch-sepia-accent: #8a5614;
+  --swatch-auto-light: #faf6ee;
+  --swatch-auto-dark: #0b1320;
+
   @include shades.shades-dangerous;
   @include light.mode;
 }

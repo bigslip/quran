@@ -1,8 +1,7 @@
 import { test, expect } from '@playwright/test';
 
-import ayahOfTheDayData from '@/data/ayah_of_the_day.json';
 import Homepage from '@/tests/POM/home-page';
-import { getJuzContainerTestId, getSurahPetalCardTestId, TestId } from '@/tests/test-ids';
+import { getJuzContainerTestId, getSurahCodexItemTestId, TestId } from '@/tests/test-ids';
 
 let homePage: Homepage;
 
@@ -48,95 +47,38 @@ test(
 );
 
 test(
-  'Quran in a Year section appears and has a Quranic verse',
-  { tag: ['@slow', '@homepage', '@quran-in-a-year', '@smoke'] },
+  'Minimalist Mushaf homepage omits retired duplicate sections while keeping the Hero Living Ayah card',
+  { tag: ['@homepage', '@smoke'] },
   async ({ page }) => {
-    // Check if today's date has an entry in the ayah_of_the_day.json file
-    const now = new Date();
-    const day = String(now.getUTCDate()).padStart(2, '0');
-    const month = String(now.getUTCMonth() + 1).padStart(2, '0'); // Months are 0-indexed
-    const year = now.getUTCFullYear();
-    const todayString = `${day}/${month}/${year}`;
-
-    const ayahEntry = ayahOfTheDayData.find((entry) => entry.date === todayString);
-    if (!ayahEntry) {
-      test.skip(true, `No Ayah of the Day entry for today's date: ${todayString}`);
-      return;
-    }
-
     await homePage.goTo();
-    await page.evaluate(() => localStorage.clear());
-    await homePage.reload();
 
-    const quranInAYearSection = page.getByTestId(TestId.QURAN_IN_A_YEAR_SECTION);
-    await expect(quranInAYearSection).toBeVisible();
-    await expect
-      .poll(async () => (await quranInAYearSection.textContent()) || '')
-      .toContain('Week’s Reading'); // Translator name indicates verse + translation rendered
+    await expect(page.getByTestId('living-ayah-card')).toBeVisible();
+    await expect(page.getByTestId(TestId.QURAN_IN_A_YEAR_SECTION)).toHaveCount(0);
+    await expect(page.getByTestId(TestId.LEARNING_PLANS_SECTION)).toHaveCount(0);
   },
 );
 
-test(
-  'Learning Plans section appears with at least 3 items',
-  { tag: ['@homepage', '@learning-plans', '@smoke'] },
-  async ({ page }) => {
-    await page.route('**/courses*', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          data: [
-            {
-              id: 'course-1',
-              title: 'The Rescuer: Powerful Lessons in Surah Al-Mulk',
-              slug: 'the-rescuer-powerful-lessons-in-surah-al-mulk',
-              thumbnail: '/images/homepage.png',
-              image: '/images/homepage.png',
-              authors: [{ name: 'Quran.ir' }],
-              lessons: [],
-            },
-            {
-              id: 'course-2',
-              title: 'Four Pillars of Surah Al-Kahf',
-              slug: 'four-pillars-of-surah-al-kahf',
-              thumbnail: '/images/homepage.png',
-              image: '/images/homepage.png',
-              authors: [{ name: 'Quran.ir' }],
-              lessons: [],
-            },
-            {
-              id: 'course-3',
-              title: 'Reflections on Surah Yaseen',
-              slug: 'reflections-on-surah-yaseen',
-              thumbnail: '/images/homepage.png',
-              image: '/images/homepage.png',
-              authors: [{ name: 'Quran.ir' }],
-              lessons: [],
-            },
-          ],
-          pagination: { hasNextPage: false, hasPreviousPage: false },
-        }),
-      });
-    });
-
-    await homePage.goTo();
-
-    const learningPlansSection = page.getByTestId(TestId.COURSES_LIST);
-    await expect(learningPlansSection).toBeVisible();
-
-    const items = learningPlansSection.getByRole('link');
-    expect(await items.count()).toBeGreaterThanOrEqual(3);
-  },
-);
-
-test('Explore Topics section appears with at least 1 item', async ({ page }) => {
+test('Curated Reading Guides section renders 5 same-tab links including Ayatul Kursi and Calendar', async ({
+  page,
+}) => {
   await homePage.goTo();
 
   const exploreTopicsSection = page.getByTestId(TestId.EXPLORE_TOPICS_CONTAINER);
   await expect(exploreTopicsSection).toBeVisible();
 
   const items = exploreTopicsSection.getByRole('link');
-  expect(await items.count()).toBeGreaterThanOrEqual(1);
+  await expect(items).toHaveCount(5);
+
+  const linkMetadata = await items.evaluateAll((elements) =>
+    elements.map((element) => ({
+      href: element.getAttribute('href') || '',
+      target: element.getAttribute('target'),
+    })),
+  );
+
+  expect(linkMetadata.some(({ href }) => href.endsWith('/ayatul-kursi'))).toBe(true);
+  expect(linkMetadata.some(({ href }) => href.endsWith('/calendar'))).toBe(true);
+  expect(linkMetadata.every(({ target }) => target !== '_blank')).toBe(true);
 });
 
 test('Surah is selected by default', { tag: ['@smoke'] }, async ({ page }) => {
@@ -150,13 +92,41 @@ test('Surah is selected by default', { tag: ['@smoke'] }, async ({ page }) => {
 test('All 114 surahs are displayed in the surah list', async ({ page }) => {
   await homePage.goTo();
 
-  const surahBoard = page.getByTestId(TestId.ISLAMIC_SANCTUARY_BOARD);
-  await expect(surahBoard).toBeVisible();
+  const codexSpread = page.getByTestId(TestId.MUSHAF_CODEX_SPREAD);
+  await expect(codexSpread).toBeVisible();
 
-  await expect(surahBoard.getByTestId(getSurahPetalCardTestId(1))).toBeVisible();
-  await expect(surahBoard.getByTestId(getSurahPetalCardTestId(114))).toBeVisible();
-  expect(await surahBoard.locator('[data-testid^="surah-petal-card-"]').count()).toBe(114);
+  await expect(codexSpread.getByTestId(getSurahCodexItemTestId(1))).toBeVisible();
+  await expect(codexSpread.getByTestId(getSurahCodexItemTestId(114))).toBeVisible();
+  expect(await codexSpread.locator('[data-testid^="surah-codex-item-"]').count()).toBe(114);
 });
+
+test(
+  'Mushaf Codex switches between Ledger and Grid layouts and toggles Juz Jump during search',
+  { tag: ['@homepage'] },
+  async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Desktop Ledger/Grid layout toggle and Juz Jump check');
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await homePage.goTo();
+
+    const codexSpread = page.getByTestId(TestId.MUSHAF_CODEX_SPREAD);
+    await expect(codexSpread).toBeVisible();
+    await expect(codexSpread).toHaveAttribute('data-layout', 'ledger');
+
+    const juzJump30 = page.getByTestId('juz-jump-30');
+    await expect(juzJump30).toBeVisible();
+
+    await page.getByTestId(TestId.CODEX_VIEW_GRID).click();
+    await expect(codexSpread).toHaveAttribute('data-layout', 'grid');
+
+    await page.getByTestId(TestId.CODEX_VIEW_LEDGER).click();
+    await expect(codexSpread).toHaveAttribute('data-layout', 'ledger');
+
+    const searchInput = page.getByTestId('surah-search-input');
+    await searchInput.fill('Yasin');
+    await expect(juzJump30).toHaveCount(0);
+  },
+);
 
 test('All 30 juz are displayed when switching to the juz tab', async ({ page }) => {
   await homePage.goTo();

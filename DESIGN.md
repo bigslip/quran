@@ -2,7 +2,7 @@
 
 > **Direction:** Direction A — _Shamsa & Tazhib_ (Sacred Manuscript Sanctuary) **Scope:**
 > Authoritative visual grammar, semantic tokens, typography, spacing, ornamentation, motion, RTL,
-> and accessibility contract for Quran.ir surfaces. **Source of Truth in Code:**
+> and accessibility contract for Quran.ir surfaces. **Source of Truth in Code:** >
 > `src/styles/theme.scss`, `src/styles/themes/_light.scss`, `src/styles/themes/_dark.scss`,
 > `src/styles/themes/_sepia.scss`, `src/styles/_breakpoints.scss`, `src/styles/fonts.scss`.
 
@@ -60,6 +60,26 @@ by `src/styles/ThemeProvider.tsx` and pre-paint bootstrap `src/styles/themeBoots
 | `--hero-ink-primary`       | `#1c1917`                   | `#f3efe6`                  | `#261e16`                    | Arabic verse, prayer times, primary copy        |
 | `--hero-ink-secondary`     | `#5c554b`                   | `#9fa8b7`                  | `#6b5e4f`                    | Translations, dates, placeholders, metadata     |
 
+### Mushaf Codex Body Semantic Tokens (`--body-*`)
+
+| Semantic Token                | Light (_Daylight Vellum_)   | Dark (_Tahajjud Midnight_) | Sepia (_Heirloom Parchment_) | Role                                                   |
+| :---------------------------- | :-------------------------- | :------------------------- | :--------------------------- | :----------------------------------------------------- |
+| `--body-canvas-bg`            | `#faf6ee`                   | `#0b1320`                  | `#f5ecd8`                    | Continuous homepage body ground                        |
+| `--body-folio-bg`             | `#fffdf8`                   | `#101b2e`                  | `#fbf7ee`                    | Codex folio spread, Juz folios & guide tile surface    |
+| `--body-folio-border-outer`   | `#d4b475`                   | `rgba(217, 164, 65, 0.36)` | `#c8a96e`                    | Outer double-frame manuscript hairline                 |
+| `--body-folio-border-inner`   | `rgba(212, 180, 117, 0.42)` | `rgba(217, 164, 65, 0.16)` | `rgba(200, 169, 110, 0.42)`  | Inner inset hairline & centered Ledger spine           |
+| `--body-row-divider`          | `rgba(176, 125, 43, 0.16)`  | `rgba(217, 164, 65, 0.12)` | `rgba(154, 99, 26, 0.16)`    | Hairline Surah ledger row separator                    |
+| `--body-row-hover-bg`         | `#f3ecdc`                   | `#16243d`                  | `#efe4ce`                    | Calm parchment/lapis row & tile hover wash             |
+| `--body-row-accent`           | `#0b4f3f`                   | `#2fa8a0`                  | `#1b4d3e`                    | Active filter pills, inline-start hover bar & tab rule |
+| `--body-accent-fg`            | `#faf6ee`                   | `#0b1320`                  | `#fbf7ee`                    | Foreground text/icons on `--body-row-accent`           |
+| `--body-control-bg`           | `#fffdf8`                   | `#121e33`                  | `#fbf7ee`                    | Search input, inactive pills, sort & view toggle       |
+| `--body-control-border`       | `#ddd3be`                   | `#243452`                  | `#cdbb99`                    | Index toolbar control hairline border                  |
+| `--body-control-border-hover` | `#b07d2b`                   | `rgba(217, 164, 65, 0.48)` | `#9a631a`                    | Control hover hairline accent                          |
+| `--body-ink-primary`          | `#1c1917`                   | `#f3efe6`                  | `#261e16`                    | Surah names, titles, active tab & toolbar text         |
+| `--body-ink-secondary`        | `#5c554b`                   | `#9fa8b7`                  | `#6b5e4f`                    | Translations, ayah counts, inactive tabs & metadata    |
+| `--body-accent-gold`          | `#8f6019`                   | `#d9a441`                  | `#8a5614`                    | Rub el Hizb numerals, eyebrows & Juz jump links        |
+| `--body-calligraphy-color`    | `#0b4f3f`                   | `#f3efe6`                  | `#1b4d3e`                    | Calligraphic Arabic Surah ligatures (`surahnames`)     |
+
 ### Global Surface & Interactive Tokens
 
 | Token                         | Light                                                                 | Dark                                                                | Sepia                                                                 |
@@ -77,16 +97,24 @@ by `src/styles/ThemeProvider.tsx` and pre-paint bootstrap `src/styles/themeBoots
 All foreground/background pairings meet WCAG 2.1 AA (≥ 4.5:1 for normal text), with primary reading
 ink exceeding AAA (≥ 7:1):
 
-| Pairing                                      |  Light  |  Dark   |  Sepia  |
-| :------------------------------------------- | :-----: | :-----: | :-----: |
-| `--hero-ink-primary` on `--hero-canvas-bg`   | 16.22:1 | 16.22:1 | 13.97:1 |
-| `--hero-ink-primary` on `--hero-card-bg`     | 17.20:1 | 15.02:1 | 15.35:1 |
-| `--hero-ink-secondary` on `--hero-canvas-bg` | 6.82:1  | 7.76:1  | 5.35:1  |
-| `--hero-ink-secondary` on `--hero-strip-bg`  | 6.25:1  | 7.27:1  | 4.99:1  |
-| `--hero-primary-fg` on `--hero-primary-bg`   | 8.84:1  | 6.41:1  | 9.02:1  |
-| `--hero-accent-gold` on `--hero-card-bg`     | 5.36:1  | 7.66:1  | 5.74:1  |
-| `--hero-accent-gold` on `--hero-canvas-bg`   | 5.05:1  | 8.28:1  | 5.22:1  |
-| `--hero-accent-gold` on `--hero-strip-bg`    | 4.63:1  | 7.75:1  | 4.87:1  |
+| Pairing                                         |  Light  |  Dark   |  Sepia  |
+| :---------------------------------------------- | :-----: | :-----: | :-----: |
+| `--hero-ink-primary` on `--hero-canvas-bg`      | 16.22:1 | 16.22:1 | 13.97:1 |
+| `--hero-ink-primary` on `--hero-card-bg`        | 17.20:1 | 15.02:1 | 15.35:1 |
+| `--hero-ink-secondary` on `--hero-canvas-bg`    | 6.82:1  | 7.76:1  | 5.35:1  |
+| `--hero-ink-secondary` on `--hero-strip-bg`     | 6.25:1  | 7.27:1  | 4.99:1  |
+| `--hero-primary-fg` on `--hero-primary-bg`      | 8.84:1  | 6.41:1  | 9.02:1  |
+| `--hero-accent-gold` on `--hero-card-bg`        | 5.36:1  | 7.66:1  | 5.74:1  |
+| `--hero-accent-gold` on `--hero-canvas-bg`      | 5.05:1  | 8.28:1  | 5.22:1  |
+| `--hero-accent-gold` on `--hero-strip-bg`       | 4.63:1  | 7.75:1  | 4.87:1  |
+| `--body-ink-primary` on `--body-folio-bg`       | 17.20:1 | 15.02:1 | 15.35:1 |
+| `--body-ink-primary` on `--body-row-hover-bg`   | 14.86:1 | 13.52:1 | 13.02:1 |
+| `--body-ink-secondary` on `--body-folio-bg`     | 7.23:1  | 7.19:1  | 5.88:1  |
+| `--body-ink-secondary` on `--body-row-hover-bg` | 6.25:1  | 6.47:1  | 4.99:1  |
+| `--body-accent-gold` on `--body-folio-bg`       | 5.36:1  | 7.66:1  | 5.74:1  |
+| `--body-accent-gold` on `--body-row-hover-bg`   | 4.63:1  | 6.90:1  | 4.87:1  |
+| `--body-accent-fg` on `--body-row-accent`       | 8.84:1  | 6.41:1  | 9.02:1  |
+| `--body-calligraphy-color` on `--body-folio-bg` | 9.37:1  | 15.02:1 | 9.02:1  |
 
 ---
 
@@ -130,6 +158,28 @@ ink exceeding AAA (≥ 7:1):
   `min-block-size: 56px` on desktop single row (2-row grid below `1024px`: location + toggle on top,
   5 prayers separated by hairline below).
 
+### Mushaf Codex Body Layout & Hierarchy (`src/components/chapters/MushafCodex/`)
+
+- **Continuous Manuscript Ground:** Homepage body flows seamlessly on `--body-canvas-bg` directly
+  from the Hero's Prayer Horizon Strip down to the Colophon Footer's tapered gold top rule.
+- **Unified Index Toolbar (`MushafIndexToolbar`):** Leading hairline-underlined Radix tabs (**Surah
+  · Juz · Revelation Order**) paired with inline search filter, **All / Makki / Madani** filter
+  pills, semantic sort toggle, and tablet/desktop (`>= 768px`) **Ledger | Grid** layout switch
+  (SSR-safe `localStorage` persistence).
+- **Row-Major Two-Column Ledger (`MushafCodexSpread`, default):** All 114 Surahs rendered inside
+  `ManuscriptFrame` in a row-major 2-column CSS Grid on desktop (`>= 1024px`: `1 | 2`, `3 | 4`, …,
+  `113 | 114`, single column below `1024px`) with a centered hairline gold vertical spine and
+  `content-visibility: auto`. Top `JuzJumpStrip` (`1 · 5 · 10 · 15 · 20 · 25 · 30`) renders only in
+  unfiltered ascending Surah view.
+- **Alternate Folio Grid (`data-layout="grid"`):** 3-column desktop / 2-column tablet hairline
+  `MushafCodexCard` tiles sharing the same Rub el Hizb numeral medallion, translated meaning,
+  metadata, and calligraphic Arabic ligature.
+- **Manuscript Juz Folios (`JuzView`):** All 30 Juz displayed as hairline folio cards with compact
+  `MushafJuzSurahRow` links (`juz-${juzId}-container`).
+- **Curated Reading Guides (`ExploreTopicsSection`):** `CURATED READING GUIDES` eyebrow + 5 same-tab
+  hairline manuscript tiles with 8-point star icons and RTL-safe arrows (horizontal scroll below
+  `768px`, 5-column grid on `>= 768px`), separated from the Codex by `OrnamentalDivider`.
+
 ---
 
 ## 5. Borders, Radii & Tazhib Ornamentation
@@ -142,6 +192,10 @@ ink exceeding AAA (≥ 7:1):
 | **Unified Search Bar**         | `1px solid var(--hero-search-border)`, gold hover & focus outline                                             | `12px`                      | `⌘K` / `Ctrl+K` badge hidden on mobile (`< 768px`) and `@media (pointer: coarse)`                                 |
 | **Action Pills & Surah Chips** | `1px` solid (`transparent` primary, `--hero-search-border` chips)                                             | `var(--border-radius-pill)` | Contextual markers: subtle Friday gold star on Al-Kahf, night crescent on Al-Mulk                                 |
 | **Prayer Horizon Strip**       | `1px solid var(--hero-strip-border)`                                                                          | `14px`                      | Current prayer outlined in `--hero-card-border-outer`; next prayer filled `--hero-primary-bg` with live countdown |
+| **Manuscript Frame**           | Outer `1px solid var(--body-folio-border-outer)` + inner `1px solid var(--body-folio-border-inner)`           | Outer `14px` / Inner `9px`  | Self-contained notched SVG corners (`ManuscriptFrame`), mirrored explicitly for `[dir='rtl']`, `aria-hidden`      |
+| **Rub el Hizb Marker**         | `1px` geometric 8-point star stroke (`--body-accent-gold`)                                                    | —                           | `RubElHizbMarker` numeral medallion (`01`–`114`, localized digits at full opacity for WCAG AA)                    |
+| **Surah Calligraphy**          | `font-family: 'surahnames' !important; color: var(--body-calligraphy-color)`                                  | —                           | `SurahCalligraphy` 3-digit padded glyph (`aria-hidden="true" translate="no"`), immune to locale font overrides    |
+| **Codex Row / Guide Tile**     | Hairline `--body-row-divider` / `--body-folio-border-outer`                                                   | `10px` (cards/tiles)        | Warm hover wash (`--body-row-hover-bg`) + `3px` inline-start `--body-row-accent` edge; zero layout shift          |
 
 ---
 

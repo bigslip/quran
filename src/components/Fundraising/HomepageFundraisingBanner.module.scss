@@ -122,3 +122,59 @@
     block-size: var(--donation-close-icon-size);
   }
 }
+
+.homepageManuscript {
+  background-image: none;
+  background-color: var(--body-folio-bg);
+  border: 1px solid var(--body-folio-border-outer);
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
+  color: var(--body-ink-primary);
+  padding-block: 16px;
+  padding-inline: 20px;
+
+  .dismissibleContent {
+    padding-inline-end: 40px;
+
+    @include breakpoints.tablet {
+      padding-inline: 40px;
+    }
+  }
+
+  .title {
+    color: var(--body-ink-primary);
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .description {
+    margin-block-start: 4px;
+    color: var(--body-ink-secondary);
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  .closeButton {
+    inset-block-start: 10px;
+    inset-inline-end: 10px;
+    min-inline-size: 40px;
+    min-block-size: 40px;
+    inline-size: 40px;
+    block-size: 40px;
+    color: var(--body-ink-secondary);
+    transition: background-color var(--transition-fast) ease, color var(--transition-fast) ease;
+
+    &:hover {
+      color: var(--body-ink-primary);
+      background-color: var(--body-row-hover-bg);
+    }
+  }
+}
+
+@include breakpoints.reducedMotion {
+  .homepageManuscript {
+    .closeButton {
+      transition: none;
+    }
+  }
+}

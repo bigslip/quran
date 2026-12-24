@@ -1,11 +1,7 @@
 @use 'src/styles/breakpoints';
-@use 'src/styles/utility';
-
-$list-max-width: 80rem;
 
 .pageContainer {
-  padding-inline-start: 0;
-  padding-inline-end: 0;
+  padding-inline: 0;
 }
 
 .sanctuaryHeroStage {
@@ -29,37 +25,41 @@ $list-max-width: 80rem;
   }
 }
 
-.additionalVerticalGap {
-  padding-block: var(--spacing-medium);
-}
-
 .additionalVerticalGapLarge {
   padding-block-start: var(--spacing-mega);
 }
 
+.bodyContainer {
+  background-color: var(--body-canvas-bg);
+  padding-block-start: 4px;
+  padding-block-end: 44px;
+  transition: background-color var(--transition-regular) ease;
+
+  @include breakpoints.tablet {
+    padding-block-end: 60px;
+  }
+
+  @include breakpoints.reducedMotion {
+    transition: none;
+  }
+}
+
 .flowItem {
-  @include utility.pageContainer();
-  margin-block-start: 0;
-  margin-block-end: 0;
-  margin-inline-start: auto;
-  margin-inline-end: auto;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 1120px;
+  margin-block: 0;
+  margin-inline: auto;
 
   --flow-side-spacing: var(--spacing-small);
-  padding-inline-start: var(--flow-side-spacing);
-  padding-inline-end: var(--flow-side-spacing);
+  padding-inline: 16px;
 
-  /**
-  * On mobile, a few components can't have padding at parent level.
-  * For example the QuickLinks, Recently Read, etc. Because they are horizontally scrollable
-  * So, we make padding horizontal 0 the parent level, and pass the `--flow-side-spacing` down to children
-  * Those components, will implement their own space/padding based on `--flow-side-padding` value
-  * See RecentReadingSession.module.scss for an implementation example
-  *
-  * For now we only want this to be implemented on mobile, so we make `--flow-side-padding: 0` on tablet and above
-  **/
+  @include breakpoints.tablet {
+    padding-inline: 24px;
+  }
+
   &.fullWidth {
-    padding-inline-end: 0;
-    padding-inline-start: 0;
+    padding-inline: 0;
 
     @include breakpoints.tablet {
       --flow-side-spacing: 0;
@@ -79,56 +79,66 @@ $list-max-width: 80rem;
   }
 }
 
-.homepageCard:not(:first-child) {
-  padding-block-start: var(--spacing-medium2);
-  @include breakpoints.tablet {
-    padding-block-start: var(--spacing-large);
-  }
-}
-
-.homepageCard {
-  @include breakpoints.smallerThanTablet {
-    padding-inline: var(--spacing-small);
-    margin-inline: var(--spacing-medium2);
-  }
-  padding-block-end: var(--spacing-medium2);
-  @include breakpoints.tablet {
-    padding-block-end: var(--spacing-large);
-  }
-  border-block-end: 1px solid var(--color-border-subtle);
-}
-
-.homepageCard.chapterListCard {
-  padding-block-start: var(--spacing-small-px);
+.bannerSlot {
+  padding-block: var(--spacing-xsmall-px);
 
   @include breakpoints.tablet {
-    padding-block-start: var(--spacing-medium-px);
+    padding-block: var(--spacing-small-px);
   }
 }
 
-.appsSection {
-  padding-block-end: var(--spacing-large);
+.codexSlot {
+  padding-block-start: 4px;
+  scroll-margin-block-start: calc(var(--navbar-container-height, var(--navbar-height)) + 16px);
+
   @include breakpoints.tablet {
-    padding-block-end: var(--spacing-large);
+    padding-block-start: 8px;
   }
-
-  border-block-end: 0;
 }
 
-.mobileOnly {
-  @include utility.mobileOnly;
+.dividerSlot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-small-px);
+  margin-block: 36px 24px;
+
+  @include breakpoints.tablet {
+    gap: var(--spacing-medium-px);
+    margin-block: 48px 28px;
+  }
 }
 
-.bodyContainer {
-  background: radial-gradient(circle at 50% 0%, var(--hero-canvas-glow) 0%, transparent 35%),
-    var(--color-background-elevated);
-  padding-block-end: var(--spacing-max);
-  @include breakpoints.smallerThanTablet {
-    border-start-start-radius: var(--border-radius-rounded);
-    border-start-end-radius: var(--border-radius-rounded);
+.dividerRule {
+  flex: 1 1 0;
+  block-size: 1px;
+  background-image: linear-gradient(90deg, transparent 0%, var(--body-folio-border-inner) 100%);
+
+  &:last-child {
+    background-image: linear-gradient(90deg, var(--body-folio-border-inner) 0%, transparent 100%);
   }
 
-  :global(#chapter-and-juz-list) {
-    scroll-margin-top: calc(var(--spacing-medium) + 20px);
+  [dir='rtl'] & {
+    background-image: linear-gradient(90deg, var(--body-folio-border-inner) 0%, transparent 100%);
+
+    &:last-child {
+      background-image: linear-gradient(90deg, transparent 0%, var(--body-folio-border-inner) 100%);
+    }
   }
+}
+
+.guidesDivider {
+  display: block;
+  flex-shrink: 0;
+  inline-size: 180px;
+  block-size: 14px;
+  color: var(--body-accent-gold);
+
+  @include breakpoints.tablet {
+    inline-size: 220px;
+  }
+}
+
+.guidesSlot {
+  padding-block: 0;
 }

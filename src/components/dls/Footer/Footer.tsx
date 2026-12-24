@@ -1,14 +1,22 @@
+import React from 'react';
+
+import classNames from 'classnames';
 import { useRouter } from 'next/router';
-import useTranslation from 'next-translate/useTranslation';
 
-import BottomSection from './BottomSection';
 import styles from './Footer.module.scss';
-import Links from './Links';
-import TitleAndDescription from './TitleAndDescription';
+import FooterColophon from './FooterColophon';
+import FooterLanguageSelector from './FooterLanguageSelector';
+import FooterLegalBar from './FooterLegalBar';
+import FooterThemeSwitcher from './FooterThemeSwitcher';
 
-const Footer = () => {
+import ShamsaRosette from '@/components/HomePage/IlluminatedBackdrop/ShamsaRosette';
+
+export interface FooterProps {
+  className?: string;
+}
+
+const Footer = ({ className }: FooterProps): React.ReactElement | null => {
   const router = useRouter();
-  const { t } = useTranslation('common');
 
   // Don't render the footer on login pages
   if (router.pathname.includes('/login')) {
@@ -16,18 +24,31 @@ const Footer = () => {
   }
 
   return (
-    <footer className={styles.footer}>
-      <div className={styles.flowItem}>
-        <div className={styles.container}>
-          <TitleAndDescription />
-          <Links />
+    <footer className={classNames(styles.footer, className)}>
+      <div className={styles.backdropLayer} aria-hidden="true">
+        <div className={styles.topRule} />
+        <div className={styles.shamsaFrame}>
+          <ShamsaRosette className={styles.shamsaRosette} />
         </div>
-        {router.pathname === '/apps' && (
-          <p className={styles.description}>{t('footer.apps-disclaimer')}</p>
-        )}
-        <BottomSection />
       </div>
-      <div className={styles.emptySpacePlaceholder} />
+
+      <div className={styles.inner}>
+        <FooterColophon />
+
+        <div className={styles.controlsDock}>
+          <div className={styles.controlSlot} data-testid="theme-switcher">
+            <FooterThemeSwitcher />
+          </div>
+          <div className={styles.controlSlot} data-testid="language-selector">
+            <FooterLanguageSelector />
+          </div>
+        </div>
+
+        <div className={styles.legalDivider} aria-hidden="true" />
+        <FooterLegalBar />
+      </div>
+
+      <div className={styles.emptySpacePlaceholder} aria-hidden="true" />
     </footer>
   );
 };

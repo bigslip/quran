@@ -1,3 +1,5 @@
+import React from 'react';
+
 import { Provider } from 'react-redux';
 
 import Footer from './Footer';
@@ -9,10 +11,29 @@ export default {
   component: Footer,
 };
 
-export const Preview = () => (
+interface FooterThemeStoryProps {
+  theme: 'light' | 'dark' | 'sepia';
+}
+
+const Template = ({ theme }: FooterThemeStoryProps): React.ReactElement => (
   <Provider store={getStore('en')}>
-    <span className="previewWrapper">
+    <div data-theme={theme}>
       <Footer />
-    </span>
+    </div>
   </Provider>
 );
+
+export const LightTheme = Template.bind({});
+LightTheme.args = {
+  theme: 'light',
+};
+
+export const DarkTheme = Template.bind({});
+DarkTheme.args = {
+  theme: 'dark',
+};
+
+export const SepiaTheme = Template.bind({});
+SepiaTheme.args = {
+  theme: 'sepia',
+};

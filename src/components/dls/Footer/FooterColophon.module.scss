@@ -1,0 +1,88 @@
+@use 'src/styles/breakpoints';
+
+.colophon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  inline-size: 100%;
+}
+
+.calligraphyWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--footer-calligraphy-color);
+  transition: color var(--transition-regular) ease;
+
+  @include breakpoints.reducedMotion {
+    transition: none;
+  }
+}
+
+.calligraphy {
+  display: block;
+  inline-size: 92px;
+  block-size: auto;
+  aspect-ratio: 513 / 294;
+
+  @include breakpoints.tablet {
+    inline-size: 108px;
+  }
+}
+
+.brandLockup {
+  margin-block: 10px 0;
+  font-family: var(--font-family-display);
+  font-size: 1.125rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: var(--footer-ink-primary);
+
+  @include breakpoints.tablet {
+    font-size: 1.25rem;
+  }
+
+  [dir='rtl'] & {
+    font-family: inherit;
+    letter-spacing: normal;
+  }
+}
+
+.eyebrow {
+  margin-block: 10px 0;
+  font-size: 0.72rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--footer-accent-gold);
+
+  [dir='rtl'] & {
+    letter-spacing: normal;
+    text-transform: none;
+  }
+}
+
+.statement {
+  margin-block: 10px 0;
+  max-inline-size: 52ch;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-normal);
+  line-height: 1.65;
+  color: var(--footer-ink-secondary);
+}
+
+.divider {
+  display: block;
+  margin-block-start: 20px;
+  inline-size: 160px;
+  block-size: 14px;
+  color: var(--footer-accent-gold);
+
+  @include breakpoints.tablet {
+    margin-block-start: 22px;
+    inline-size: 200px;
+  }
+}

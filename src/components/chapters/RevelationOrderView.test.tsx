@@ -1,10 +1,14 @@
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import * as matchers from '@testing-library/jest-dom/matchers';
-import RevelationOrderView from './RevelationOrderView';
-import Chapter from 'types/Chapter';
+/* eslint-disable i18next/no-literal-string */
+import React from 'react';
 
-expect.extend(matchers);
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { CodexLayoutMode } from './MushafCodex';
+import RevelationOrderView from './RevelationOrderView';
+
+import { TestId, getSurahCodexItemTestId } from '@/tests/test-ids';
+import Chapter from 'types/Chapter';
 
 const mockPush = vi.fn();
 const mockDispatch = vi.fn();
@@ -12,169 +16,111 @@ const mockOnSettingsChange = vi.fn((key, val, successAction, undoAction, group, 
   if (cb) cb();
 });
 
-vi.mock('next/router', () => ({
-  useRouter: () => ({
-    push: mockPush,
-    locale: 'en',
-  }),
-}));
-
-vi.mock('react-redux', () => ({
-  useDispatch: () => mockDispatch,
-  useSelector: vi.fn(),
-}));
-
+vi.mock('next/router', () => ({ useRouter: () => ({ push: mockPush, locale: 'en' }) }));
+vi.mock('react-redux', () => ({ useDispatch: () => mockDispatch, useSelector: vi.fn() }));
 vi.mock('@/hooks/auth/usePersistPreferenceGroup', () => ({
-  default: () => ({
-    actions: {
-      onSettingsChange: mockOnSettingsChange,
-    },
-    isLoading: false,
-  }),
+  default: () => ({ actions: { onSettingsChange: mockOnSettingsChange }, isLoading: false }),
 }));
-
 vi.mock('next-translate/useTranslation', () => ({
   default: () => ({
-    t: (key: string) => {
-      if (key === 'common:ayahs') return 'Ayahs';
-      if (key === 'common:makkah-short') return 'Makki';
-      if (key === 'common:madinah-short') return 'Madani';
-      return key;
-    },
+    t: (
+      key: string,
+      query?: Record<string, string | number> | null,
+      options?: { default?: string },
+    ) => options?.default ?? (query ? `${key}:${JSON.stringify(query)}` : key),
     lang: 'en',
   }),
 }));
+vi.mock('@/utils/eventLogger', () => ({ logButtonClick: vi.fn(), logValueChange: vi.fn() }));
 
-vi.mock('@/utils/eventLogger', () => ({
-  logButtonClick: vi.fn(),
-  logValueChange: vi.fn(),
-}));
+const makeChapter = (
+  id: number,
+  transliteratedName: string,
+  translatedName: string,
+  revelationPlace: 'makkah' | 'madinah',
+  versesCount: number,
+  revelationOrder: number,
+  defaultSlug: string,
+): Chapter => ({
+  id,
+  revelationOrder,
+  revelationPlace,
+  nameComplex: transliteratedName,
+  nameSimple: transliteratedName,
+  transliteratedName,
+  nameArabic: transliteratedName,
+  versesCount,
+  translatedName,
+  pages: [1, 1],
+  bismillahPre: id !== 1,
+  defaultSlug,
+});
 
 const mockChapters: Chapter[] = [
-  {
-    id: 1, // Revelation order 5
-    revelationOrder: 5,
-    revelationPlace: 'makkah',
-    nameComplex: 'Al-Fātihah',
-    nameSimple: 'Al-Fatihah',
-    transliteratedName: 'Al-Fatihah',
-    nameArabic: 'الفاتحة',
-    versesCount: 7,
-    translatedName: 'The Opener',
-    pages: [1, 1],
-    bismillahPre: false,
-    defaultSlug: 'al-fatihah',
-  },
-  {
-    id: 68, // Revelation order 2
-    revelationOrder: 2,
-    revelationPlace: 'makkah',
-    nameComplex: 'Al-Qalam',
-    nameSimple: 'Al-Qalam',
-    transliteratedName: 'Al-Qalam',
-    nameArabic: 'القلم',
-    versesCount: 52,
-    translatedName: 'The Pen',
-    pages: [564, 566],
-    bismillahPre: true,
-    defaultSlug: 'al-qalam',
-  },
-  {
-    id: 96, // Revelation order 1
-    revelationOrder: 1,
-    revelationPlace: 'makkah',
-    nameComplex: 'Al-\'Alaq',
-    nameSimple: 'Al-Alaq',
-    transliteratedName: 'Al-\'Alaq',
-    nameArabic: 'العلق',
-    versesCount: 19,
-    translatedName: 'The Clot',
-    pages: [597, 597],
-    bismillahPre: true,
-    defaultSlug: 'al-alaq',
-  },
-  {
-    id: 110, // Revelation order 114
-    revelationOrder: 114,
-    revelationPlace: 'madinah',
-    nameComplex: 'An-Nasr',
-    nameSimple: 'An-Nasr',
-    transliteratedName: 'An-Nasr',
-    nameArabic: 'النصر',
-    versesCount: 3,
-    translatedName: 'The Divine Support',
-    pages: [603, 603],
-    bismillahPre: true,
-    defaultSlug: 'an-nasr',
-  },
+  makeChapter(1, 'Al-Fatihah', 'The Opener', 'makkah', 7, 5, 'al-fatihah'),
+  makeChapter(68, 'Al-Qalam', 'The Pen', 'makkah', 52, 2, 'al-qalam'),
+  makeChapter(96, "Al-'Alaq", 'The Clot', 'makkah', 19, 1, 'al-alaq'),
+  makeChapter(110, 'An-Nasr', 'The Divine Support', 'madinah', 3, 114, 'an-nasr'),
 ];
 
 describe('RevelationOrderView', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
+  afterEach(cleanup);
 
-  afterEach(() => {
-    cleanup();
-  });
-
-  it('renders chapters ordered by chronological revelation order (Surah 96 first, then 68, 1, 110)', () => {
+  it('renders chapters ordered by chronological revelation order (96, 68, 1, 110)', () => {
     render(<RevelationOrderView isDescending={false} chapters={mockChapters} />);
 
-    expect(screen.getByTestId('islamic-sanctuary-board')).toBeInTheDocument();
+    const spread = screen.getByTestId(TestId.MUSHAF_CODEX_SPREAD);
+    expect(spread.getAttribute('data-layout')).toBe(CodexLayoutMode.Ledger);
+    expect(screen.queryByTestId('juz-jump-1')).toBeNull();
 
-    const cards = screen.getAllByTestId(/surah-petal-card-\d+/);
-    expect(cards).toHaveLength(4);
-
-    // Surah 96 is 1st in revelation order (Order #1)
-    expect(cards[0]).toHaveAttribute('data-testid', 'surah-petal-card-96');
-    expect(cards[0]).toHaveTextContent('1');
-    expect(cards[0]).toHaveTextContent('Al-\'Alaq');
-
-    // Surah 68 is 2nd in revelation order (Order #2)
-    expect(cards[1]).toHaveAttribute('data-testid', 'surah-petal-card-68');
-    expect(cards[1]).toHaveTextContent('2');
-    expect(cards[1]).toHaveTextContent('Al-Qalam');
-
-    // Surah 1 is 5th in revelation order (Order #5)
-    expect(cards[2]).toHaveAttribute('data-testid', 'surah-petal-card-1');
-    expect(cards[2]).toHaveTextContent('5');
-    expect(cards[2]).toHaveTextContent('Al-Fatihah');
-
-    // Surah 110 is 114th in revelation order (Order #114)
-    expect(cards[3]).toHaveAttribute('data-testid', 'surah-petal-card-110');
-    expect(cards[3]).toHaveTextContent('114');
-    expect(cards[3]).toHaveTextContent('An-Nasr');
+    const items = screen.getAllByTestId(/surah-codex-item-\d+/);
+    expect(items).toHaveLength(4);
+    expect(items[0].getAttribute('data-testid')).toBe(getSurahCodexItemTestId(96));
+    expect(items[0].textContent).toContain("Al-'Alaq");
+    expect(items[0].textContent).toContain('1');
+    expect(items[1].getAttribute('data-testid')).toBe(getSurahCodexItemTestId(68));
+    expect(items[1].textContent).toContain('2');
+    expect(items[2].getAttribute('data-testid')).toBe(getSurahCodexItemTestId(1));
+    expect(items[2].textContent).toContain('5');
+    expect(items[3].getAttribute('data-testid')).toBe(getSurahCodexItemTestId(110));
+    expect(items[3].textContent).toContain('114');
   });
 
-  it('renders descending revelation order when isDescending is true (Surah 110 first)', () => {
-    render(<RevelationOrderView isDescending={true} chapters={mockChapters} />);
+  it('renders descending revelation order when isDescending is true (110, 1, 68, 96)', () => {
+    render(<RevelationOrderView isDescending chapters={mockChapters} />);
 
-    const cards = screen.getAllByTestId(/surah-petal-card-\d+/);
-    expect(cards).toHaveLength(4);
+    const items = screen.getAllByTestId(/surah-codex-item-\d+/);
+    expect(items.map((el) => el.getAttribute('data-testid'))).toEqual([
+      getSurahCodexItemTestId(110),
+      getSurahCodexItemTestId(1),
+      getSurahCodexItemTestId(68),
+      getSurahCodexItemTestId(96),
+    ]);
+    expect(items[0].textContent).toContain('114');
+    expect(items[3].textContent).toContain('1');
+  });
 
-    // Surah 110 comes first in descending
-    expect(cards[0]).toHaveAttribute('data-testid', 'surah-petal-card-110');
-    expect(cards[0]).toHaveTextContent('114');
+  it('forwards layoutMode to MushafCodexSpread', () => {
+    render(
+      <RevelationOrderView
+        isDescending={false}
+        chapters={mockChapters}
+        layoutMode={CodexLayoutMode.Grid}
+      />,
+    );
 
-    // Surah 1 comes second in this subset
-    expect(cards[1]).toHaveAttribute('data-testid', 'surah-petal-card-1');
-    expect(cards[1]).toHaveTextContent('5');
-
-    // Surah 68 comes third in this subset
-    expect(cards[2]).toHaveAttribute('data-testid', 'surah-petal-card-68');
-    expect(cards[2]).toHaveTextContent('2');
-
-    // Surah 96 comes last in descending
-    expect(cards[3]).toHaveAttribute('data-testid', 'surah-petal-card-96');
-    expect(cards[3]).toHaveTextContent('1');
+    expect(screen.getByTestId(TestId.MUSHAF_CODEX_SPREAD).getAttribute('data-layout')).toBe(
+      CodexLayoutMode.Grid,
+    );
   });
 
   it('sets reading by revelation order in redux and navigates to the surah on click', () => {
     render(<RevelationOrderView isDescending={false} chapters={mockChapters} />);
 
-    const card96 = screen.getByTestId('surah-petal-card-96');
-    fireEvent.click(card96);
+    fireEvent.click(screen.getByTestId(getSurahCodexItemTestId(96)));
 
     expect(mockDispatch).toHaveBeenCalledWith({
       type: 'revelationOrder/setIsReadingByRevelationOrder',

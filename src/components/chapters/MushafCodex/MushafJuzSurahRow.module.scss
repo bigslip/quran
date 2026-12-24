@@ -1,0 +1,81 @@
+@use 'src/styles/breakpoints';
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding-block: 8px;
+  padding-inline: 10px 8px;
+  box-sizing: border-box;
+  border-inline-start: 1px solid transparent;
+  border-radius: 4px;
+  transition: background-color var(--transition-fast) ease,
+    border-inline-start-color var(--transition-fast) ease;
+
+  &:hover {
+    background-color: var(--body-row-hover-bg);
+    border-inline-start-color: var(--body-row-accent);
+
+    .title {
+      color: var(--body-row-accent);
+    }
+  }
+}
+
+.marker {
+  flex-shrink: 0;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.titleLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  min-inline-size: 0;
+  line-height: 1.3;
+}
+
+.title {
+  color: var(--body-ink-primary);
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-semibold);
+  transition: color var(--transition-fast) ease;
+}
+
+.translatedName {
+  color: var(--body-ink-secondary);
+  font-size: 0.78rem;
+  font-weight: var(--font-weight-normal);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meta {
+  color: var(--body-ink-secondary);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-normal);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.calligraphy {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+}
+
+@include breakpoints.reducedMotion {
+  .row,
+  .title {
+    transition: none;
+  }
+}

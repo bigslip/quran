@@ -152,6 +152,9 @@ export enum TestId {
   HERO_EXPLORE_SURAHS_BTN = 'hero-explore-surahs-btn',
   SANCTUARY_RESUME_ACTION = 'sanctuary-resume-action',
   ISLAMIC_SANCTUARY_BOARD = 'islamic-sanctuary-board',
+  MUSHAF_CODEX_SPREAD = 'mushaf-codex-spread',
+  CODEX_VIEW_LEDGER = 'codex-view-ledger',
+  CODEX_VIEW_GRID = 'codex-view-grid',
 
   // Prayer Times Ribbon & Location Modal Test IDs
   SPIRITUAL_PRAYER_RIBBON = 'spiritual-prayer-ribbon',
@@ -224,5 +227,8 @@ export const getPrayerTimeTestId = (prayerId: string): string => `prayer-time-${
 
 export const getSurahPetalCardTestId = (chapterId: number): string =>
   `surah-petal-card-${chapterId}`;
+
+export const getSurahCodexItemTestId = (chapterId: number | string): string =>
+  `surah-codex-item-${chapterId}`;
 
 export const getThemeOptionTestId = (theme: string): string => `theme-option-${theme}`;
