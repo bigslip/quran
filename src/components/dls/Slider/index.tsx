@@ -36,6 +36,11 @@ interface Props {
   showThumbs?: boolean;
   variant?: SliderVariant;
   withBackground?: boolean;
+  className?: string;
+  trackClassName?: string;
+  rangeClassName?: string;
+  thumbClassName?: string;
+  trackOverlay?: React.ReactNode;
 }
 
 const Slider: React.FC<Props> = ({
@@ -54,12 +59,17 @@ const Slider: React.FC<Props> = ({
   showThumbs = true,
   variant = SliderVariant.Primary,
   withBackground = false,
+  className,
+  trackClassName,
+  rangeClassName,
+  thumbClassName,
+  trackOverlay,
 }) => {
   const values = value || defaultValue;
 
   return (
     <SliderPrimitive.Slider
-      className={styles.slider}
+      className={classNames(styles.slider, className)}
       min={min}
       max={max}
       step={step}
@@ -74,18 +84,27 @@ const Slider: React.FC<Props> = ({
       {...(name && { name })}
     >
       <SliderPrimitive.Track
-        className={classNames(styles.track, withBackground && styles.trackBackground)}
+        className={classNames(
+          styles.track,
+          withBackground && styles.trackBackground,
+          trackClassName,
+        )}
       >
+        {trackOverlay}
         <SliderPrimitive.Range
-          className={classNames(styles.range, {
-            [styles.primary]: variant === SliderVariant.Primary,
-            [styles.secondary]: variant === SliderVariant.Secondary,
-          })}
+          className={classNames(
+            styles.range,
+            {
+              [styles.primary]: variant === SliderVariant.Primary,
+              [styles.secondary]: variant === SliderVariant.Secondary,
+            },
+            rangeClassName,
+          )}
         />
       </SliderPrimitive.Track>
       {showThumbs &&
-        values.map((...[, index]) => (
-          <SliderPrimitive.Thumb className={styles.thumb} key={index} />
+        values?.map((...[, index]) => (
+          <SliderPrimitive.Thumb className={classNames(styles.thumb, thumbClassName)} key={index} />
         ))}
     </SliderPrimitive.Slider>
   );

@@ -2,12 +2,16 @@
 @use 'src/styles/utility';
 
 .cellContainer {
+  position: relative;
   display: flex;
   justify-content: space-between;
   flex-direction: column;
-  padding-block: var(--spacing-medium-px);
+  padding-block: var(--spacing-medium2-px);
+  border: 1px solid transparent;
+  border-radius: 14px;
   --gap-size: calc(0.5 * var(--spacing-mega));
-  transition: background-color var(--transition-regular), box-shadow var(--transition-regular);
+  transition: background-color var(--transition-regular) ease,
+    border-color var(--transition-regular) ease, box-shadow var(--transition-regular) ease;
   content-visibility: auto;
   contain-intrinsic-size: auto 120px;
 
@@ -17,37 +21,58 @@
 }
 
 .firstCellWithHeader {
-  padding-block-start: 0;
+  padding-block-start: var(--spacing-small-px);
 }
 
 .highlightedContainer {
-  background: var(--color-primary-subtle);
-  border-radius: var(--border-radius-default, 12px);
-  box-shadow: 0 0 0 1px var(--color-border-subtle), var(--color-glow-subtle);
+  position: relative;
+  background-color: var(--reader-ayah-active-bg);
+  border-color: var(--reader-ayah-active-border-outer);
+  border-radius: 14px;
+  box-shadow: var(--reader-ayah-active-shadow);
+  margin-block: 6px;
+  content-visibility: visible;
+}
+
+.activeInnerFrame {
+  position: absolute;
+  inset: 6px;
+  border: 1px solid var(--reader-ayah-active-border-inner);
+  border-radius: 9px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.activeCorners {
+  color: var(--reader-ayah-active-border-outer);
+  z-index: 0;
 }
 
 .contentContainer {
   @include utility.edgeHorizontalPadding;
   flex: 1;
   position: relative;
+  z-index: 1;
 }
 
 .actionContainer {
   @include utility.edgeHorizontalPadding;
+  position: relative;
+  z-index: 1;
   display: flex;
-  direction: ltr;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-xsmall-px);
-  block-size: var(--spacing-large-px);
+  min-block-size: 40px;
 }
 
 .arabicVerseContainer {
   direction: rtl;
+  color: var(--player-ink-primary);
   margin-block-start: var(--spacing-medium-px);
   margin-block-end: var(--spacing-large-px);
-  line-height: 2.4;
+  line-height: 2.35;
   text-rendering: optimizeLegibility;
 
   @include breakpoints.tablet {
@@ -57,6 +82,7 @@
 }
 
 .verseTranslationsContainer {
+  color: var(--player-ink-primary);
   margin-block-end: var(--spacing-medium-px);
   line-height: 1.75;
 
@@ -89,7 +115,7 @@
 }
 
 .iconContainer.verseAction {
-  color: var(--color-text-secondary, var(--color-text-default));
+  color: var(--player-ink-secondary);
   block-size: 40px;
   inline-size: 40px;
   min-block-size: 40px;
@@ -99,12 +125,18 @@
   justify-content: center;
   border-radius: var(--border-radius-pill);
   border: 1px solid transparent;
-  transition: all var(--transition-fast) cubic-bezier(0.16, 1, 0.3, 1);
+  transition: color var(--transition-fast) ease, background-color var(--transition-fast) ease,
+    border-color var(--transition-fast) ease, transform var(--transition-fast) ease;
+
+  @include breakpoints.smallerThanTablet {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
 
   &:hover {
-    color: var(--color-primary);
-    background-color: var(--color-primary-subtle);
-    border-color: var(--color-border-subtle);
+    color: var(--player-accent-gold);
+    background-color: var(--player-accent-gold-bg);
+    border-color: var(--player-accent-gold-border);
     transform: translateY(-1px);
   }
 
@@ -112,11 +144,16 @@
     transform: translateY(0) scale(0.96);
   }
 
+  &:focus-visible {
+    outline: var(--focus-ring-outline);
+    outline-offset: 2px;
+  }
+
   @media (hover: hover) {
     &:hover:not(.bookmarkAction) {
       .icon span {
         svg {
-          color: var(--color-primary) !important;
+          color: var(--player-accent-gold) !important;
         }
       }
     }
@@ -125,14 +162,14 @@
 
 .bookmarkAction {
   &:hover {
-    color: var(--color-bookmark-icon);
-    border-color: rgba(251, 191, 36, 0.3);
-    background-color: rgba(251, 191, 36, 0.12);
+    color: var(--player-accent-gold);
+    border-color: var(--player-accent-gold-border);
+    background-color: var(--player-accent-gold-bg);
 
     .icon svg,
     .icon span svg {
-      color: var(--color-bookmark-icon) !important;
-      fill: var(--color-bookmark-icon);
+      color: var(--player-accent-gold) !important;
+      fill: var(--player-accent-gold);
     }
   }
 }
@@ -140,8 +177,8 @@
 .bookmarkActionActive {
   .icon svg,
   .icon span svg {
-    color: var(--color-bookmark-icon);
-    fill: var(--color-bookmark-icon);
+    color: var(--player-accent-gold);
+    fill: var(--player-accent-gold);
   }
 }
 
@@ -161,6 +198,7 @@
   svg {
     inline-size: var(--spacing-medium);
     block-size: var(--spacing-medium);
+    color: var(--player-ink-secondary);
 
     @include breakpoints.tablet {
       inline-size: var(--spacing-medium2);
@@ -172,7 +210,7 @@
 .actionItem {
   &:hover {
     svg {
-      color: var(--color-primary);
+      color: var(--player-accent-gold);
     }
   }
 }
@@ -187,10 +225,15 @@
 }
 
 .bottomActionsContainer {
+  position: relative;
+  z-index: 1;
   inline-size: 100%;
 }
 
 .tabContainerWrapper {
+  position: relative;
+  z-index: 1;
+
   @include breakpoints.tablet {
     margin-inline: var(--spacing-medium2-px);
   }
@@ -208,9 +251,10 @@
   }
 }
 
+// Logical flex flow under [dir='rtl'] already places inline-start on the right;
+// do not reverse flex-direction or items double-reverse back to LTR.
 .tabsContainerRTL {
   justify-content: flex-start;
-  flex-direction: row-reverse;
 }
 
 .center {
@@ -230,37 +274,45 @@
   align-items: center;
   gap: var(--spacing-xxsmall-px);
   cursor: pointer;
-  color: var(--color-text-secondary, var(--color-grey-icons-new));
+  color: var(--player-ink-secondary);
   background-color: transparent;
   border: 1px solid transparent;
-  transition: all var(--transition-fast) cubic-bezier(0.16, 1, 0.3, 1);
+  transition: color var(--transition-fast) ease, background-color var(--transition-fast) ease,
+    border-color var(--transition-fast) ease, transform var(--transition-fast) ease;
   padding-block: 6px;
   padding-inline: 12px;
+  min-block-size: 40px;
   border-radius: var(--border-radius-pill);
   flex-shrink: 0;
 
   @include breakpoints.smallerThanTablet {
+    min-block-size: 44px;
     padding-block: 4px;
-    padding-inline: 8px;
+    padding-inline: 10px;
     flex-shrink: 0;
     justify-content: center;
     min-inline-size: 0;
   }
 
   &:hover {
-    color: var(--color-primary, var(--color-success-medium));
-    background-color: var(--color-primary-subtle);
-    border-color: var(--color-border-subtle);
+    color: var(--player-primary-bg);
+    background-color: var(--reader-pill-bg);
+    border-color: var(--reader-pill-border);
     transform: translateY(-1px);
   }
 
   &:active {
     transform: translateY(0) scale(0.97);
   }
+
+  &:focus-visible {
+    outline: var(--focus-ring-outline);
+    outline-offset: 2px;
+  }
 }
 
 .tabItemRTL {
-  flex-direction: row-reverse;
+  flex-direction: row;
 }
 
 .tabIcon {
@@ -294,6 +346,18 @@
   @include utility.edgeHorizontalPadding;
 }
 
+.verseSeparator {
+  background-color: var(--reader-verse-divider);
+}
+
 .semibold {
   font-weight: var(--font-weight-semibold);
+}
+
+@include breakpoints.reducedMotion {
+  .cellContainer,
+  .iconContainer.verseAction,
+  .tabItem {
+    transition: none;
+  }
 }

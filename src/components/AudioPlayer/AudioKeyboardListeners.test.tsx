@@ -1,16 +1,26 @@
+import React from 'react';
+
 import { render, cleanup } from '@testing-library/react';
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+
 import AudioKeyBoardListeners from './AudioKeyboardListeners';
+
+import { Direction } from '@/utils/locale';
 import { AudioPlayerMachineContext } from 'src/xstate/AudioPlayerMachineContext';
 
-let hotkeyCallbacks: Record<string, (e: any) => void> = {};
+let hotkeyCallbacks: Record<string, (e: unknown) => void> = {};
+const mockDirection = vi.fn(() => Direction.LTR);
 
 vi.mock('react-hotkeys-hook', () => ({
-  useHotkeys: (key: string, callback: (e: any) => void, options: any) => {
+  useHotkeys: (key: string, callback: (e: unknown) => void, options: { enabled?: boolean }) => {
     if (options?.enabled !== false) {
       hotkeyCallbacks[key] = callback;
     }
   },
+}));
+
+vi.mock('@/hooks/useDirection', () => ({
+  default: () => mockDirection(),
 }));
 
 vi.mock('@/utils/eventLogger', () => ({
@@ -18,6 +28,10 @@ vi.mock('@/utils/eventLogger', () => ({
 }));
 
 describe('AudioKeyboardListeners', () => {
+  beforeEach(() => {
+    mockDirection.mockReturnValue(Direction.LTR);
+  });
+
   afterEach(() => {
     cleanup();
     hotkeyCallbacks = {};
@@ -35,7 +49,7 @@ describe('AudioKeyboardListeners', () => {
       </AudioPlayerMachineContext.Provider>,
     );
 
-    const spaceHandler = hotkeyCallbacks['space'];
+    const spaceHandler = hotkeyCallbacks.space;
     expect(spaceHandler).toBeDefined();
 
     const mockEvent = {
@@ -60,7 +74,7 @@ describe('AudioKeyboardListeners', () => {
       </AudioPlayerMachineContext.Provider>,
     );
 
-    const spaceHandler = hotkeyCallbacks['space'];
+    const spaceHandler = hotkeyCallbacks.space;
     const button = document.createElement('button');
     const mockEvent = {
       target: button,
@@ -72,7 +86,7 @@ describe('AudioKeyboardListeners', () => {
     expect(togglePlaying).not.toHaveBeenCalled();
   });
 
-  it('sends NEXT_AYAH when right arrow is pressed', () => {
+  it('maps ArrowRight to NEXT_AYAH and ArrowLeft to PREV_AYAH in LTR', () => {
     const togglePlaying = vi.fn();
     const mockAudioService = { send: vi.fn() };
 
@@ -84,13 +98,38 @@ describe('AudioKeyboardListeners', () => {
       </AudioPlayerMachineContext.Provider>,
     );
 
-    const rightHandler = hotkeyCallbacks['right'];
-    const mockEvent = {
-      preventDefault: vi.fn(),
-    };
-    rightHandler(mockEvent);
-
-    expect(mockEvent.preventDefault).toHaveBeenCalled();
+    const rightEvent = { preventDefault: vi.fn() };
+    hotkeyCallbacks.right(rightEvent);
+    expect(rightEvent.preventDefault).toHaveBeenCalled();
     expect(mockAudioService.send).toHaveBeenCalledWith({ type: 'NEXT_AYAH' });
+
+    const leftEvent = { preventDefault: vi.fn() };
+    hotkeyCallbacks.left(leftEvent);
+    expect(leftEvent.preventDefault).toHaveBeenCalled();
+    expect(mockAudioService.send).toHaveBeenCalledWith({ type: 'PREV_AYAH' });
+  });
+
+  it('maps ArrowLeft to NEXT_AYAH and ArrowRight to PREV_AYAH in RTL', () => {
+    mockDirection.mockReturnValue(Direction.RTL);
+    const togglePlaying = vi.fn();
+    const mockAudioService = { send: vi.fn() };
+
+    render(
+      <AudioPlayerMachineContext.Provider
+        value={mockAudioService as unknown as React.ContextType<typeof AudioPlayerMachineContext>}
+      >
+        <AudioKeyBoardListeners togglePlaying={togglePlaying} isAudioPlayerHidden={false} />
+      </AudioPlayerMachineContext.Provider>,
+    );
+
+    const leftEvent = { preventDefault: vi.fn() };
+    hotkeyCallbacks.left(leftEvent);
+    expect(leftEvent.preventDefault).toHaveBeenCalled();
+    expect(mockAudioService.send).toHaveBeenCalledWith({ type: 'NEXT_AYAH' });
+
+    const rightEvent = { preventDefault: vi.fn() };
+    hotkeyCallbacks.right(rightEvent);
+    expect(rightEvent.preventDefault).toHaveBeenCalled();
+    expect(mockAudioService.send).toHaveBeenCalledWith({ type: 'PREV_AYAH' });
   });
 });

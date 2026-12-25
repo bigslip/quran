@@ -5,6 +5,7 @@ import React, { useContext, useEffect, useRef } from 'react';
 import { useSelector } from '@xstate/react';
 import classNames from 'classnames';
 import dynamic from 'next/dynamic';
+import useTranslation from 'next-translate/useTranslation';
 import { useSelector as useReduxSelector } from 'react-redux';
 
 import styles from './AudioPlayer.module.scss';
@@ -30,6 +31,16 @@ const AudioPlayerBody = dynamic(() => import('./AudioPlayerBody'), {
  */
 const AUDIO_DURATION_TOLERANCE = 2; // 2s ,
 
+const FETCHING_AUDIO_STATES = [
+  'VISIBLE.LOADING_RECITER_DATA',
+  'VISIBLE.LOADING_RECITER_DATA_AND_PAUSE',
+  'VISIBLE.LOADING_CUSTOM_RECITER_DATA',
+  'VISIBLE.LOADING_REPEAT_DATA',
+] as const;
+
+const isFetchingAudioData = (snapshot: { matches: (stateValue: string) => boolean }): boolean =>
+  FETCHING_AUDIO_STATES.some((stateValue) => snapshot.matches(stateValue));
+
 const getAudioPlayerDownloadProgress = (audioPlayer: HTMLAudioElement) => {
   // TODO: Technically this is not accurate, but it's close enough for now.
   /**
@@ -52,6 +63,7 @@ const getAudioPlayerDownloadProgress = (audioPlayer: HTMLAudioElement) => {
 };
 
 const AudioPlayer = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => {
+  const { t } = useTranslation('common');
   const audioPlayerRef = useRef<HTMLAudioElement>();
   const audioService = useContext(AudioPlayerMachineContext);
   const isVisible = useSelector(audioService, (state) => state.matches('VISIBLE'));
@@ -67,19 +79,29 @@ const AudioPlayer = ({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
     };
   }, [audioService]);
 
+  const onLoadedMetadata = () => {
+    const snapshot = audioService.getSnapshot();
+    if (isFetchingAudioData(snapshot)) return;
+    audioService.send({ type: 'METADATA_LOADED' });
+  };
+
   const onCanPlay = () => {
+    const snapshot = audioService.getSnapshot();
+    if (isFetchingAudioData(snapshot)) return;
     audioService.send({ type: 'CAN_PLAY' });
   };
 
-  const onTimeUpdate = (e) => {
+  const onTimeUpdate = (e: React.SyntheticEvent<HTMLAudioElement>) => {
+    const snapshot = audioService.getSnapshot();
+    if (isFetchingAudioData(snapshot)) return;
+
     const isLoading = audioService.state.hasTag('loading');
 
-    const audioPlayer: HTMLAudioElement = e.target;
+    const audioPlayer = e.currentTarget;
     const currentTimestamp = audioPlayer.currentTime;
     const downloadProgress = getAudioPlayerDownloadProgress(audioPlayer);
     const isWaiting = currentTimestamp > downloadProgress - AUDIO_DURATION_TOLERANCE;
 
-    const snapshot = audioService.getSnapshot();
     const isAudioPlaying = snapshot.matches('VISIBLE.AUDIO_PLAYER_INITIATED.PLAYING');
     const audioDataDuration = snapshot.context?.audioData?.duration;
     if (audioDataDuration && isAudioPlaying) {
@@ -109,6 +131,8 @@ const AudioPlayer = ({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
   };
 
   const onEnded = () => {
+    const snapshot = audioService.getSnapshot();
+    if (isFetchingAudioData(snapshot)) return;
     audioService.send({
       type: 'END',
     });
@@ -126,30 +150,47 @@ const AudioPlayer = ({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
     });
   };
 
-  const onPlay = (e) => {
+  const onPlay = (e: React.SyntheticEvent<HTMLAudioElement>) => {
     const isAudioPlaying = audioService
       .getSnapshot()
       .matches('VISIBLE.AUDIO_PLAYER_INITIATED.PLAYING');
     if (!isAudioPlaying) {
-      e.target.pause();
+      e.currentTarget.pause();
       return;
     }
 
     audioService.send({ type: 'PLAY' });
   };
 
-  const onPause = () => {
+  const onPause = (e: React.SyntheticEvent<HTMLAudioElement>) => {
+    const snapshot = audioService.getSnapshot();
+    if (isFetchingAudioData(snapshot)) return;
+
+    const isPlayingLoading = snapshot.matches('VISIBLE.AUDIO_PLAYER_INITIATED.PLAYING.LOADING');
+    const audioPlayer = e.currentTarget;
+    const hasPendingSeek = snapshot.context?.pendingSeekTime != null;
+    if (isPlayingLoading && (audioPlayer.readyState < 1 || hasPendingSeek)) {
+      return;
+    }
+
     audioService.send({ type: 'PAUSE' });
   };
 
-  const onProgress = (e) => {
-    audioService.send({ type: 'PROGRESS', timestamp: getAudioPlayerDownloadProgress(e.target) });
+  const onProgress = (e: React.SyntheticEvent<HTMLAudioElement>) => {
+    const snapshot = audioService.getSnapshot();
+    if (isFetchingAudioData(snapshot)) return;
+    audioService.send({
+      type: 'PROGRESS',
+      timestamp: getAudioPlayerDownloadProgress(e.currentTarget),
+    });
   };
 
   return (
     <>
       <div
-        className={classNames(className, styles.container, styles.containerDefault, {
+        role="region"
+        aria-label={t('audio.player.aria-label', undefined, { default: 'Audio player' })}
+        className={classNames(className, styles.container, {
           [styles.containerHidden]: !isVisible || isStudyModeOpen,
           [styles.containerOnboarding]: isActive,
         })}
@@ -161,8 +202,8 @@ const AudioPlayer = ({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
           style={{ display: 'none' }}
           id="audio-player"
           ref={audioPlayerRef}
-          autoPlay
           preload="auto"
+          onLoadedMetadata={onLoadedMetadata}
           onCanPlay={onCanPlay}
           onTimeUpdate={onTimeUpdate}
           onEnded={onEnded}

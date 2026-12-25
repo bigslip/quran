@@ -6,8 +6,8 @@
 
 .track {
   inline-size: 100%;
-  block-size: 3px;
-  background-color: var(--color-border-subtle, var(--color-borders-hairline));
+  block-size: 2px;
+  background-color: transparent;
   position: relative;
 }
 
@@ -16,11 +16,21 @@
   inset-block-start: 0;
   inset-inline-start: 0;
   block-size: 100%;
-  background: var(--color-primary-gradient, var(--color-primary));
-  box-shadow: 0 0 8px var(--color-primary);
-  transition: width var(--transition-fast);
-  transition-timing-function: linear;
+  background: linear-gradient(90deg, var(--player-primary-bg) 0%, var(--player-accent-gold) 100%);
+  transition: inline-size var(--transition-fast) linear;
   min-inline-size: 0;
+
+  [dir='rtl'] & {
+    background: linear-gradient(
+      270deg,
+      var(--player-primary-bg) 0%,
+      var(--player-accent-gold) 100%
+    );
+  }
+
+  @include breakpoints.reducedMotion {
+    transition: none;
+  }
 }
 
 .hide {

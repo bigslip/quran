@@ -226,4 +226,51 @@
   --body-ink-secondary: #6b5e4f;
   --body-accent-gold: #8a5614;
   --body-calligraphy-color: #1b4d3e;
+
+  // Manuscript Dock Audio Player Tokens (Heirloom Parchment)
+  --player-dock-bg: rgba(251, 247, 238, 0.96);
+  --player-dock-border-outer: #c8a96e;
+  --player-dock-border-inner: rgba(200, 169, 110, 0.42);
+  --player-dock-shadow: 0 14px 36px rgba(100, 80, 50, 0.14), 0 4px 12px rgba(38, 30, 22, 0.06);
+  --player-pill-bg: #efe4ce;
+  --player-pill-bg-hover: #e6d7ba;
+  --player-pill-border: #cdbb99;
+  --player-pill-border-hover: #9a631a;
+  --player-primary-bg: #1b4d3e;
+  --player-primary-hover: #143d31;
+  --player-primary-fg: #fbf7ee;
+  --player-primary-shadow: 0 4px 12px rgba(27, 77, 62, 0.24), 0 1px 3px rgba(38, 30, 22, 0.12);
+  --player-primary-shadow-hover: 0 6px 16px rgba(27, 77, 62, 0.32), 0 2px 4px rgba(38, 30, 22, 0.14);
+  --player-accent-gold: #8a5614;
+  --player-accent-gold-bg: rgba(154, 99, 26, 0.14);
+  --player-accent-gold-border: rgba(154, 99, 26, 0.48);
+  --player-ink-primary: #261e16;
+  --player-ink-secondary: #6b5e4f;
+  --player-track-bg: #e6d8be;
+  --player-track-buffered: rgba(154, 99, 26, 0.3);
+  --player-thumb-bg: #9a631a;
+  --player-popover-bg: #fbf7ee;
+  --player-popover-border: #c8a96e;
+  --player-popover-shadow: 0 16px 40px rgba(100, 80, 50, 0.16), 0 2px 8px rgba(38, 30, 22, 0.08);
+
+  // Illuminated Surah Reader Tokens (Heirloom Parchment)
+  --reader-canvas-bg: #f5ecd8;
+  --reader-header-bg: rgba(245, 236, 216, 0.92);
+  --reader-header-border: rgba(154, 99, 26, 0.26);
+  --reader-pill-bg: #efe4ce;
+  --reader-pill-border: #cdbb99;
+  --reader-pill-active-bg: #1b4d3e;
+  --reader-pill-active-fg: #fbf7ee;
+  --reader-cartouche-fill: #1b4d3e;
+  --reader-cartouche-stroke: #143d31;
+  --reader-cartouche-gold: #9a631a;
+  --reader-cartouche-bg: #fbf7ee;
+  --reader-ayah-active-bg: #fbf7ee;
+  --reader-ayah-active-border-outer: #c8a96e;
+  --reader-ayah-active-border-inner: rgba(200, 169, 110, 0.42);
+  --reader-ayah-active-shadow: 0 10px 28px rgba(100, 80, 50, 0.09),
+    0 2px 6px rgba(154, 99, 26, 0.08);
+  --reader-word-highlight-bg: rgba(27, 77, 62, 0.13);
+  --reader-word-highlight-fg: #143d31;
+  --reader-verse-divider: rgba(154, 99, 26, 0.2);
 }

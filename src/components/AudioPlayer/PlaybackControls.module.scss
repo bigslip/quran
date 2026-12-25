@@ -1,37 +1,77 @@
 @use 'src/styles/breakpoints';
 
 .container {
-  display: flex;
+  display: inline-flex;
   justify-content: center;
   align-items: center;
-  padding-block: var(--spacing-xxsmall);
   gap: var(--spacing-xsmall);
+  flex-shrink: 0;
 
   @include breakpoints.tablet {
     gap: var(--spacing-small);
-    padding-block: var(--spacing-micro);
   }
+}
 
-  @include breakpoints.desktop {
-    gap: var(--spacing-medium);
+.embeddedContainer {
+  gap: var(--spacing-xxsmall);
+
+  .timestamp {
+    @include breakpoints.smallerThanDesktop {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+  }
+}
+
+.transportGroup {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-micro);
+
+  @include breakpoints.tablet {
+    gap: var(--spacing-xxsmall);
   }
 }
 
 .actionItem {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform var(--transition-fast);
-
-  &:hover {
-    transform: scale(1.05);
-  }
-
-  &:active {
-    transform: scale(0.96);
-  }
 }
 
-.actionItem + .actionItem {
-  margin-inline-start: 0;
+.timestamp {
+  display: inline-block;
+  min-inline-size: 2.5rem;
+  text-align: center;
+  font-size: var(--font-size-xsmall);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: -0.01em;
+  color: var(--player-ink-secondary);
+  line-height: 1;
+  user-select: none;
+
+  [dir='rtl'] & {
+    letter-spacing: normal;
+  }
+
+  @include breakpoints.smallerThanTablet {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
 }

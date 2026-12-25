@@ -38,9 +38,11 @@
 }
 
 .audioPlayerOpen {
-  margin-block-end: constants.$audio-player-default-height;
+  margin-block-end: calc(constants.$audio-player-default-height + env(safe-area-inset-bottom, 0px));
   @include breakpoints.tablet {
-    margin-block-end: constants.$audio-player-default-desktop-height;
+    margin-block-end: calc(
+      constants.$audio-player-default-desktop-height + constants.$audio-player-desktop-bottom-offset
+    );
   }
   inset-block-end: var(--spacing-medium);
 }

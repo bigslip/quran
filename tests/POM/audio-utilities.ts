@@ -91,15 +91,6 @@ export default class AudioUtilities {
     }
   }
 
-  async openOverflowMenu() {
-    const overflowMenuTrigger = this.page.locator('#audio-player-overflow-menu-trigger');
-    await this.waitForAudioPlayback();
-    await expect(async () => {
-      await overflowMenuTrigger.click({ trial: true });
-    }).toPass({ timeout: 5000 });
-    await overflowMenuTrigger.click();
-  }
-
   async resumeAudioPlayback() {
     const playButton = this.page.getByTestId(TestId.AUDIO_PLAY_TOGGLE);
     await expect(playButton).toBeVisible();
@@ -113,17 +104,15 @@ export default class AudioUtilities {
   }
 
   async setAudioSpeed(speed: string) {
-    // open overflow menu
-    await this.openOverflowMenu();
+    await this.waitForAudioPlayback();
 
-    // select playback rate
-    const playbackItem = this.page.getByTestId(TestId.PLAYBACK_RATE_MENU);
-    await expect(playbackItem).toBeVisible();
-    await playbackItem.click();
-    const targetRate = this.page.getByRole('menuitem').filter({ hasText: speed }); // select the speed
+    const playbackTrigger = this.page.getByTestId(TestId.PLAYBACK_RATE_MENU);
+    await expect(playbackTrigger).toBeVisible();
+    await playbackTrigger.click();
+
+    const targetRate = this.page.getByRole('menuitem').filter({ hasText: speed });
+    await expect(targetRate).toBeVisible();
     await targetRate.click();
-
-    await this.page.keyboard.press('Escape'); // close the overflow menu
 
     // Set the audio back to the start
     await this.setAudioTime(0);
@@ -139,18 +128,15 @@ export default class AudioUtilities {
   }
 
   /**
-   * Opens the repeat modal by starting audio playback and clicking repeat from the overflow menu
+   * Opens the repeat modal by starting audio playback and clicking the direct repeat/Hifz button
    * @returns {Locator} The modal element
    */
   async openRepeatModal() {
     await this.startAudioPlayback();
-    await this.openOverflowMenu();
 
-    const repeatItem = this.page
-      .getByRole('menuitem')
-      .filter({ hasText: /repeat/i })
-      .first();
-    await repeatItem.click();
+    const repeatButton = this.page.getByTestId(TestId.AUDIO_REPEAT_BUTTON);
+    await expect(repeatButton).toBeVisible();
+    await repeatButton.click();
 
     const modal = this.page.getByTestId(TestId.REPEAT_AUDIO_MODAL);
     await expect(modal).toBeVisible();

@@ -17,6 +17,7 @@ type AudioPlayerEventType =
   | { type: 'PLAY' }
   | { type: 'PAUSE' }
   | { type: 'CAN_PLAY' }
+  | { type: 'METADATA_LOADED' }
   | { type: 'PREV_AYAH' }
   | { type: 'NEXT_AYAH' }
   | { type: 'NEXT_AUDIO_TRACK' }

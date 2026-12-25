@@ -2,13 +2,12 @@ import React, { useContext } from 'react';
 
 import { useSelector } from '@xstate/react';
 import classNames from 'classnames';
-import { useRouter } from 'next/router';
+import useTranslation from 'next-translate/useTranslation';
 
 import styles from './AudioPlayerSlider.module.scss';
 
-import Slider, { Direction, SliderVariant } from '@/dls/Slider';
+import Slider, { Direction } from '@/dls/Slider';
 import useDirection from '@/hooks/useDirection';
-import { secondsFormatter } from '@/utils/datetime';
 import { logEvent } from '@/utils/eventLogger';
 import { AudioPlayerMachineContext } from 'src/xstate/AudioPlayerMachineContext';
 
@@ -16,9 +15,17 @@ interface AudioPlayerSliderProps extends React.HTMLAttributes<HTMLDivElement> {
   isEmbedded?: boolean;
 }
 
-const AudioPlayerSlider = ({ isEmbedded, className, ...props }: AudioPlayerSliderProps): JSX.Element => {
-  const router = useRouter();
-  const { locale } = router;
+const getBufferedPercentage = (downloadProgress: number, duration: number): number => {
+  if (!duration || duration <= 0) return 0;
+  return Math.min(100, Math.max(0, (downloadProgress / duration) * 100));
+};
+
+const AudioPlayerSlider = ({
+  isEmbedded,
+  className,
+  ...props
+}: AudioPlayerSliderProps): JSX.Element => {
+  const { t } = useTranslation('common');
   const direction = useDirection();
 
   const audioService = useContext(AudioPlayerMachineContext);
@@ -26,33 +33,18 @@ const AudioPlayerSlider = ({ isEmbedded, className, ...props }: AudioPlayerSlide
   const downloadProgress = useSelector(audioService, (state) => state.context.downloadProgress);
   const duration = useSelector(audioService, (state) => state.context.duration);
 
-  const sliderContainerClass = classNames(styles.sliderContainer, {
-    [styles.embeddedSliderContainer]: isEmbedded,
-  });
+  const bufferedPercent = getBufferedPercentage(downloadProgress, duration);
 
   return (
-    <div className={classNames(className, styles.container)} {...props}>
-      <span className={styles.currentTime} data-testid="audio-elapsed">
-        {secondsFormatter(elapsed, locale)}
-      </span>
-      <div className={sliderContainerClass}>
+    <div
+      className={classNames(className, styles.container, {
+        [styles.embeddedContainer]: isEmbedded,
+      })}
+      {...props}
+    >
+      <div className={styles.scrubberWrap}>
         <Slider
-          showThumbs={false}
-          variant={SliderVariant.Secondary}
-          label="audio-player-download"
-          value={[downloadProgress]}
-          onValueChange={([newTimestamp]) => {
-            logEvent('audio_player_slider_value_change');
-            audioService.send({ type: 'SEEK_TO', timestamp: newTimestamp });
-          }}
-          max={duration}
-          direction={direction as Direction}
-          withBackground
-        />
-      </div>
-      <div className={sliderContainerClass}>
-        <Slider
-          label="audio-player-seek"
+          label={t('audio.player.seek', undefined, { default: 'Audio progress' })}
           value={[elapsed]}
           onValueChange={([newTimestamp]) => {
             logEvent('audio_player_slider_value_change');
@@ -60,9 +52,19 @@ const AudioPlayerSlider = ({ isEmbedded, className, ...props }: AudioPlayerSlide
           }}
           max={duration}
           direction={direction as Direction}
+          className={styles.slider}
+          trackClassName={styles.track}
+          rangeClassName={styles.range}
+          thumbClassName={styles.thumb}
+          trackOverlay={
+            <div
+              className={styles.bufferedTrack}
+              style={{ inlineSize: `${bufferedPercent}%` }}
+              aria-hidden="true"
+            />
+          }
         />
       </div>
-      <span className={styles.remainingTime}>{secondsFormatter(duration, locale)}</span>
     </div>
   );
 };

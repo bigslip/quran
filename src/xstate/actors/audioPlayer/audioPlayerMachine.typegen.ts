@@ -52,6 +52,7 @@ export interface Typegen0 {
     services: never;
   };
   eventsCausingActions: {
+    applyPendingSeekTime: 'CAN_PLAY' | 'METADATA_LOADED';
     continueFromLastTimestamp: 'END';
     decrementAyah: 'PREV_AYAH';
     exitRadio: 'CLOSE_RADIO' | 'PLAY_AYAH' | 'PLAY_SURAH' | 'SET_REPEAT_SETTING';
@@ -64,14 +65,18 @@ export interface Typegen0 {
       | 'CHANGE_RECITER'
       | 'CLOSE'
       | 'CLOSE_RADIO'
+      | 'PLAY_AYAH'
+      | 'PLAY_SURAH'
       | 'REPEAT_AYAH'
       | 'REPEAT_FINISHED'
-      | 'TOGGLE';
+      | 'TOGGLE'
+      | 'done.invoke.fetchReciter';
     repeatNextAyah: 'NEXT_AYAH';
     repeatPreviousAyah: 'PREV_AYAH';
     resetAyahNumber: 'CLOSE';
-    resetElapsedTime: 'CHANGE_RECITER' | 'CLOSE';
+    resetElapsedTime: 'CLOSE';
     resetWordLocation: 'CLOSE';
+    restorePreviousReciter: 'error.platform.fetchCustomReciter' | 'error.platform.fetchReciter';
     seekTo: 'SEEK_TO';
     seekToAndRepeat: 'SEEK_TO';
     setAudioData:
@@ -92,6 +97,7 @@ export interface Typegen0 {
       | 'done.invoke.fetchRepeatData';
     setAudioRef: 'SET_AUDIO_REF';
     setAyahNumber: 'PLAY_AYAH';
+    setCustomReciterId: 'PLAY_AYAH' | 'PLAY_SURAH';
     setElapsedTime: 'TOGGLE';
     setInitialContext: 'SET_INITIAL_CONTEXT';
     setPlaybackRate: 'SET_PLAYBACK_SPEED';
@@ -111,11 +117,12 @@ export interface Typegen0 {
     VERSE_DELAY: 'REPEAT_AYAH';
   };
   eventsCausingGuards: {
+    canPauseWhileLoading: 'PAUSE';
     canRepeatNextAyah: 'NEXT_AYAH';
     canRepeatPrevAyah: 'PREV_AYAH';
+    hasAudioData: 'error.platform.fetchCustomReciter' | 'error.platform.fetchReciter';
     isAudioAlmostEnded: 'END';
-    isDifferentSurah: 'PLAY_AYAH' | 'PLAY_SURAH';
-    isDifferentSurahAndReciter: 'PLAY_AYAH';
+    isDifferentSurahOrReciter: 'PLAY_AYAH' | 'PLAY_SURAH';
     isNotFirstVerse: 'PREV_AYAH';
     isNotLastVerse: 'NEXT_AYAH';
     isRadioActive: 'CHANGE_RECITER';

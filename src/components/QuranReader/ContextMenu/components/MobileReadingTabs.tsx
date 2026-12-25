@@ -22,22 +22,18 @@ interface MobileReadingTabsProps {
  * Mobile-specific tabs for switching between reading preferences.
  * Appears only on mobile breakpoints when the navbar is visible.
  *
- * Shows two main tabs: "Verse by Verse" and "Reading"
- * When "Reading" is selected, clicking it shows the current sub-mode (Arabic/Translation)
- *
- * @returns {JSX.Element} React component for mobile reading preference tabs
+ * @param {MobileReadingTabsProps} props
+ * @returns {JSX.Element}
  */
-const MobileReadingTabs: React.FC<MobileReadingTabsProps> = ({ t }) => {
+const MobileReadingTabs: React.FC<MobileReadingTabsProps> = ({ t }): JSX.Element => {
   const { readingPreference, switchReadingPreference } = useReadingPreferenceSwitcher({
     context: SwitcherContext.MobileTabs,
   });
 
-  // Determine if we're in a "Reading" mode (either Arabic or Translation)
   const isReadingMode = isInReadingMode(readingPreference);
-
   const isVerseByVerseSelected = readingPreference === ReadingPreference.Translation;
 
-  const handleVerseByVerseClick = () => {
+  const handleVerseByVerseClick = (): void => {
     if (isVerseByVerseSelected) return;
     logValueChange(
       'mobile_tabs_reading_preference',
@@ -47,9 +43,8 @@ const MobileReadingTabs: React.FC<MobileReadingTabsProps> = ({ t }) => {
     switchReadingPreference(ReadingPreference.Translation);
   };
 
-  const handleReadingClick = () => {
+  const handleReadingClick = (): void => {
     if (isReadingMode) return;
-    // Default to Arabic when entering Reading mode
     logValueChange('mobile_tabs_reading_preference', readingPreference, ReadingPreference.Reading);
     switchReadingPreference(ReadingPreference.Reading);
   };
@@ -57,47 +52,37 @@ const MobileReadingTabs: React.FC<MobileReadingTabsProps> = ({ t }) => {
   return (
     <div className={styles.container}>
       <div className={styles.tabsContainer} role="tablist">
-        <div
+        <button
+          type="button"
           className={classNames(styles.tab, isVerseByVerseSelected && styles.selectedTab)}
           role="tab"
-          tabIndex={0}
           id="verse-by-verse-tab"
           data-testid={TestId.TRANSLATION_TAB}
           data-is-selected={isVerseByVerseSelected}
           aria-selected={isVerseByVerseSelected}
           onClick={handleVerseByVerseClick}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              handleVerseByVerseClick();
-            }
-          }}
         >
-          <span className={styles.iconContainer}>
+          <span className={styles.iconContainer} aria-hidden="true">
             <VerseByVerseIcon className={styles.icon} />
           </span>
           <span>{t('reading-preference.verse-by-verse')}</span>
-        </div>
+        </button>
 
-        <div
+        <button
+          type="button"
           className={classNames(styles.tab, isReadingMode && styles.selectedTab)}
           role="tab"
-          tabIndex={0}
           id="reading-tab"
           data-testid={TestId.READING_TAB}
           data-is-selected={isReadingMode}
           aria-selected={isReadingMode}
           onClick={handleReadingClick}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              handleReadingClick();
-            }
-          }}
         >
-          <span className={styles.iconContainer}>
+          <span className={styles.iconContainer} aria-hidden="true">
             <ReadingModeIcon className={styles.icon} />
           </span>
           <span>{t('reading-preference.reading')}</span>
-        </div>
+        </button>
       </div>
     </div>
   );

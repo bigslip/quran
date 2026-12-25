@@ -187,23 +187,23 @@ test.describe('Audio Player Advanced Behaviour', () => {
   test('Playback rate menu changes speed and persists selection UI', async ({ page }) => {
     await audioUtilities.startAudioPlayback();
 
-    // open overflow menu
-    await audioUtilities.openOverflowMenu();
+    // Click direct 1-tap playback speed pill
+    const playbackTrigger = page.getByTestId(TestId.PLAYBACK_RATE_MENU);
+    await expect(playbackTrigger).toBeVisible();
+    await playbackTrigger.click();
 
-    // select playback rate
-    const playbackItem = page.getByTestId(TestId.PLAYBACK_RATE_MENU);
-    await expect(playbackItem).toBeVisible();
-    await playbackItem.click();
-    const targetRate = page.getByRole('menuitem').filter({ hasText: '1.75' }); // select 1.75x
+    const targetRate = page.getByRole('menuitem').filter({ hasText: '1.75' });
+    await expect(targetRate).toBeVisible();
     await targetRate.click();
 
-    // reopen menu to verify selection check icon presence
-    await page.keyboard.press('Escape'); // close menu
-    await expect(playbackItem).not.toBeVisible();
-    await audioUtilities.openOverflowMenu();
+    // Speed pill immediately reflects selected rate
+    await expect(playbackTrigger).toContainText('1.75');
 
-    // Selection should be persisted
-    await expect(page.getByRole('menuitem').filter({ hasText: '1.75' })).toBeVisible();
+    // Reopen speed popover to verify persisted selection state
+    await playbackTrigger.click();
+    const selectedRate = page.getByRole('menuitem').filter({ hasText: '1.75' });
+    await expect(selectedRate).toBeVisible();
+    await expect(selectedRate).toHaveAttribute('data-selected', 'true');
   });
 
   test('Arrow navigation goes to the correct ayah', async ({ page }) => {

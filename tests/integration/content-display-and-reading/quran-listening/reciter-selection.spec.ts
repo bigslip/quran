@@ -20,7 +20,7 @@ test(
       await page.setViewportSize({ width: 1280, height: 400 });
     }
 
-    // Find and click the reciter selection button
+    // Start playback so the audio player dock mounts
     const playVerseButton = page.locator('#play-verse-button').first();
     await playVerseButton.waitFor({ state: 'visible' });
     await playVerseButton.scrollIntoViewIfNeeded();
@@ -29,25 +29,14 @@ test(
     // Wait for the audio player to be visible before interacting with its controls
     await expect(page.getByTestId(TestId.AUDIO_PLAYER_BODY)).toBeVisible();
 
-    const overflowMenuTrigger = page.locator('#audio-player-overflow-menu-trigger');
-    await expect(overflowMenuTrigger).toBeVisible();
-    await overflowMenuTrigger.scrollIntoViewIfNeeded();
-
-    const reciterMenuItem = page.locator('#audio-player-overflow-menu-reciter');
-
-    await expect(async () => {
-      await page.waitForTimeout(2000);
-      await overflowMenuTrigger.click();
-      await reciterMenuItem.waitFor({ state: 'visible', timeout: 4000 });
-    }).toPass({ timeout: 15000 });
-
-    await reciterMenuItem.scrollIntoViewIfNeeded();
-    await reciterMenuItem.click();
+    const reciterTrigger = page.locator('#audio-player-reciter-trigger');
+    await expect(reciterTrigger).toBeVisible();
+    await reciterTrigger.click();
 
     const reciterList = page.locator('#audio-player-reciter-list');
     await expect(reciterList).toBeVisible();
 
-    const reciterItems = reciterList.locator('[role="menuitem"]');
+    const reciterItems = reciterList.locator('button');
     await expect(reciterItems.first()).toBeVisible({ timeout: 10000 });
 
     // Ensure the reciter list is scrollable
@@ -64,9 +53,16 @@ test(
     const recitersCount = await reciterItems.count();
     expect(recitersCount).toBeGreaterThan(0);
 
-    // Ensure first reciter is clickable
+    // Ensure first reciter is clickable and persists selection
     const firstReciter = reciterItems.first();
     await firstReciter.click();
-    await expect(firstReciter.locator('svg')).toBeVisible();
+    await expect(reciterList).not.toBeVisible();
+
+    // Reopen to verify selected check mark on the chosen reciter
+    await reciterTrigger.click();
+    await expect(reciterList).toBeVisible();
+    const reopenedFirstReciter = reciterList.locator('button').first();
+    await expect(reopenedFirstReciter).toHaveAttribute('data-selected', 'true');
+    await expect(reopenedFirstReciter.locator('svg')).toBeVisible();
   },
 );

@@ -8,7 +8,7 @@
   @media (hover: hover) {
     // Apply verse hover only when NOT hovering on a footnote sup
     &:hover:not(:has(sup:hover)) {
-      color: var(--color-success-medium);
+      color: var(--reader-word-highlight-fg);
     }
   }
 }
@@ -17,20 +17,26 @@
   cursor: pointer;
 
   &:focus-visible {
-    color: var(--color-success-medium);
+    color: var(--reader-word-highlight-fg);
+    outline: var(--focus-ring-outline);
+    outline-offset: 2px;
   }
 }
 
 .hasActiveFootnote {
-  color: var(--color-success-medium);
+  color: var(--reader-word-highlight-fg);
 }
 
 .isActive {
-  color: var(--color-success-medium);
+  color: var(--reader-word-highlight-fg);
+  background-color: var(--reader-word-highlight-bg);
+  border-radius: 4px;
 }
 
 .verseNumber {
+  color: var(--player-accent-gold);
   font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
   margin-inline-end: 0.3em;
 }
 
@@ -54,9 +60,9 @@
   flex-direction: column;
   padding: var(--spacing-small2-px);
   margin-block: var(--spacing-xxsmall-px);
-  border: 1px solid var(--color-borders-hairline);
-  border-radius: var(--border-radius-default);
-  background-color: var(--color-background-alternative-faded);
+  border: 1px solid var(--reader-pill-border);
+  border-radius: 10px;
+  background-color: var(--reader-ayah-active-bg);
   min-block-size: calc(3 * var(--spacing-medium2-px));
   inline-size: 100%;
   box-sizing: border-box;

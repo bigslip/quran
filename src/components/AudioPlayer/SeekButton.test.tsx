@@ -1,11 +1,17 @@
+import React from 'react';
+
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
+
 import SeekButton, { SeekButtonType } from './SeekButton';
+
 import { AudioPlayerMachineContext } from 'src/xstate/AudioPlayerMachineContext';
 
-vi.mock('@/hooks/useDirection', () => ({ default: () => 'ltr' }));
+const mockDirection = vi.fn(() => 'ltr');
+
+vi.mock('@/hooks/useDirection', () => ({ default: () => mockDirection() }));
 vi.mock('@/dls/Tooltip', () => ({
-  default: ({ children }: any) => <>{children}</>,
+  default: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   ContentSide: {
     TOP: 'top',
     RIGHT: 'right',
@@ -21,9 +27,13 @@ vi.mock('@/icons/backward.svg', () => ({ default: () => <svg data-testid="backwa
 vi.mock('@/icons/forward.svg', () => ({ default: () => <svg data-testid="forward-icon" /> }));
 
 describe('SeekButton', () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    mockDirection.mockReturnValue('ltr');
+  });
 
-  it('renders next ayah button and sends NEXT_AYAH on click', () => {
+  it('renders next ayah button, sets RTL icon flipping, and sends NEXT_AYAH on click', () => {
+    mockDirection.mockReturnValue('rtl');
     const mockSend = vi.fn();
     const mockAudioService = {
       send: mockSend,
@@ -43,7 +53,7 @@ describe('SeekButton', () => {
         <SeekButton
           type={SeekButtonType.NextAyah}
           isLoading={false}
-          chaptersData={chaptersData as any}
+          chaptersData={chaptersData as never}
         />
       </AudioPlayerMachineContext.Provider>,
     );
@@ -51,6 +61,8 @@ describe('SeekButton', () => {
     const button = screen.getByTestId('audio-next-ayah');
     expect(button).toBeTruthy();
     expect(button.getAttribute('aria-label')).toBe('next-ayah');
+    expect(button.getAttribute('dir')).toBe('rtl');
+    expect(button.getAttribute('data-auto-flip-icon')).toBe('true');
 
     fireEvent.click(button);
     expect(mockSend).toHaveBeenCalledWith({ type: 'NEXT_AYAH' });
@@ -76,7 +88,7 @@ describe('SeekButton', () => {
         <SeekButton
           type={SeekButtonType.PrevAyah}
           isLoading={false}
-          chaptersData={chaptersData as any}
+          chaptersData={chaptersData as never}
         />
       </AudioPlayerMachineContext.Provider>,
     );
@@ -84,6 +96,7 @@ describe('SeekButton', () => {
     const button = screen.getByTestId('audio-prev-ayah');
     expect(button).toBeTruthy();
     expect(button.getAttribute('aria-label')).toBe('previous-ayah');
+    expect(button.getAttribute('data-auto-flip-icon')).toBe('true');
 
     fireEvent.click(button);
     expect(mockSend).toHaveBeenCalledWith({ type: 'PREV_AYAH' });

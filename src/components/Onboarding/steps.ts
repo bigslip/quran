@@ -205,17 +205,7 @@ export const checklistIndexToOnboardingSteps = (
         ...getDetails('select-reciter'),
         step: {
           ...commonStepOptions,
-          target: '#audio-player-overflow-menu-trigger',
-          spotlightClicks: true,
-          disableScrolling: true,
-        },
-      },
-      {
-        ...getDetails('select-reciter'),
-        step: {
-          ...commonStepOptions,
-          target: '#audio-player-overflow-menu-reciter',
-          placement: 'left',
+          target: '#audio-player-reciter-trigger',
           spotlightClicks: true,
           disableScrolling: true,
         },

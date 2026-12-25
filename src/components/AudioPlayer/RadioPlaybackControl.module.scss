@@ -1,19 +1,41 @@
 @use 'src/styles/breakpoints';
-@use 'src/styles/utility';
 
 .container {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  block-size: 100%;
+  inline-size: 100%;
   max-inline-size: 100%;
-  padding-inline: var(--spacing-medium);
-  gap: var(--spacing-medium);
+  min-block-size: 3rem;
+  padding-inline: var(--spacing-micro);
+  gap: var(--spacing-small);
 
   @include breakpoints.tablet {
-    margin-inline: auto;
+    padding-inline: 0;
+    gap: var(--spacing-medium);
   }
-  @include utility.pageContainer();
+}
+
+.stationPill {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xsmall);
+  min-inline-size: 0;
+  flex: 1;
+  max-inline-size: 24rem;
+  padding-block: var(--spacing-xxsmall);
+  padding-inline: var(--spacing-small);
+  background: var(--player-pill-bg);
+  border: 1px solid var(--player-pill-border);
+  border-radius: var(--border-radius-rounded);
+}
+
+.stationMarker {
+  flex-shrink: 0;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: var(--border-radius-circle);
+  background-color: var(--player-accent-gold);
 }
 
 .infoContainer {
@@ -23,12 +45,14 @@
   align-items: flex-start;
   min-inline-size: 0;
   flex: 1;
+  gap: 0.125rem;
 }
 
 .title {
+  text-align: start;
   font-weight: var(--font-weight-semibold);
   font-size: var(--font-size-small);
-  color: var(--color-text-primary, var(--color-text-default));
+  color: var(--player-ink-primary);
   line-height: var(--line-height-tight);
   white-space: nowrap;
   overflow: hidden;
@@ -39,7 +63,7 @@
 .description {
   text-align: start;
   font-size: var(--font-size-xsmall);
-  color: var(--color-text-secondary, var(--color-text-faded));
+  color: var(--player-ink-secondary);
   line-height: var(--line-height-tight);
   white-space: nowrap;
   overflow: hidden;
@@ -51,4 +75,5 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-xsmall);
+  flex-shrink: 0;
 }

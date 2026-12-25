@@ -1,6 +1,12 @@
 import React from 'react';
 
-import styles from './LivingAyahCard.module.scss';
+import classNames from 'classnames';
+
+import styles from './ManuscriptCorners.module.scss';
+
+export interface ManuscriptCornersProps {
+  className?: string;
+}
 
 const CORNER_POSITIONS = [
   { id: 'top-start', className: styles.cornerTopStart },
@@ -9,9 +15,20 @@ const CORNER_POSITIONS = [
   { id: 'bottom-end', className: styles.cornerBottomEnd },
 ];
 
-const ManuscriptCorners: React.FC = React.memo(
-  (): JSX.Element => (
-    <div className={styles.cornerLayer} aria-hidden="true">
+/**
+ * Illuminated manuscript corner filigree ornaments with explicit LTR and RTL mirroring.
+ * Mounts purely decorative (`aria-hidden="true"`) inline SVGs colored via `currentColor`.
+ *
+ * @param {ManuscriptCornersProps} props
+ * @returns {JSX.Element}
+ */
+const ManuscriptCorners: React.FC<ManuscriptCornersProps> = React.memo(
+  ({ className }): JSX.Element => (
+    <div
+      className={classNames(styles.cornerLayer, className)}
+      aria-hidden="true"
+      data-testid="manuscript-corners"
+    >
       {CORNER_POSITIONS.map((corner) => (
         <svg
           key={corner.id}

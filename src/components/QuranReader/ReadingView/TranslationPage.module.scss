@@ -30,7 +30,7 @@ $translation-content-max-width: 600px;
   font-weight: var(--font-weight-normal);
   font-size: var(--font-size-large2);
   line-height: 180%;
-  color: var(--color-text-default);
+  color: var(--player-ink-primary);
 
   sup {
     font-size: var(--font-size-small-px);
@@ -48,5 +48,6 @@ $translation-content-max-width: 600px;
   font-family: var(--font-primary);
   font-size: var(--font-size-small);
   font-weight: var(--font-weight-normal);
-  color: var(--color-text-faded);
+  font-variant-numeric: tabular-nums;
+  color: var(--player-ink-secondary);
 }

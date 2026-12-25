@@ -19,6 +19,7 @@ import styles from './TranslationViewCell.module.scss';
 
 import { useOnboarding } from '@/components/Onboarding/OnboardingProvider';
 import VerseText from '@/components/Verse/VerseText';
+import ManuscriptCorners from '@/dls/ManuscriptCorners';
 import Separator from '@/dls/Separator/Separator';
 import useNavbarAutoHide from '@/hooks/useNavbarAutoHide';
 import useIntersectionObserver from '@/hooks/useObserveElement';
@@ -102,10 +103,20 @@ const TranslationViewCell: React.FC<TranslationViewCellProps> = ({
         })}
         {...props}
       >
+        {isHighlighted && (
+          <>
+            <span
+              className={styles.activeInnerFrame}
+              aria-hidden="true"
+              data-testid="active-ayah-inner-frame"
+            />
+            <ManuscriptCorners className={styles.activeCorners} />
+          </>
+        )}
         <TopActions verse={verse} />
 
         <div className={classNames(styles.contentContainer)}>
-          <div className={styles.arabicVerseContainer}>
+          <div className={styles.arabicVerseContainer} dir="rtl" lang="ar" translate="no">
             <VerseText words={getVerseWords(verse)} shouldShowH1ForSEO={verseIndex === 0} />
           </div>
           <div className={styles.verseTranslationsContainer}>
@@ -121,10 +132,14 @@ const TranslationViewCell: React.FC<TranslationViewCellProps> = ({
             ))}
           </div>
         </div>
-        <BottomActions verseKey={verse.verseKey} hasRelatedVerses={verse.hasRelatedVerses} />
+        <BottomActions
+          className={styles.bottomActionsContainer}
+          verseKey={verse.verseKey}
+          hasRelatedVerses={verse.hasRelatedVerses}
+        />
       </div>
       <div className={styles.ayahSeparatorContainer}>
-        <Separator />
+        <Separator className={styles.verseSeparator} />
       </div>
     </>
   );

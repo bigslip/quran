@@ -1,5 +1,6 @@
 import React from 'react';
 
+import classNames from 'classnames';
 import useTranslation from 'next-translate/useTranslation';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -21,11 +22,11 @@ const SettingsButton: React.FC<SettingsButtonProps> = ({
   className,
   ariaId = 'settings-button',
   dataTestId = 'settings-button',
-}) => {
+}): JSX.Element => {
   const { t } = useTranslation('common');
   const dispatch = useDispatch();
   const readingPreference = useSelector(selectReadingPreference);
-  const openSettings = () => {
+  const openSettings = (): void => {
     logEvent('drawer_settings_open');
     logEvent(`drawer_settings_opened_${readingPreference}`);
     dispatch(setIsSettingsDrawerOpen(true));
@@ -33,7 +34,7 @@ const SettingsButton: React.FC<SettingsButtonProps> = ({
 
   return (
     <Button
-      className={className}
+      className={classNames(styles.settingsButton, className)}
       tooltip={t('settings.title')}
       shape={ButtonShape.Circle}
       variant={ButtonVariant.Ghost}

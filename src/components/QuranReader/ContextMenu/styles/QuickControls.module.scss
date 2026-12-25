@@ -1,0 +1,188 @@
+@use 'src/styles/breakpoints';
+
+.desktopOnlyControl {
+  display: none;
+
+  @include breakpoints.desktopL {
+    display: inline-flex;
+  }
+}
+
+.fontStepperGroup {
+  display: inline-flex;
+  align-items: center;
+  block-size: 2.25rem;
+  border-radius: var(--border-radius-pill);
+  border: 1px solid var(--reader-pill-border);
+  background-color: var(--reader-pill-bg);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.fontStepperButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 2.375rem;
+  block-size: 100%;
+  padding-inline: 0.5rem;
+  border: none;
+  background: transparent;
+  color: var(--player-ink-primary);
+  font-family: var(--font-family);
+  font-size: var(--font-size-xsmall);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast),
+    opacity var(--transition-fast);
+
+  &:hover:not(:disabled) {
+    background-color: var(--player-pill-bg-hover);
+    color: var(--player-primary-bg);
+  }
+
+  &:active:not(:disabled) {
+    opacity: 0.85;
+  }
+
+  &:disabled {
+    opacity: var(--opacity-30);
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-outline);
+    outline-offset: -2px;
+  }
+
+  @include breakpoints.reducedMotion {
+    transition: none;
+  }
+}
+
+.fontStepperDivider {
+  inline-size: 1px;
+  block-size: 1rem;
+  background-color: var(--reader-pill-border);
+  flex-shrink: 0;
+}
+
+.translationPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  block-size: 2.25rem;
+  max-inline-size: 13.75rem;
+  padding-block: 0.25rem;
+  padding-inline: 0.75rem 0.625rem;
+  border-radius: var(--border-radius-pill);
+  border: 1px solid var(--reader-pill-border);
+  background-color: var(--reader-pill-bg);
+  color: var(--player-ink-primary);
+  font-family: var(--font-family);
+  font-size: var(--font-size-xsmall);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    color var(--transition-fast);
+
+  &:hover {
+    background-color: var(--player-pill-bg-hover);
+    border-color: var(--player-pill-border-hover);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-outline);
+    outline-offset: 2px;
+  }
+
+  @include breakpoints.reducedMotion {
+    transition: none;
+  }
+}
+
+.translationLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-inline-size: 0;
+  text-align: start;
+  font-variant-numeric: tabular-nums;
+}
+
+.translationLangBadge {
+  font-weight: var(--font-weight-semibold);
+  color: var(--player-ink-secondary);
+  letter-spacing: 0.02em;
+
+  [dir='rtl'] & {
+    letter-spacing: normal;
+  }
+}
+
+.translationChevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--player-ink-secondary);
+
+  svg {
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+  }
+}
+
+.iconActionButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  padding: 0;
+  border-radius: var(--border-radius-circle);
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--player-ink-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    color var(--transition-fast), transform var(--transition-fast);
+
+  @include breakpoints.tablet {
+    min-inline-size: 2.5rem;
+    min-block-size: 2.5rem;
+  }
+
+  svg {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+  }
+
+  &:hover {
+    color: var(--player-ink-primary);
+    background-color: var(--player-pill-bg-hover);
+    border-color: var(--reader-pill-border);
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-outline);
+    outline-offset: 2px;
+  }
+
+  @include breakpoints.reducedMotion {
+    transition: none;
+
+    &:active {
+      transform: none;
+    }
+  }
+}

@@ -66,6 +66,7 @@ export const audioPlayerMachine =
       context: {
         audioPlayer: null,
         reciterId: 7,
+        previousReciterId: undefined,
         ayahNumber: 1,
         elapsed: 0,
         downloadProgress: 0,
@@ -78,6 +79,7 @@ export const audioPlayerMachine =
         radioActor: null,
         verseDelay: 0,
         volume: 1,
+        pendingSeekTime: null,
       },
       tsTypes: {} as import('./audioPlayerMachine.typegen').Typegen0,
       schema: {
@@ -108,7 +110,7 @@ export const audioPlayerMachine =
             },
             PLAY_AYAH: [
               {
-                actions: ['setSurahAndAyahNumbers', 'exitRadio'],
+                actions: ['setCustomReciterId', 'setSurahAndAyahNumbers', 'exitRadio'],
                 description: 'User opens the audio player to play an Ayah',
                 cond: 'isUsingCustomReciterId',
                 target: 'VISIBLE.LOADING_CUSTOM_RECITER_DATA',
@@ -121,7 +123,7 @@ export const audioPlayerMachine =
             ],
             PLAY_SURAH: [
               {
-                actions: ['setSurahAndResetAyahNumber', 'exitRadio'],
+                actions: ['setCustomReciterId', 'setSurahAndResetAyahNumber', 'exitRadio'],
                 cond: 'isUsingCustomReciterId',
                 target: 'VISIBLE.LOADING_CUSTOM_RECITER_DATA',
               },
@@ -230,6 +232,7 @@ export const audioPlayerMachine =
                           target: '#audioPlayer.VISIBLE.FAILED',
                         },
                         CAN_PLAY: {
+                          actions: 'applyPendingSeekTime',
                           target: 'ACTIVE',
                         },
                         SEEKED: {
@@ -295,26 +298,44 @@ export const audioPlayerMachine =
                   on: {
                     PLAY_AYAH: [
                       {
-                        actions: ['setSurahAndAyahNumbers', 'exitRadio', 'stopRepeatActor'],
-                        description: 'When the user chooses to play an Ayah of another Surah',
-                        cond: 'isDifferentSurahAndReciter',
+                        actions: ['setSurahAndAyahNumbers', 'setAudioPlayerCurrentTime'],
+                        description:
+                          'When the user chooses to play an Ayah of the same Surah and same reciter',
+                        cond: 'isSameSurahAndReciter',
+                      },
+                      {
+                        actions: [
+                          'pauseAudio',
+                          'setCustomReciterId',
+                          'setSurahAndAyahNumbers',
+                          'exitRadio',
+                          'stopRepeatActor',
+                        ],
+                        description: 'When the user chooses to play an Ayah with a custom reciter',
+                        cond: 'isUsingCustomReciterId',
                         target: '#audioPlayer.VISIBLE.LOADING_CUSTOM_RECITER_DATA',
                       },
                       {
-                        actions: ['setSurahAndAyahNumbers', 'exitRadio', 'stopRepeatActor'],
-                        description: 'When the user chooses to play an Ayah of another Surah',
-                        cond: 'isDifferentSurah',
+                        actions: [
+                          'pauseAudio',
+                          'setSurahAndAyahNumbers',
+                          'exitRadio',
+                          'stopRepeatActor',
+                        ],
+                        description:
+                          'When the user chooses to play an Ayah of another Surah or different reciter',
+                        cond: 'isDifferentSurahOrReciter',
                         target: '#audioPlayer.VISIBLE.LOADING_RECITER_DATA',
-                      },
-                      {
-                        actions: ['setSurahAndAyahNumbers', 'setAudioPlayerCurrentTime'],
                       },
                     ],
                     CHANGE_RECITER: [
                       {
-                        actions: ['pauseAudio', 'setReciterId', 'resetElapsedTime'],
-                        description:
-                          'User changes the reciter while the audio player is visible and might be playing',
+                        cond: 'isRadioActive',
+                        actions: 'forwardChangeReciterToRadioMachine',
+                      },
+                      {
+                        actions: ['pauseAudio', 'setReciterId'],
+                        description: 'User changes the reciter while the audio player is playing',
                         target: '#audioPlayer.VISIBLE.LOADING_RECITER_DATA',
                       },
                     ],
@@ -398,10 +419,13 @@ export const audioPlayerMachine =
                           target: '#audioPlayer.VISIBLE.FAILED',
                         },
                         CAN_PLAY: {
+                          actions: 'applyPendingSeekTime',
                           target: 'ACTIVE',
                         },
                         PAUSE: {
-                          description: 'Pause the audio',
+                          cond: 'canPauseWhileLoading',
+                          description:
+                            'Pause the audio unless audio source is still loading metadata or awaiting pending seek',
                           target: '#audioPlayer.VISIBLE.AUDIO_PLAYER_INITIATED.PAUSED.ACTIVE',
                         },
                         SEEKED: {
@@ -428,18 +452,6 @@ export const audioPlayerMachine =
                     },
                     PLAY_AYAH: [
                       {
-                        actions: ['setSurahAndAyahNumbers', 'exitRadio', 'stopRepeatActor'],
-                        description: 'When the user chooses to play an Ayah of another Surah',
-                        cond: 'isDifferentSurahAndReciter',
-                        target: '#audioPlayer.VISIBLE.LOADING_CUSTOM_RECITER_DATA',
-                      },
-                      {
-                        actions: ['setSurahAndAyahNumbers', 'exitRadio', 'stopRepeatActor'],
-                        description: 'When the user chooses to play an Ayah of another Surah',
-                        cond: 'isDifferentSurah',
-                        target: '#audioPlayer.VISIBLE.LOADING_RECITER_DATA',
-                      },
-                      {
                         actions: [
                           'setAyahNumber',
                           'setAudioPlayerCurrentTime',
@@ -447,29 +459,65 @@ export const audioPlayerMachine =
                           'updateRepeatAyah',
                         ],
                         description:
-                          'When the user chooses to play an Ayah of the same Surah. (can be the same Ayah being recited)',
+                          'When the user chooses to play an Ayah of the same Surah with the same reciter',
                         cond: 'isSameSurahAndReciter',
                         target: 'PLAYING',
                       },
-                    ],
-                    PLAY_SURAH: [
                       {
-                        actions: ['setSurahAndResetAyahNumber', 'exitRadio', 'stopRepeatActor'],
+                        actions: [
+                          'pauseAudio',
+                          'setCustomReciterId',
+                          'setSurahAndAyahNumbers',
+                          'exitRadio',
+                          'stopRepeatActor',
+                        ],
+                        description: 'When the user chooses to play an Ayah with a custom reciter',
                         cond: 'isUsingCustomReciterId',
                         target: '#audioPlayer.VISIBLE.LOADING_CUSTOM_RECITER_DATA',
                       },
                       {
-                        actions: ['setSurahAndResetAyahNumber', 'exitRadio', 'stopRepeatActor'],
-                        description: 'When the user chooses to play another Surah',
-                        cond: 'isDifferentSurah',
+                        actions: [
+                          'pauseAudio',
+                          'setSurahAndAyahNumbers',
+                          'exitRadio',
+                          'stopRepeatActor',
+                        ],
+                        description:
+                          'When the user chooses to play an Ayah of another Surah or different reciter',
+                        cond: 'isDifferentSurahOrReciter',
                         target: '#audioPlayer.VISIBLE.LOADING_RECITER_DATA',
                       },
+                    ],
+                    PLAY_SURAH: [
                       {
                         actions: ['exitRadio'],
                         description:
-                          'When the user chooses to play an Ayah of the same Surah. (can be the same Ayah being recited)',
+                          'When the user chooses to play the same Surah with the same reciter',
                         cond: 'isSameSurahAndReciter',
                         target: 'PLAYING',
+                      },
+                      {
+                        actions: [
+                          'pauseAudio',
+                          'setCustomReciterId',
+                          'setSurahAndResetAyahNumber',
+                          'exitRadio',
+                          'stopRepeatActor',
+                        ],
+                        cond: 'isUsingCustomReciterId',
+                        target: '#audioPlayer.VISIBLE.LOADING_CUSTOM_RECITER_DATA',
+                      },
+                      {
+                        actions: [
+                          'pauseAudio',
+                          'setSurahAndResetAyahNumber',
+                          'exitRadio',
+                          'stopRepeatActor',
+                        ],
+                        description:
+                          'When the user chooses to play another Surah or different reciter',
+                        cond: 'isDifferentSurahOrReciter',
+                        target: '#audioPlayer.VISIBLE.LOADING_RECITER_DATA',
                       },
                     ],
                     TOGGLE: {
@@ -485,6 +533,12 @@ export const audioPlayerMachine =
                 },
               },
               on: {
+                METADATA_LOADED: {
+                  actions: 'applyPendingSeekTime',
+                },
+                CAN_PLAY: {
+                  actions: 'applyPendingSeekTime',
+                },
                 PROGRESS: {
                   actions: 'updateDownloadProgress',
                 },
@@ -558,8 +612,30 @@ export const audioPlayerMachine =
                 ],
                 onError: [
                   {
+                    cond: 'hasAudioData',
+                    actions: 'restorePreviousReciter',
+                    description:
+                      'Roll back reciter and keep player open when valid audioData already exists',
+                    target: '#audioPlayer.VISIBLE.AUDIO_PLAYER_INITIATED.PAUSED.ACTIVE',
+                  },
+                  {
                     description: 'The API call to get the selected chapter + Surah failed',
                     target: 'FAILED',
+                  },
+                ],
+              },
+              on: {
+                CHANGE_RECITER: [
+                  {
+                    cond: 'isRadioActive',
+                    actions: 'forwardChangeReciterToRadioMachine',
+                  },
+                  {
+                    actions: ['pauseAudio', 'setReciterId'],
+                    description:
+                      'Cancel previous reciter fetch and reload for newly selected reciter',
+                    target: '#audioPlayer.VISIBLE.LOADING_RECITER_DATA',
+                    internal: false,
                   },
                 ],
               },
@@ -585,8 +661,30 @@ export const audioPlayerMachine =
                 ],
                 onError: [
                   {
+                    cond: 'hasAudioData',
+                    actions: 'restorePreviousReciter',
+                    description:
+                      'Roll back reciter and keep player open when valid audioData already exists',
+                    target: '#audioPlayer.VISIBLE.AUDIO_PLAYER_INITIATED.PAUSED.ACTIVE',
+                  },
+                  {
                     description: 'The API call to get the selected chapter + Surah failed',
                     target: 'FAILED',
+                  },
+                ],
+              },
+              on: {
+                CHANGE_RECITER: [
+                  {
+                    cond: 'isRadioActive',
+                    actions: 'forwardChangeReciterToRadioMachine',
+                  },
+                  {
+                    actions: ['pauseAudio', 'setReciterId'],
+                    description:
+                      'Cancel previous paused reciter fetch and reload for newly selected reciter',
+                    target: '#audioPlayer.VISIBLE.LOADING_RECITER_DATA_AND_PAUSE',
+                    internal: false,
                   },
                 ],
               },
@@ -611,8 +709,30 @@ export const audioPlayerMachine =
                 ],
                 onError: [
                   {
+                    cond: 'hasAudioData',
+                    actions: 'restorePreviousReciter',
+                    description:
+                      'Roll back reciter and keep player open when valid audioData already exists',
+                    target: '#audioPlayer.VISIBLE.AUDIO_PLAYER_INITIATED.PAUSED.ACTIVE',
+                  },
+                  {
                     description: 'The API call to get the selected chapter + Surah failed',
                     target: 'FAILED',
+                  },
+                ],
+              },
+              on: {
+                CHANGE_RECITER: [
+                  {
+                    cond: 'isRadioActive',
+                    actions: 'forwardChangeReciterToRadioMachine',
+                  },
+                  {
+                    actions: ['pauseAudio', 'setReciterId'],
+                    description:
+                      'Cancel custom reciter fetch and reload for newly selected reciter',
+                    target: '#audioPlayer.VISIBLE.LOADING_RECITER_DATA',
+                    internal: false,
                   },
                 ],
               },
@@ -682,9 +802,9 @@ export const audioPlayerMachine =
                 actions: 'forwardChangeReciterToRadioMachine',
               },
               {
-                actions: ['pauseAudio', 'setReciterId', 'resetElapsedTime'],
+                actions: ['pauseAudio', 'setReciterId'],
                 description:
-                  'User changes the reciter while the audio player is visible and might be playing',
+                  'User changes the reciter while the audio player is visible and paused',
                 target: '.LOADING_RECITER_DATA_AND_PAUSE',
               },
             ],
@@ -696,15 +816,9 @@ export const audioPlayerMachine =
             PLAY_AYAH: [
               {
                 description:
-                  'When the user is clicking play ayah. On the currently playing ayah, resume it',
+                  'When the user is clicking play ayah on the currently loaded ayah and reciter, resume it',
                 cond: 'isSameAyah',
                 target: '.AUDIO_PLAYER_INITIATED.PLAYING.ACTIVE',
-              },
-              {
-                actions: ['setSurahAndAyahNumbers', 'exitRadio', 'stopRepeatActor'],
-                description: 'When the user chooses to play an Ayah of another Surah',
-                cond: 'isDifferentSurah',
-                target: 'VISIBLE.LOADING_RECITER_DATA',
               },
               {
                 actions: [
@@ -714,27 +828,58 @@ export const audioPlayerMachine =
                   'updateRepeatAyah',
                 ],
                 description:
-                  'When the user chooses to play an Ayah of the same Surah. (can be the same Ayah being recited)',
+                  'When the user chooses to play an Ayah of the same Surah with the same reciter',
                 cond: 'isSameSurahAndReciter',
                 target: '.AUDIO_PLAYER_INITIATED.PLAYING.LOADING',
+              },
+              {
+                actions: [
+                  'pauseAudio',
+                  'setCustomReciterId',
+                  'setSurahAndAyahNumbers',
+                  'exitRadio',
+                  'stopRepeatActor',
+                ],
+                description: 'When the user chooses to play an Ayah with a custom reciter',
+                cond: 'isUsingCustomReciterId',
+                target: '.LOADING_CUSTOM_RECITER_DATA',
+              },
+              {
+                actions: ['pauseAudio', 'setSurahAndAyahNumbers', 'exitRadio', 'stopRepeatActor'],
+                description:
+                  'When the user chooses to play an Ayah of another Surah or different reciter',
+                cond: 'isDifferentSurahOrReciter',
+                target: '.LOADING_RECITER_DATA',
               },
             ],
             PLAY_SURAH: [
               {
-                description: 'When the users is playing the same surah. Just resume it',
+                description:
+                  'When the user is playing the same surah with the same reciter, just resume it',
                 cond: 'isSameSurahAndReciter',
                 target: '.AUDIO_PLAYER_INITIATED.PLAYING.ACTIVE',
               },
               {
-                actions: ['setSurahAndResetAyahNumber', 'exitRadio', 'stopRepeatActor'],
+                actions: [
+                  'pauseAudio',
+                  'setCustomReciterId',
+                  'setSurahAndResetAyahNumber',
+                  'exitRadio',
+                  'stopRepeatActor',
+                ],
                 cond: 'isUsingCustomReciterId',
-                target: 'VISIBLE.LOADING_CUSTOM_RECITER_DATA',
+                target: '.LOADING_CUSTOM_RECITER_DATA',
               },
               {
-                actions: ['setSurahAndResetAyahNumber', 'exitRadio', 'stopRepeatActor'],
-                description: 'When the user chooses to play another Surah',
-                cond: 'isDifferentSurah',
-                target: 'VISIBLE.LOADING_RECITER_DATA',
+                actions: [
+                  'pauseAudio',
+                  'setSurahAndResetAyahNumber',
+                  'exitRadio',
+                  'stopRepeatActor',
+                ],
+                description: 'When the user chooses to play another Surah or different reciter',
+                cond: 'isDifferentSurahOrReciter',
+                target: '.LOADING_RECITER_DATA',
               },
             ],
             PLAY_RADIO: {
@@ -864,38 +1009,70 @@ export const audioPlayerMachine =
             return milliSecondsToSeconds(event.data.duration);
           },
           audioData: (context, event: any) => event.data,
-          surahVersesCount: (context, event: any) => event.data.verseTimings.length,
+          surahVersesCount: (context, event: any) => event.data?.verseTimings?.length ?? 0,
+          previousReciterId: undefined,
         }),
         setAudioPlayerSource: (context) => {
-          const {
-            audioData: { audioUrl },
-          } = context;
-          context.audioPlayer.src = audioUrl;
-        },
-        setAudioPlayerCurrentTime: (context) => {
-          const {
-            ayahNumber,
-            audioData: { verseTimings },
-            duration,
-            shouldPlayFromRandomTimeStamp,
-          } = context;
-          if (shouldPlayFromRandomTimeStamp) {
-            const randomTimestamp = random(0, duration);
-            context.audioPlayer.currentTime = randomTimestamp;
-          } else {
-            const ayahTimestamps = verseTimings[ayahNumber - 1];
-            const { timestampFrom } = ayahTimestamps;
-            context.audioPlayer.currentTime = milliSecondsToSeconds(timestampFrom);
+          const audioUrl = context.audioData?.audioUrl;
+          if (!context.audioPlayer || !audioUrl) {
+            return;
           }
+          context.audioPlayer.src = audioUrl;
+          context.audioPlayer.load?.();
         },
+        // @ts-ignore
+        setAudioPlayerCurrentTime: pure((context) => {
+          const { ayahNumber, audioData, duration, shouldPlayFromRandomTimeStamp, audioPlayer } =
+            context;
+          let targetTime = 0;
+
+          if (shouldPlayFromRandomTimeStamp) {
+            targetTime = random(0, duration || 0);
+          } else {
+            const timestampFrom = audioData?.verseTimings?.[ayahNumber - 1]?.timestampFrom;
+            targetTime =
+              typeof timestampFrom === 'number' ? milliSecondsToSeconds(timestampFrom) : 0;
+          }
+
+          if (audioPlayer && audioPlayer.readyState >= 1) {
+            audioPlayer.currentTime = targetTime;
+            return assign({
+              elapsed: targetTime,
+              pendingSeekTime: null,
+            });
+          }
+
+          return assign({
+            elapsed: targetTime,
+            pendingSeekTime: targetTime,
+          });
+        }),
+        // @ts-ignore
+        applyPendingSeekTime: pure((context) => {
+          if (context.pendingSeekTime == null) {
+            return [];
+          }
+          const targetTime = context.pendingSeekTime;
+          if (context.audioPlayer) {
+            context.audioPlayer.currentTime = targetTime;
+          }
+          return assign({
+            elapsed: targetTime,
+            pendingSeekTime: null,
+          });
+        }),
         resetElapsedTime: assign({
           elapsed: 0,
+          pendingSeekTime: null,
         }),
         updateDownloadProgress: assign({
           downloadProgress: (context, event) => event.timestamp,
         }),
         // @ts-ignore
         setElapsedTime: pure((context) => {
+          if (context.pendingSeekTime != null || !context.audioPlayer) {
+            return [];
+          }
           const activeVerseTiming = getActiveVerseTiming(context);
           const ayahNumber = getActiveAyahNumber(activeVerseTiming);
           const wordLocation = activeVerseTiming
@@ -908,7 +1085,23 @@ export const audioPlayerMachine =
           });
         }),
         setReciterId: assign({
+          previousReciterId: (context) => context.audioData?.reciterId ?? context.reciterId,
           reciterId: (context, event) => event.reciterId,
+          downloadProgress: 0,
+          pendingSeekTime: null,
+        }),
+        setCustomReciterId: assign({
+          previousReciterId: (context) => context.audioData?.reciterId ?? context.reciterId,
+          reciterId: (context, event) => event.reciterId || context.reciterId,
+          downloadProgress: 0,
+          pendingSeekTime: null,
+        }),
+        restorePreviousReciter: assign({
+          reciterId: (context) =>
+            context.previousReciterId ?? context.audioData?.reciterId ?? context.reciterId,
+          surah: (context) => context.audioData?.chapterId ?? context.surah,
+          previousReciterId: undefined,
+          pendingSeekTime: null,
         }),
         resetAyahNumber: assign({
           ayahNumber: 1,
@@ -917,12 +1110,14 @@ export const audioPlayerMachine =
           wordLocation: 0,
         }),
         pauseAudio: (context) => {
-          context.audioPlayer.pause();
+          context.audioPlayer?.pause();
         },
         setPlaybackRate: pure((context: AudioPlayerContext, event) => {
           const { playbackRate } = event;
-          // eslint-disable-next-line no-param-reassign
-          context.audioPlayer.playbackRate = playbackRate;
+          if (context.audioPlayer) {
+            // eslint-disable-next-line no-param-reassign
+            context.audioPlayer.playbackRate = playbackRate;
+          }
           return assign({
             playbackRate,
           });
@@ -1037,10 +1232,13 @@ export const audioPlayerMachine =
           return [];
         }),
         seekTo: pure((context, event) => {
-          // eslint-disable-next-line no-param-reassign
-          context.audioPlayer.currentTime = event.timestamp;
+          if (context.audioPlayer) {
+            // eslint-disable-next-line no-param-reassign
+            context.audioPlayer.currentTime = event.timestamp;
+          }
           return assign({
             elapsed: event.timestamp,
+            pendingSeekTime: null,
           });
         }),
         seekToAndRepeat: pure((context, event) => {
@@ -1061,7 +1259,9 @@ export const audioPlayerMachine =
           return actions;
         }),
         updateVolume: pure((context, { volume }) => {
-          context.audioPlayer.volume = volume;
+          if (context.audioPlayer) {
+            context.audioPlayer.volume = volume;
+          }
           return assign({ volume });
         }),
       },
@@ -1072,17 +1272,32 @@ export const audioPlayerMachine =
         canRepeatPrevAyah: (context) => context.ayahNumber !== 1 && !!context.repeatActor,
         canRepeatNextAyah: (context) =>
           context.ayahNumber < context.surahVersesCount && !!context.repeatActor,
-        isDifferentSurah: (context, event) => context.surah !== event.surah,
-        isDifferentSurahAndReciter: (context, event) => {
+        isDifferentSurahOrReciter: (context, event) => {
           const reciterId = event.reciterId || context.reciterId;
-          return context.surah !== event.surah && reciterId !== context.audioData?.reciterId;
+          return context.surah !== event.surah || reciterId !== context.audioData?.reciterId;
         },
-        isSameAyah: (context, event) =>
-          context.ayahNumber === event.ayahNumber && context.surah === event.surah,
+        isSameAyah: (context, event) => {
+          const reciterId = event.reciterId || context.reciterId;
+          return (
+            context.ayahNumber === event.ayahNumber &&
+            context.surah === event.surah &&
+            reciterId === context.audioData?.reciterId
+          );
+        },
         isSameSurahAndReciter: (context, event) => {
           // @ts-ignore
           const reciterId = event.reciterId || context.reciterId;
           return context.surah === event.surah && reciterId === context.audioData?.reciterId;
+        },
+        hasAudioData: (context) => Boolean(context.audioData?.audioUrl),
+        canPauseWhileLoading: (context) => {
+          if (context.pendingSeekTime != null) {
+            return false;
+          }
+          if (context.audioPlayer && context.audioPlayer.readyState < 1) {
+            return false;
+          }
+          return true;
         },
         isRepeatActive: (context) => !!context.repeatActor,
         isUsingCustomReciterId: (context, event) => !!event.reciterId,
@@ -1096,6 +1311,9 @@ export const audioPlayerMachine =
       },
       services: {
         playAudio: (context) => {
+          if (!context.audioPlayer) {
+            return Promise.resolve();
+          }
           context.audioPlayer.playbackRate = context.playbackRate;
           context.audioPlayer.volume = context.volume;
           return context.audioPlayer.play();
@@ -1103,7 +1321,11 @@ export const audioPlayerMachine =
         fetchReciter: (context) => executeFetchReciter(context),
         fetchCustomReciter: (context, event) => {
           // @ts-ignore
-          return executeFetchReciter({ surah: event.surah, reciterId: event.reciterId });
+          const reciterId = event.reciterId || context.reciterId;
+          // @ts-ignore
+          const surah = event.surah || context.surah;
+          // @ts-ignore
+          return executeFetchReciter({ ...context, surah, reciterId });
         },
         fetchRepeatData: (context, event) => executeFetchReciterFromEvent(context, event),
         // eslint-disable-next-line react-func/max-lines-per-function

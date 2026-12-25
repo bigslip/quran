@@ -39,9 +39,7 @@ $virtual-scrolling-height-bandage: calc(
     padding-block-start: $quran-reader-padding-mobile;
   }
   padding-block-start: calc(#{$quran-reader-padding} + var(--pinned-verses-bar-height));
-  // padding-inline: var(--spacing-medium2-px);
-  background-color: var(--color-background-elevated-new);
-  background-image: var(--color-background-lighten);
+  background-color: var(--reader-canvas-bg);
   padding-block-end: $virtual-scrolling-height-bandage;
   @include breakpoints.tablet {
     transition: var(--transition-regular);
@@ -144,12 +142,14 @@ $virtual-scrolling-height-bandage: calc(
 
 .floatingDonationBannerWithAudio {
   inset-block-end: calc(
-    var(--spacing-small-px) + var(--audio-player-height-mobile) + var(--spacing-small-px)
+    var(--spacing-small-px) + var(--audio-player-height-mobile) + env(safe-area-inset-bottom, 0px) +
+      var(--spacing-small-px)
   );
 
   @include breakpoints.tablet {
     inset-block-end: calc(
-      var(--spacing-medium-px) + var(--audio-player-height-desktop) + var(--spacing-small-px)
+      var(--audio-player-desktop-bottom-offset) + var(--audio-player-height-desktop) +
+        var(--spacing-small-px)
     );
   }
 }

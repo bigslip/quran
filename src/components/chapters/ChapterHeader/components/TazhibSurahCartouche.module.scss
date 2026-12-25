@@ -1,0 +1,217 @@
+@use 'src/styles/breakpoints';
+
+.cartoucheWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  padding-block: 10px 8px;
+  isolation: isolate;
+}
+
+.shamsaWatermark {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  transform: translate(-50%, -50%);
+  inline-size: min(300px, 72vw);
+  block-size: min(300px, 72vw);
+  color: var(--reader-cartouche-gold);
+  opacity: 0.14;
+  pointer-events: none;
+  z-index: 0;
+}
+
+[dir='rtl'] .shamsaWatermark {
+  transform: translate(50%, -50%);
+}
+
+.cartoucheFrame {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  max-inline-size: 100%;
+}
+
+.wingStart,
+.wingEnd {
+  flex-shrink: 0;
+  inline-size: 62px;
+  block-size: auto;
+  align-self: stretch;
+  z-index: 2;
+
+  @include breakpoints.tablet {
+    inline-size: 98px;
+  }
+}
+
+.wingStart {
+  margin-inline-end: -14px;
+  transform: none;
+
+  @include breakpoints.tablet {
+    margin-inline-end: -18px;
+  }
+}
+
+.wingEnd {
+  margin-inline-start: -14px;
+  transform: scaleX(-1);
+
+  @include breakpoints.tablet {
+    margin-inline-start: -18px;
+  }
+}
+
+[dir='rtl'] .wingStart {
+  transform: scaleX(-1);
+}
+
+[dir='rtl'] .wingEnd {
+  transform: none;
+}
+
+.plaque {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 5px;
+  min-inline-size: min(210px, 60vw);
+  max-inline-size: 460px;
+  padding-block: 14px 13px;
+  padding-inline: 24px;
+  background-color: var(--reader-cartouche-bg);
+  border-block: 1.5px solid var(--reader-cartouche-gold);
+  box-shadow: var(--reader-ayah-active-shadow);
+
+  @include breakpoints.tablet {
+    min-inline-size: 290px;
+    padding-block: 18px 16px;
+    padding-inline: 40px;
+    gap: 6px;
+  }
+}
+
+.plaqueInnerRule {
+  position: absolute;
+  inset-block: 4px;
+  inset-inline: 8px;
+  border-block: 1px solid var(--reader-ayah-active-border-inner);
+  pointer-events: none;
+}
+
+.calligraphyRow {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex-direction: row;
+  direction: rtl;
+  align-items: center;
+  justify-content: center;
+  gap: 0.14em;
+  color: var(--player-ink-primary);
+  font-family: 'surahnames' !important;
+  font-size: clamp(2.1rem, 4.6vw, 3.15rem);
+  font-weight: var(--font-weight-normal);
+  line-height: 1.15;
+  user-select: none;
+}
+
+.calligraphyPrefix,
+.calligraphyGlyph {
+  display: inline-block;
+  font-family: 'surahnames' !important;
+  line-height: 1;
+}
+
+.titleRow {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  max-inline-size: 100%;
+}
+
+.surahTitle {
+  margin: 0;
+  color: var(--player-ink-primary);
+  font-size: 0.95rem;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+
+  @include breakpoints.tablet {
+    font-size: 1.05rem;
+  }
+}
+
+[dir='rtl'] .surahTitle {
+  letter-spacing: normal;
+}
+
+.titleDot {
+  color: var(--reader-cartouche-gold);
+  font-weight: var(--font-weight-bold);
+  user-select: none;
+}
+
+.translatedName {
+  margin: 0;
+  color: var(--player-ink-primary);
+  font-size: 0.95rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.35;
+
+  @include breakpoints.tablet {
+    font-size: 1.05rem;
+  }
+}
+
+.surahNumberBadge {
+  color: var(--player-accent-gold);
+  font-size: 0.9rem;
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.metadataRow {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  color: var(--player-ink-secondary);
+  font-size: 0.78rem;
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+
+  @include breakpoints.tablet {
+    font-size: 0.8125rem;
+  }
+}
+
+[dir='rtl'] .metadataRow {
+  letter-spacing: normal;
+}
+
+.metadataDot {
+  color: var(--reader-cartouche-gold);
+  opacity: 0.8;
+  user-select: none;
+}

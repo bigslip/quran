@@ -28,8 +28,8 @@
     background: linear-gradient(
       90deg,
       transparent 0%,
-      var(--color-border-subtle, var(--color-borders-hairline)) 25%,
-      var(--color-border-subtle, var(--color-borders-hairline)) 75%,
+      var(--reader-verse-divider) 25%,
+      var(--reader-verse-divider) 75%,
       transparent 100%
     );
   }

@@ -1,0 +1,54 @@
+.cornerLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--reader-ayah-active-border-outer);
+}
+
+.cornerTopStart,
+.cornerTopEnd,
+.cornerBottomStart,
+.cornerBottomEnd {
+  position: absolute;
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+.cornerTopStart {
+  inset-block-start: -1px;
+  inset-inline-start: -1px;
+}
+
+.cornerTopEnd {
+  inset-block-start: -1px;
+  inset-inline-end: -1px;
+  transform: scaleX(-1);
+}
+
+.cornerBottomStart {
+  inset-block-end: -1px;
+  inset-inline-start: -1px;
+  transform: scaleY(-1);
+}
+
+.cornerBottomEnd {
+  inset-block-end: -1px;
+  inset-inline-end: -1px;
+  transform: scale(-1, -1);
+}
+
+[dir='rtl'] .cornerTopStart {
+  transform: scaleX(-1);
+}
+
+[dir='rtl'] .cornerTopEnd {
+  transform: none;
+}
+
+[dir='rtl'] .cornerBottomStart {
+  transform: scale(-1, -1);
+}
+
+[dir='rtl'] .cornerBottomEnd {
+  transform: scaleY(-1);
+}

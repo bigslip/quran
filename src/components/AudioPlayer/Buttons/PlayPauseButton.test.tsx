@@ -1,11 +1,17 @@
+import React from 'react';
+
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
+
 import PlayPauseButton from './PlayPauseButton';
+
 import { AudioPlayerMachineContext } from 'src/xstate/AudioPlayerMachineContext';
 
-vi.mock('@/hooks/useDirection', () => ({ default: () => 'ltr' }));
+const mockDirection = vi.fn(() => 'ltr');
+
+vi.mock('@/hooks/useDirection', () => ({ default: () => mockDirection() }));
 vi.mock('@/dls/Tooltip', () => ({
-  default: ({ children }: any) => <>{children}</>,
+  default: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   ContentSide: {
     TOP: 'top',
     RIGHT: 'right',
@@ -21,15 +27,19 @@ vi.mock('@/icons/pause.svg', () => ({ default: () => <svg data-testid="pause-ico
 vi.mock('@/icons/play-arrow.svg', () => ({ default: () => <svg data-testid="play-icon" /> }));
 
 describe('PlayPauseButton', () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    mockDirection.mockReturnValue('ltr');
+  });
 
-  it('renders play button and toggles playback on click', () => {
+  it('renders play button, keeps triangle unflipped in RTL, and toggles playback on click', () => {
+    mockDirection.mockReturnValue('rtl');
     const mockSend = vi.fn();
     const mockAudioService = {
       send: mockSend,
       subscribe: vi.fn(() => ({ unsubscribe: vi.fn() })),
       state: {
-        matches: vi.fn((stateName: string) => false),
+        matches: vi.fn(() => false),
         hasTag: vi.fn(() => false),
       },
     };
@@ -45,6 +55,8 @@ describe('PlayPauseButton', () => {
     const button = screen.getByTestId('audio-play-toggle');
     expect(button).toBeTruthy();
     expect(button.getAttribute('aria-label')).toBe('audio.player.play');
+    expect(button.getAttribute('dir')).toBe('rtl');
+    expect(button.getAttribute('data-auto-flip-icon')).toBe('false');
 
     fireEvent.click(button);
     expect(mockSend).toHaveBeenCalledWith('TOGGLE');
@@ -56,7 +68,9 @@ describe('PlayPauseButton', () => {
       send: mockSend,
       subscribe: vi.fn(() => ({ unsubscribe: vi.fn() })),
       state: {
-        matches: vi.fn((stateName: string) => stateName === 'VISIBLE.AUDIO_PLAYER_INITIATED.PLAYING'),
+        matches: vi.fn(
+          (stateName: string) => stateName === 'VISIBLE.AUDIO_PLAYER_INITIATED.PLAYING',
+        ),
         hasTag: vi.fn(() => false),
       },
     };

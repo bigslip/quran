@@ -27,7 +27,7 @@ interface ReadingModeToggleProps {
 const ReadingModeToggle: React.FC<ReadingModeToggleProps> = ({
   isIconsOnly = false,
   context = SwitcherContext.ContextMenu,
-}) => {
+}): JSX.Element => {
   const { t } = useTranslation('common');
   const { readingPreference, switchReadingPreference } = useReadingPreferenceSwitcher({
     context,
@@ -36,7 +36,7 @@ const ReadingModeToggle: React.FC<ReadingModeToggleProps> = ({
 
   const isReadingMode = isInReadingMode(readingPreference);
 
-  const handleModeChange = (newMode: ReadingPreference) => {
+  const handleModeChange = (newMode: ReadingPreference): void => {
     if (readingPreference === newMode) return;
     logValueChange(`${context}_reading_mode`, readingPreference, newMode);
     switchReadingPreference(newMode);
@@ -47,20 +47,26 @@ const ReadingModeToggle: React.FC<ReadingModeToggleProps> = ({
   const isTranslationSelected = readingPreference === ReadingPreference.ReadingTranslation;
 
   return (
-    <div role="tablist" className={styles.container} aria-label={t('reading-preference.reading')}>
+    <div
+      id={context === SwitcherContext.ContextMenu ? 'reading-preference-switcher' : undefined}
+      role="tablist"
+      className={styles.container}
+      aria-label={t('reading-preference.reading')}
+    >
       <button
         type="button"
         role="tab"
         data-testid={TestId.TRANSLATION_BUTTON}
         data-is-selected={isVerseByVerseSelected}
         aria-selected={isVerseByVerseSelected}
+        aria-label={isIconsOnly ? t('reading-preference.verse-by-verse') : undefined}
         className={classNames(styles.pill, {
           [styles.pillSelected]: isVerseByVerseSelected,
           [styles.pillUnselected]: !isVerseByVerseSelected,
         })}
         onClick={() => handleModeChange(ReadingPreference.Translation)}
       >
-        <span className={styles.iconContainer}>
+        <span className={styles.iconContainer} aria-hidden="true">
           <VerseByVerseIcon
             className={classNames(styles.icon, {
               [styles.iconSelected]: isVerseByVerseSelected,
@@ -80,10 +86,11 @@ const ReadingModeToggle: React.FC<ReadingModeToggleProps> = ({
           data-testid={TestId.READING_BUTTON}
           data-is-selected={isReadingMode}
           aria-selected={false}
+          aria-label={isIconsOnly ? t('reading-preference.reading') : undefined}
           className={classNames(styles.pill, styles.pillUnselected)}
           onClick={() => handleModeChange(lastUsedReadingMode || ReadingPreference.Reading)}
         >
-          <span className={styles.iconContainer}>
+          <span className={styles.iconContainer} aria-hidden="true">
             <ReadingModeIcon className={classNames(styles.icon, styles.iconUnselected)} />
           </span>
           {!isIconsOnly && <span className={styles.label}>{t('reading-preference.reading')}</span>}
@@ -94,18 +101,19 @@ const ReadingModeToggle: React.FC<ReadingModeToggleProps> = ({
           data-testid={TestId.READING_BUTTON}
           data-is-selected={isReadingMode}
           aria-label={t('reading-preference.reading')}
-          className={classNames(styles.pill, styles.pillSelected, styles.expandedPill)}
+          className={styles.expandedPill}
         >
           <button
             type="button"
             role="tab"
             aria-selected={isArabicSelected}
+            aria-label={isIconsOnly ? t('reading-preference.arabic') : undefined}
             className={classNames(styles.subOption, {
               [styles.subOptionSelected]: isArabicSelected,
             })}
             onClick={() => handleModeChange(ReadingPreference.Reading)}
           >
-            <span className={styles.subOptionIconContainer}>
+            <span className={styles.subOptionIconContainer} aria-hidden="true">
               <ArabicIcon
                 className={classNames(styles.subOptionIcon, {
                   [styles.subOptionIconSelected]: isArabicSelected,
@@ -118,18 +126,17 @@ const ReadingModeToggle: React.FC<ReadingModeToggleProps> = ({
             )}
           </button>
 
-          <div className={styles.divider} aria-hidden="true" />
-
           <button
             type="button"
             role="tab"
             aria-selected={isTranslationSelected}
+            aria-label={isIconsOnly ? t('reading-preference.reading-translation') : undefined}
             className={classNames(styles.subOption, {
               [styles.subOptionSelected]: isTranslationSelected,
             })}
             onClick={() => handleModeChange(ReadingPreference.ReadingTranslation)}
           >
-            <span className={styles.subOptionIconContainer}>
+            <span className={styles.subOptionIconContainer} aria-hidden="true">
               <TranslationIcon
                 className={classNames(styles.subOptionIcon, {
                   [styles.subOptionIconSelected]: isTranslationSelected,

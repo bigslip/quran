@@ -6,44 +6,50 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  color: var(--color-primary);
+  color: var(--player-accent-gold);
   font-size: var(--font-size-small);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   margin-inline-end: var(--spacing-xxsmall-px);
   padding-inline: var(--spacing-small-px);
   padding-block: 4px;
   min-block-size: 32px;
-  background-color: var(--color-primary-subtle);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid var(--color-border-subtle);
+  background-color: var(--reader-pill-bg);
+  border: 1px solid var(--reader-pill-border);
   border-radius: var(--border-radius-pill);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
   box-sizing: border-box;
   inline-size: max-content;
-  transition: all var(--transition-fast) cubic-bezier(0.16, 1, 0.3, 1);
+  transition: color var(--transition-fast) ease, background-color var(--transition-fast) ease,
+    border-color var(--transition-fast) ease, transform var(--transition-fast) ease;
 
   @include breakpoints.smallerThanTablet {
     font-size: var(--font-size-xsmall);
     padding-inline: calc(var(--spacing-small-px) * 0.75);
-    min-block-size: 28px;
+    min-block-size: 32px;
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-outline);
+    outline-offset: 2px;
   }
 
   @media (hover: hover) {
     &:hover {
       opacity: 1;
-      color: var(--color-text-white);
-      background-color: var(--color-primary);
-      border-color: var(--color-primary);
-      box-shadow: var(--color-glow-celestial);
+      color: var(--player-primary-fg);
+      background-color: var(--player-primary-bg);
+      border-color: var(--player-primary-bg);
       transform: translateY(-1px);
     }
     &:active {
       transform: translateY(0) scale(0.97);
     }
   }
+}
+
+[dir='rtl'] .verseLink {
+  letter-spacing: normal;
 }
 
 .verseLinkContent {
@@ -57,11 +63,17 @@
   &:hover,
   &:focus {
     cursor: default;
-    color: var(--color-text-secondary);
-    background-color: var(--color-primary-subtle);
-    border-color: var(--color-border-subtle);
+    color: var(--player-ink-secondary);
+    background-color: var(--reader-pill-bg);
+    border-color: var(--reader-pill-border);
     opacity: 0.85;
     box-shadow: none;
     transform: none;
+  }
+}
+
+@include breakpoints.reducedMotion {
+  .verseLink {
+    transition: none;
   }
 }

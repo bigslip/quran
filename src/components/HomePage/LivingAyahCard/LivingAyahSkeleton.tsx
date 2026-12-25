@@ -4,7 +4,8 @@ import classNames from 'classnames';
 import useTranslation from 'next-translate/useTranslation';
 
 import styles from './LivingAyahCard.module.scss';
-import ManuscriptCorners from './ManuscriptCorners';
+
+import ManuscriptCorners from '@/dls/ManuscriptCorners';
 
 export interface LivingAyahSkeletonProps {
   className?: string;
@@ -22,7 +23,7 @@ const LivingAyahSkeleton: React.FC<LivingAyahSkeletonProps> = React.memo(
         data-testid="living-ayah-skeleton"
       >
         <span className={styles.innerFrame} aria-hidden="true" />
-        <ManuscriptCorners />
+        <ManuscriptCorners className={styles.cornerLayer} />
         <span className={styles.srOnly}>
           {t('hero.ayah-loading', null, { default: 'Loading daily ayah' })}
         </span>

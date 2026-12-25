@@ -1,3 +1,4 @@
+/* eslint-disable max-lines */
 import React from 'react';
 
 import { cleanup, render, fireEvent } from '@testing-library/react';
@@ -36,14 +37,22 @@ interface MockSnapshot {
   matches: (stateValue: string) => boolean;
   context?: {
     audioData?: { duration: number } | null;
+    pendingSeekTime?: number | null;
   };
 }
 
-const createMockAudioService = (statePath: string) => {
+const createMockAudioService = (
+  statePath: string,
+  contextOverrides: Partial<NonNullable<MockSnapshot['context']>> = {},
+) => {
   const send = vi.fn();
   const getSnapshot = (): MockSnapshot => ({
     matches: (val: string) => val === statePath,
-    context: { audioData: { duration: 10_000 } },
+    context: {
+      audioData: { duration: 10_000 },
+      pendingSeekTime: null,
+      ...contextOverrides,
+    },
   });
   return {
     send,
@@ -122,14 +131,119 @@ describe('AudioPlayer', () => {
     });
   });
 
+  describe('audio element attributes & metadata', () => {
+    it('does not set the autoPlay attribute on the audio element', () => {
+      const audioService = createMockAudioService('VISIBLE.AUDIO_PLAYER_INITIATED.PAUSED.ACTIVE');
+      renderWithService(audioService);
+
+      const audioEl = document.getElementById('audio-player') as HTMLAudioElement;
+      expect(audioEl.hasAttribute('autoplay')).toBe(false);
+      expect(audioEl.autoplay).toBe(false);
+    });
+
+    it('sends METADATA_LOADED on loadedmetadata when not fetching audio data', () => {
+      const audioService = createMockAudioService('VISIBLE.AUDIO_PLAYER_INITIATED.PLAYING.LOADING');
+      renderWithService(audioService);
+
+      const audioEl = document.getElementById('audio-player') as HTMLAudioElement;
+      fireEvent.loadedMetadata(audioEl);
+
+      expect(audioService.send).toHaveBeenCalledWith({ type: 'METADATA_LOADED' });
+    });
+  });
+
+  describe('stale DOM event guards during reciter/audio fetch states', () => {
+    const fetchingStates = [
+      'VISIBLE.LOADING_RECITER_DATA',
+      'VISIBLE.LOADING_RECITER_DATA_AND_PAUSE',
+      'VISIBLE.LOADING_CUSTOM_RECITER_DATA',
+      'VISIBLE.LOADING_REPEAT_DATA',
+    ];
+
+    it.each(fetchingStates)(
+      'suppresses pause, timeupdate, canplay, progress, ended, and loadedmetadata while in %s',
+      (statePath) => {
+        const audioService = createMockAudioService(statePath);
+        renderWithService(audioService);
+
+        const audioEl = document.getElementById('audio-player') as HTMLAudioElement;
+        fireEvent.pause(audioEl);
+        fireEvent.timeUpdate(audioEl);
+        fireEvent.canPlay(audioEl);
+        fireEvent.progress(audioEl);
+        fireEvent.ended(audioEl);
+        fireEvent.loadedMetadata(audioEl);
+
+        expect(audioService.send).not.toHaveBeenCalled();
+      },
+    );
+  });
+
+  describe('onPause guard during PLAYING.LOADING', () => {
+    it('suppresses PAUSE when readyState < 1 during PLAYING.LOADING', () => {
+      const audioService = createMockAudioService('VISIBLE.AUDIO_PLAYER_INITIATED.PLAYING.LOADING');
+      renderWithService(audioService);
+
+      const audioEl = document.getElementById('audio-player') as HTMLAudioElement;
+      Object.defineProperty(audioEl, 'readyState', { value: 0, configurable: true });
+
+      fireEvent.pause(audioEl);
+
+      expect(audioService.send).not.toHaveBeenCalledWith({ type: 'PAUSE' });
+    });
+
+    it('suppresses PAUSE when pendingSeekTime is set during PLAYING.LOADING', () => {
+      const audioService = createMockAudioService(
+        'VISIBLE.AUDIO_PLAYER_INITIATED.PLAYING.LOADING',
+        { pendingSeekTime: 12 },
+      );
+      renderWithService(audioService);
+
+      const audioEl = document.getElementById('audio-player') as HTMLAudioElement;
+      Object.defineProperty(audioEl, 'readyState', { value: 4, configurable: true });
+
+      fireEvent.pause(audioEl);
+
+      expect(audioService.send).not.toHaveBeenCalledWith({ type: 'PAUSE' });
+    });
+
+    it('sends PAUSE during PLAYING.LOADING once readyState >= 1 and pendingSeekTime is null', () => {
+      const audioService = createMockAudioService(
+        'VISIBLE.AUDIO_PLAYER_INITIATED.PLAYING.LOADING',
+        { pendingSeekTime: null },
+      );
+      renderWithService(audioService);
+
+      const audioEl = document.getElementById('audio-player') as HTMLAudioElement;
+      Object.defineProperty(audioEl, 'readyState', { value: 2, configurable: true });
+
+      fireEvent.pause(audioEl);
+
+      expect(audioService.send).toHaveBeenCalledWith({ type: 'PAUSE' });
+    });
+  });
+
   describe('prop forwarding', () => {
+    it('renders a landmark region with an accessible label', () => {
+      const audioService = createMockAudioService('VISIBLE.AUDIO_PLAYER_INITIATED.PLAYING');
+      const { getByTestId } = renderWithService(audioService);
+
+      const dock = getByTestId('audio-player-body');
+      expect(dock.getAttribute('role')).toBe('region');
+      expect(dock.getAttribute('aria-label')).toBeTruthy();
+    });
+
     it('spreads attributes to the wrapper element', () => {
       const audioService = createMockAudioService('VISIBLE.AUDIO_PLAYER_INITIATED.PLAYING');
       const { getByTestId } = render(
         <AudioPlayerMachineContext.Provider
           value={audioService as unknown as React.ContextType<typeof AudioPlayerMachineContext>}
         >
-          <AudioPlayer aria-hidden="true" data-testid="audio-player-wrapper" className="extra-class" />
+          <AudioPlayer
+            aria-hidden="true"
+            data-testid="audio-player-wrapper"
+            className="extra-class"
+          />
         </AudioPlayerMachineContext.Provider>,
       );
       const el = getByTestId('audio-player-wrapper');

@@ -57,6 +57,7 @@ const SeekButton = ({ type, isLoading, chaptersData }: SeekButtonProps) => {
       className={styles.seekButton}
       onClick={onSeek}
       isDisabled={isDisabled}
+      shouldFlipOnRTL
       data-testid={type === SeekButtonType.PrevAyah ? 'audio-prev-ayah' : 'audio-next-ayah'}
     >
       {type === SeekButtonType.PrevAyah ? <BackwardIcon /> : <ForwardIcon />}
@@ -65,4 +66,3 @@ const SeekButton = ({ type, isLoading, chaptersData }: SeekButtonProps) => {
 };
 
 export default SeekButton;
-

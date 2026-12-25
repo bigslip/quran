@@ -2,13 +2,15 @@ import { useCallback, useContext } from 'react';
 
 import { useHotkeys, Options } from 'react-hotkeys-hook';
 
+import useDirection from '@/hooks/useDirection';
 import { logEvent } from '@/utils/eventLogger';
+import { Direction } from '@/utils/locale';
 import { AudioPlayerMachineContext } from 'src/xstate/AudioPlayerMachineContext';
 
-type AudioKeyBoardListenersProps = {
+interface AudioKeyBoardListenersProps {
   togglePlaying: () => void;
   isAudioPlayerHidden: boolean;
-};
+}
 
 const isInteractiveElement = (target: EventTarget | null): boolean => {
   if (!(target instanceof HTMLElement)) return false;
@@ -23,8 +25,11 @@ const isInteractiveElement = (target: EventTarget | null): boolean => {
 const AudioKeyBoardListeners = ({
   togglePlaying,
   isAudioPlayerHidden,
-}: AudioKeyBoardListenersProps) => {
+}: AudioKeyBoardListenersProps): JSX.Element => {
   const audioService = useContext(AudioPlayerMachineContext);
+  const direction = useDirection();
+  const isRtl = direction === Direction.RTL;
+
   const toggleAudioPlayer = useCallback(
     (event: KeyboardEvent) => {
       if (isInteractiveElement(event.target)) {
@@ -36,21 +41,39 @@ const AudioKeyBoardListeners = ({
     },
     [togglePlaying],
   );
-  const seekForward = (event: KeyboardEvent) => {
-    logEvent('audio_player_fwd_keyboard_shortcut');
-    event.preventDefault();
-    audioService.send({ type: 'NEXT_AYAH' });
-  };
-  const seekBackwards = (event: KeyboardEvent) => {
-    logEvent('audio_player_bwd_keyboard_shortcut');
-    event.preventDefault();
-    audioService.send({ type: 'PREV_AYAH' });
-  };
+
+  const handleRightArrow = useCallback(
+    (event: KeyboardEvent) => {
+      event.preventDefault();
+      if (isRtl) {
+        logEvent('audio_player_bwd_keyboard_shortcut');
+        audioService.send({ type: 'PREV_AYAH' });
+      } else {
+        logEvent('audio_player_fwd_keyboard_shortcut');
+        audioService.send({ type: 'NEXT_AYAH' });
+      }
+    },
+    [audioService, isRtl],
+  );
+
+  const handleLeftArrow = useCallback(
+    (event: KeyboardEvent) => {
+      event.preventDefault();
+      if (isRtl) {
+        logEvent('audio_player_fwd_keyboard_shortcut');
+        audioService.send({ type: 'NEXT_AYAH' });
+      } else {
+        logEvent('audio_player_bwd_keyboard_shortcut');
+        audioService.send({ type: 'PREV_AYAH' });
+      }
+    },
+    [audioService, isRtl],
+  );
 
   const options = { enabled: !isAudioPlayerHidden } as Options;
   useHotkeys('space', toggleAudioPlayer, options, [togglePlaying]);
-  useHotkeys('right', seekForward, options);
-  useHotkeys('left', seekBackwards, options);
+  useHotkeys('right', handleRightArrow, options, [handleRightArrow]);
+  useHotkeys('left', handleLeftArrow, options, [handleLeftArrow]);
   return <></>;
 };
 

@@ -44,6 +44,7 @@
   // Audio player
   --audio-player-height-mobile: #{constants.$audio-player-default-height};
   --audio-player-height-desktop: #{constants.$audio-player-default-desktop-height};
+  --audio-player-desktop-bottom-offset: #{constants.$audio-player-desktop-bottom-offset};
 
   // Derived values (calculated from base variables)
   --navbar-container-height: var(--navbar-height);

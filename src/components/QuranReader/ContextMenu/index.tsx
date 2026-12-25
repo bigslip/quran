@@ -11,6 +11,9 @@ import ChapterNavigation from './components/ChapterNavigation';
 import MobileReadingTabs from './components/MobileReadingTabs';
 import PageInfo from './components/PageInfo';
 import ProgressBar from './components/ProgressBar';
+import QuickFontSizeControl from './components/QuickFontSizeControl';
+import QuickThemeToggle from './components/QuickThemeToggle';
+import QuickTranslationPill from './components/QuickTranslationPill';
 import SettingsButton from './components/SettingsButton';
 import useContextMenuState from './hooks/useContextMenuState';
 import styles from './styles/ContextMenu.module.scss';
@@ -23,44 +26,41 @@ import { Mushaf } from '@/types/QuranReader';
 import { getChapterNumberFromKey } from '@/utils/verse';
 
 /**
- * ContextMenu component for the Quran reader
- * Displays chapter navigation, reading preferences, and page information
- * @returns {JSX.Element|null} React component that renders the context menu UI with navigation, preferences, and page info, or null if data isn't loaded
+ * Illuminated Reader Header (ContextMenu) for the Quran reader.
+ * Displays Surah breadcrumb, Juz/Hizb/Page metadata pill, centered Reading/Translation toggle,
+ * quick font-size stepper, translation pill, theme quick-cycle, settings trigger, and progress bar.
+ *
+ * @returns {JSX.Element | null}
  */
 const ContextMenu: React.FC = (): JSX.Element | null => {
   const {
-    // State
     isSidebarNavigationVisible,
     showNavbar,
     isSideBarVisible,
     mushaf,
     verseKey,
     isTranslationMode,
-
-    // Data
     chapterData,
     juzNumber,
     localizedHizb,
     pageNumber,
     progress,
-
-    // Translations
     t,
-
-    // Event handlers
     handleSidebarToggle,
   } = useContextMenuState();
 
   const isMobileView = useIsMobile();
   const showTajweedRules = useSelector(selectShowTajweedRules);
 
-  // Early return if no verse key (SSR or first render)
   if (!verseKey || !chapterData) {
     return null;
   }
 
   const isMobileScrolledView = !showNavbar && isMobileView;
   const isNotMobileOrScrolledView = !showNavbar || !isMobileView;
+  const isNavSidebarOpen =
+    isSidebarNavigationVisible === true || (isSidebarNavigationVisible === 'auto' && !isMobileView);
+  const isAnySidebarOpen = isSideBarVisible || isNavSidebarOpen;
 
   return (
     <div
@@ -72,19 +72,16 @@ const ContextMenu: React.FC = (): JSX.Element | null => {
         [styles.withVisibleSideBar]: isSideBarVisible,
       })}
     >
-      {/* Page Information Section as its own row on mobile scrolled view */}
+      {/* Mobile scrolled PageInfo row */}
       {isMobileScrolledView && (
-        <div className={classNames(styles.section, styles.pageInfoSection)}>
-          <div className={styles.row}>
-            <p className={styles.alignCenter} />
-            <PageInfo
-              juzNumber={juzNumber}
-              hizbNumber={localizedHizb}
-              pageNumber={pageNumber}
-              containerClassName={styles.pageInfoCustomContainerMobileScrolled}
-              t={t}
-            />
-          </div>
+        <div className={styles.mobileScrolledPageInfoBar}>
+          <PageInfo
+            juzNumber={juzNumber}
+            hizbNumber={localizedHizb}
+            pageNumber={pageNumber}
+            containerClassName={styles.pageInfoCustomContainerMobileScrolled}
+            t={t}
+          />
         </div>
       )}
 
@@ -93,56 +90,52 @@ const ContextMenu: React.FC = (): JSX.Element | null => {
           [styles.sectionsContainerMobileExpanded]: isMobileScrolledView,
         })}
       >
-        {/* Chapter Navigation Section */}
-        <div className={styles.section}>
-          <div className={classNames(styles.row, { [styles.mobileNavRow]: showNavbar })}>
-            <ChapterNavigation
-              chapterName={chapterData.transliteratedName}
-              isSidebarNavigationVisible={isSidebarNavigationVisible}
-              onToggleSidebar={handleSidebarToggle}
-              chapterNumber={getChapterNumberFromKey(verseKey)}
+        {/* Start Zone: Surah Breadcrumb + Desktop PageInfo Metadata Pill */}
+        <div className={styles.startZone}>
+          <ChapterNavigation
+            chapterName={chapterData.transliteratedName}
+            isSidebarNavigationVisible={isSidebarNavigationVisible}
+            onToggleSidebar={handleSidebarToggle}
+            chapterNumber={getChapterNumberFromKey(verseKey)}
+            hideBreadcrumbRoot={isAnySidebarOpen}
+          />
+          {!isMobileScrolledView && (
+            <PageInfo
+              juzNumber={juzNumber}
+              hizbNumber={localizedHizb}
+              pageNumber={pageNumber}
+              containerClassName={styles.pageInfoDesktopPill}
+              t={t}
             />
-            {/* Settings button for mobile when navbar is visible */}
-            {showNavbar && <SettingsButton className={styles.mobileSettingsButton} />}
-          </div>
+          )}
         </div>
 
-        {/* Page Information Section (default, not mobile scrolled view) */}
-        {!isMobileScrolledView && (
-          <div className={classNames(styles.section, styles.pageInfoSectionDesktop)}>
-            <div className={styles.row}>
-              <p className={styles.alignCenter} />
-              <PageInfo
-                juzNumber={juzNumber}
-                hizbNumber={localizedHizb}
-                pageNumber={pageNumber}
-                containerClassName={styles.pageInfoCustomContainer}
-                t={t}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Reading Preference Section */}
+        {/* Center Zone: Reading / Translation Segmented Pill */}
         <div
-          className={classNames(styles.section, styles.readingPreferenceSection, {
+          className={classNames(styles.centerZone, {
             [styles.hideReadingPreferenceSectionOnMobile]: showNavbar,
           })}
         >
-          <div className={styles.readingPreferenceContainer}>
-            <ReadingModeToggle
-              isIconsOnly={isMobileScrolledView}
-              context={SwitcherContext.ContextMenu}
-            />
-            {(!isMobileView || !showNavbar) && (
-              <SettingsButton className={styles.settingsNextToSwitcher} />
-            )}
-          </div>
+          <ReadingModeToggle
+            isIconsOnly={isMobileScrolledView}
+            context={SwitcherContext.ContextMenu}
+          />
+        </div>
+
+        {/* End Zone: Quick Font Stepper, Translation Pill, Theme Toggle, Settings */}
+        <div className={styles.endZone}>
+          {!isAnySidebarOpen && !isMobileView && (
+            <>
+              <QuickFontSizeControl />
+              <QuickTranslationPill />
+            </>
+          )}
+          {!isMobileView && <QuickThemeToggle className={styles.desktopThemeToggle} />}
+          <SettingsButton className={styles.settingsTrigger} />
         </div>
       </div>
 
-      {/* Mobile-specific tabs for switching between reading preferences
-      Appears only on mobile breakpoints when the navbar is visible */}
+      {/* Mobile Reading Mode Tabs (visible on mobile when Navbar is visible) */}
       {showNavbar && <MobileReadingTabs t={t} />}
 
       {isNotMobileOrScrolledView && <ProgressBar progress={progress} />}

@@ -1,15 +1,40 @@
+@use 'src/styles/breakpoints';
+
 .closeButton {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
   transition: transform var(--transition-fast), background-color var(--transition-fast),
-    color var(--transition-fast) !important;
-  color: var(--color-text-secondary, var(--color-text-faded)) !important;
+    border-color var(--transition-fast), color var(--transition-fast) !important;
+  color: var(--player-ink-secondary) !important;
+  border: 1px solid transparent !important;
+
+  @include breakpoints.tablet {
+    min-inline-size: 2.5rem;
+    min-block-size: 2.5rem;
+  }
 
   &:hover:not(:disabled) {
-    color: var(--color-text-primary, var(--color-text-default)) !important;
-    background-color: rgba(239, 68, 68, 0.12) !important;
-    transform: scale(1.06) !important;
+    color: var(--player-ink-primary) !important;
+    background-color: var(--player-pill-bg-hover) !important;
+    border-color: var(--player-pill-border-hover) !important;
+    transform: translateY(-1px) !important;
   }
 
   &:active:not(:disabled) {
-    transform: scale(0.94) !important;
+    transform: scale(0.96) !important;
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-outline);
+    outline-offset: 2px;
+  }
+
+  @include breakpoints.reducedMotion {
+    transition: none !important;
+
+    &:hover:not(:disabled),
+    &:active:not(:disabled) {
+      transform: none !important;
+    }
   }
 }

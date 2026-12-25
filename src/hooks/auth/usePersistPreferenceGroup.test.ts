@@ -1,14 +1,15 @@
+/* eslint-disable max-lines, react-func/max-lines-per-function */
 import { renderHook, act, waitFor } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { useDispatch, useSelector } from 'react-redux';
 import useTranslation from 'next-translate/useTranslation';
+import { useDispatch, useSelector } from 'react-redux';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+
+import usePersistPreferenceGroup from './usePersistPreferenceGroup';
 
 import { useToast } from '@/dls/Toast/Toast';
 import { addOrUpdateUserPreference } from '@/utils/auth/api';
 import { isLoggedIn } from '@/utils/auth/login';
 import PreferenceGroup from 'types/auth/PreferenceGroup';
-
-import usePersistPreferenceGroup from './usePersistPreferenceGroup';
 
 vi.mock('react-redux', () => ({
   useDispatch: vi.fn(),
@@ -77,8 +78,13 @@ describe('usePersistPreferenceGroup', () => {
       });
 
       expect(mockDispatch).toHaveBeenCalledWith(action);
-      expect(mockAddOrUpdateUserPreference).toHaveBeenCalledWith('theme', 'dark', PreferenceGroup.THEME, undefined);
-      
+      expect(mockAddOrUpdateUserPreference).toHaveBeenCalledWith(
+        'theme',
+        'dark',
+        PreferenceGroup.THEME,
+        undefined,
+      );
+
       await waitFor(() => {
         expect(successCallback).toHaveBeenCalled();
       });
@@ -131,8 +137,13 @@ describe('usePersistPreferenceGroup', () => {
       });
 
       expect(mockDispatch).toHaveBeenCalledWith(action);
-      expect(mockAddOrUpdateUserPreference).toHaveBeenCalledWith('theme', 'dark', PreferenceGroup.THEME, undefined);
-      
+      expect(mockAddOrUpdateUserPreference).toHaveBeenCalledWith(
+        'theme',
+        'dark',
+        PreferenceGroup.THEME,
+        undefined,
+      );
+
       await waitFor(() => {
         expect(mockToast).toHaveBeenCalledWith('error.pref-persist-fail', expect.any(Object));
         expect(successCallback).not.toHaveBeenCalled();
@@ -157,7 +168,12 @@ describe('usePersistPreferenceGroup', () => {
         );
       });
 
-      expect(mockAddOrUpdateUserPreference).toHaveBeenCalledWith('theme', 'dark', PreferenceGroup.THEME, undefined);
+      expect(mockAddOrUpdateUserPreference).toHaveBeenCalledWith(
+        'theme',
+        'dark',
+        PreferenceGroup.THEME,
+        undefined,
+      );
       await waitFor(() => {
         expect(callback).toHaveBeenCalled();
       });
@@ -186,10 +202,39 @@ describe('usePersistPreferenceGroup', () => {
       });
 
       expect(action).toHaveBeenCalled();
-      expect(mockAddOrUpdateUserPreference).toHaveBeenCalledWith('theme', 'dark', PreferenceGroup.THEME, undefined);
+      expect(mockAddOrUpdateUserPreference).toHaveBeenCalledWith(
+        'theme',
+        'dark',
+        PreferenceGroup.THEME,
+        undefined,
+      );
       await waitFor(() => {
         expect(successCallback).toHaveBeenCalled();
       });
+    });
+
+    it('calls action and successCallback without API when logged out', async () => {
+      mockIsLoggedIn.mockReturnValue(false);
+
+      const { result } = renderHook(() => usePersistPreferenceGroup());
+      const action = vi.fn();
+      const undoAction = vi.fn();
+      const successCallback = vi.fn();
+
+      await act(async () => {
+        result.current.actions.onXstateSettingsChange(
+          'playbackRate',
+          1.75,
+          action,
+          undoAction,
+          PreferenceGroup.AUDIO,
+          successCallback,
+        );
+      });
+
+      expect(action).toHaveBeenCalledOnce();
+      expect(successCallback).toHaveBeenCalledOnce();
+      expect(mockAddOrUpdateUserPreference).not.toHaveBeenCalled();
     });
   });
 });

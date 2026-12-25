@@ -1,14 +1,35 @@
-$translation-button-max-width: 200px;
+@use 'src/styles/breakpoints';
+
+$translation-button-max-width: 220px;
 
 .container {
   display: flex;
   align-items: center;
-  margin-inline-start: var(--spacing-small-px);
+  gap: 6px;
 }
 
 .translationButton {
   max-inline-size: $translation-button-max-width;
-  margin-inline-start: var(--spacing-small-px);
+  min-block-size: 40px;
+  background-color: var(--reader-pill-bg);
+  border: 1px solid var(--reader-pill-border);
+  color: var(--player-ink-primary);
+  padding-inline: 14px;
+
+  @include breakpoints.smallerThanTablet {
+    min-block-size: 44px;
+  }
+
+  &:hover {
+    background-color: var(--player-pill-bg-hover);
+    border-color: var(--player-pill-border-hover);
+    color: var(--player-ink-primary);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-outline);
+    outline-offset: 2px;
+  }
 }
 
 .translationButtonContent {
@@ -26,6 +47,7 @@ $translation-button-max-width: 200px;
   inline-size: var(--spacing-small2-px);
   block-size: var(--spacing-small2-px);
   flex-shrink: 0;
+  color: var(--player-accent-gold);
   transition: transform var(--transition-regular);
 }
 
@@ -35,4 +57,10 @@ $translation-button-max-width: 200px;
 
 .dropdownContent {
   padding-block: 0;
+}
+
+@include breakpoints.reducedMotion {
+  .dropdownIcon {
+    transition: none;
+  }
 }

@@ -5,9 +5,11 @@ $notes-side-bar-desktop-width: 26rem;
 
 $audio-player-minimized-height: 2rem;
 
-$audio-player-default-height: 3.5rem;
+$audio-player-default-height: 6.75rem; // 108px baseline for mobile 2-tier dock
 
-$audio-player-default-desktop-height: 3rem;
+$audio-player-default-desktop-height: 4.25rem; // 68px for desktop Manuscript Dock
+
+$audio-player-desktop-bottom-offset: 1.125rem; // 18px floating bottom offset on tablet/desktop
 
 $maximum-font-step: 10;
 

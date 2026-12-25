@@ -6,10 +6,10 @@ import useTranslation from 'next-translate/useTranslation';
 import styles from './LivingAyahCard.module.scss';
 import LivingAyahListenButton from './LivingAyahListenButton';
 import LivingAyahSkeleton from './LivingAyahSkeleton';
-import ManuscriptCorners from './ManuscriptCorners';
 import useLivingAyah from './useLivingAyah';
 
 import Link from '@/dls/Link/Link';
+import ManuscriptCorners from '@/dls/ManuscriptCorners';
 import { logButtonClick } from '@/utils/eventLogger';
 import { toLocalizedVerseKeyAuto } from '@/utils/locale';
 import ChaptersData from 'types/ChaptersData';
@@ -49,7 +49,7 @@ const LivingAyahCard: React.FC<LivingAyahCardProps> = React.memo(
         data-fallback={ayah.isFallback ? 'true' : 'false'}
       >
         <span className={styles.innerFrame} aria-hidden="true" />
-        <ManuscriptCorners />
+        <ManuscriptCorners className={styles.cornerLayer} />
         <div className={styles.content}>
           <p className={styles.eyebrow}>
             {t('hero.ayah-to-contemplate', null, { default: 'Ayah to Contemplate' })}

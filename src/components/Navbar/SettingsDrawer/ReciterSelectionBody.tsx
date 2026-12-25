@@ -1,8 +1,5 @@
-import { useContext, useState } from 'react';
+import { useState } from 'react';
 
-import { useSelector } from '@xstate/react';
-import Fuse from 'fuse.js';
-import { useRouter } from 'next/router';
 import useTranslation from 'next-translate/useTranslation';
 
 import styles from './ReciterSelectionBody.module.scss';
@@ -11,74 +8,31 @@ import DataFetcher from '@/components/DataFetcher';
 import Input from '@/dls/Forms/Input';
 import RadioGroup, { RadioGroupOrientation } from '@/dls/Forms/RadioGroup/RadioGroup';
 import SpinnerContainer from '@/dls/Spinner/SpinnerContainer';
-import usePersistPreferenceGroup from '@/hooks/auth/usePersistPreferenceGroup';
+import useReciterChange from '@/hooks/useReciterChange';
 import IconSearch from '@/icons/search.svg';
-import SearchQuerySource from '@/types/SearchQuerySource';
 import { makeAvailableRecitersUrl } from '@/utils/apiPaths';
-import { logEvent, logEmptySearchResults, logItemSelectionChange } from '@/utils/eventLogger';
-import { AudioPlayerMachineContext } from 'src/xstate/AudioPlayerMachineContext';
+import { logEvent, logItemSelectionChange } from '@/utils/eventLogger';
+import { filterReciters } from '@/utils/reciter';
 import { RecitersResponse } from 'types/ApiResponses';
-import PreferenceGroup from 'types/auth/PreferenceGroup';
-import QueryParam from 'types/QueryParam';
 import Reciter from 'types/Reciter';
 
-export const filterReciters = (reciters, searchQuery: string): Reciter[] => {
-  const fuse = new Fuse(reciters, {
-    keys: ['name', 'languageName', 'translatedName.name', 'qirat.name', 'style.name'],
-    threshold: 0.3,
-  });
-
-  const filteredReciter = fuse.search(searchQuery).map(({ item }) => item);
-  if (!filteredReciter.length) {
-    logEmptySearchResults({
-      query: searchQuery,
-      source: SearchQuerySource.TranslationSettingsDrawer,
-    });
-  }
-  return filteredReciter as Reciter[];
-};
+export { filterReciters };
 
 const DEFAULT_RECITATION_STYLE = 'Murattal';
 
 const SettingsReciter = () => {
   const { lang, t } = useTranslation('common');
-  const {
-    isLoading,
-    actions: { onXstateSettingsChange },
-  } = usePersistPreferenceGroup();
-  const router = useRouter();
+  const { selectedReciterId, isLoading, changeReciter } = useReciterChange();
   const [searchQuery, setSearchQuery] = useState('');
-
-  const audioService = useContext(AudioPlayerMachineContext);
-  const selectedReciterId = useSelector(audioService, (state) => state.context.reciterId);
 
   // given the reciterId, get the full reciter object.
   const onSelectedReciterChange = (reciterId: string, reciters: Reciter[]) => {
     if (!reciterId) return;
     const reciter = reciters.find((r) => r.id === Number(reciterId));
+    if (!reciter) return;
     logEvent(`reciter_selected_${reciter.id}`);
     logItemSelectionChange('selected_reciter', reciter.id);
-    const nextQuery = {
-      ...router.query,
-      [QueryParam.RECITER]: String(reciter.id),
-    };
-    router.push(
-      {
-        pathname: router.pathname,
-        query: nextQuery,
-      },
-      undefined,
-      { shallow: true },
-    );
-
-    const previousReciterId = selectedReciterId;
-    onXstateSettingsChange(
-      'reciter',
-      reciter.id,
-      () => audioService.send({ type: 'CHANGE_RECITER', reciterId: Number(reciterId) }),
-      () => audioService.send({ type: 'CHANGE_RECITER', reciterId: previousReciterId }),
-      PreferenceGroup.AUDIO,
-    );
+    changeReciter(reciter.id);
   };
 
   return (

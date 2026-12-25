@@ -2,6 +2,8 @@ import { useContext } from 'react';
 
 import useTranslation from 'next-translate/useTranslation';
 
+import styles from './CloseButton.module.scss';
+
 import Button, { ButtonShape, ButtonVariant } from '@/dls/Button/Button';
 import CloseIcon from '@/icons/close.svg';
 import { withStopPropagation } from '@/utils/event';
@@ -17,6 +19,7 @@ const CloseRadioButton = () => {
       ariaLabel={t('close')}
       shape={ButtonShape.Circle}
       variant={ButtonVariant.Ghost}
+      className={styles.closeButton}
       onClick={withStopPropagation(() => {
         logButtonClick('radio_player_close');
         audioService.send('CLOSE_RADIO');

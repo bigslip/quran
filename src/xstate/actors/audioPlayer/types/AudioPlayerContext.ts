@@ -8,6 +8,7 @@ import AudioData from 'types/AudioData';
 interface AudioPlayerContext {
   audioPlayer: HTMLAudioElement;
   reciterId: number;
+  previousReciterId?: number;
   surah?: number;
   ayahNumber: number;
   wordLocation?: number;
@@ -23,6 +24,7 @@ interface AudioPlayerContext {
   radioActor: RadioActorRef;
   volume: number;
   recitersList?: any;
+  pendingSeekTime?: number | null;
 }
 
 export default AudioPlayerContext;

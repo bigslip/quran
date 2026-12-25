@@ -1,16 +1,105 @@
-@use 'src/styles/utility';
 @use 'src/styles/breakpoints';
 
-.innerContainer {
-  @include utility.center-horizontally;
+.dockBody {
+  box-sizing: border-box;
   display: flex;
-  padding-inline: var(--spacing-xsmall);
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   inline-size: 100%;
   max-inline-size: 100%;
+  padding-inline: var(--spacing-small);
+  padding-block: var(--spacing-micro) var(--spacing-xxsmall);
+  gap: var(--spacing-micro);
+  overflow: visible;
+
+  @include breakpoints.tablet {
+    padding-inline: 0;
+    padding-block: var(--spacing-micro) var(--spacing-xsmall);
+  }
 }
 
-.sliderContainer {
+.embeddedDockBody {
+  box-sizing: border-box;
+  background: var(--player-dock-bg);
+  color: var(--player-ink-primary);
+  border-block-start: 1px solid var(--player-dock-border-outer);
+  border-radius: 0;
+  padding-inline: var(--spacing-small);
+  padding-block: var(--spacing-micro) var(--spacing-xsmall);
+
+  @include breakpoints.tablet {
+    padding-inline: var(--spacing-small);
+  }
+}
+
+.sliderRegion {
   inline-size: 100%;
+  overflow: visible;
+}
+
+.controlsRegion {
+  inline-size: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.controlsWithReciter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'reciter playback'
+    'utility utility';
+  align-items: center;
+  row-gap: var(--spacing-micro);
+  column-gap: var(--spacing-xsmall);
+
+  @include breakpoints.tablet {
+    grid-template-columns: minmax(0, 1fr) auto minmax(auto, 1fr);
+    grid-template-areas: 'reciter playback utility';
+    row-gap: 0;
+    column-gap: var(--spacing-small);
+  }
+}
+
+.controlsEmbedded {
+  @media only screen and (min-width: 36rem) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'reciter playback utility';
+    row-gap: 0;
+    column-gap: var(--spacing-xsmall);
+  }
+}
+
+.reciterSlot {
+  grid-area: reciter;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-inline-size: 0;
+}
+
+.playbackSlot {
+  grid-area: playback;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 0;
+}
+
+.utilitySlot {
+  grid-area: utility;
+  display: flex;
+  align-items: center;
+  justify-content: stretch;
+  min-inline-size: 0;
+
+  @include breakpoints.tablet {
+    justify-content: flex-end;
+  }
+}
+
+.controlsEmbedded .utilitySlot {
+  @media only screen and (min-width: 36rem) {
+    justify-content: flex-end;
+  }
 }

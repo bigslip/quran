@@ -18,11 +18,17 @@ export const AudioPlayerMachineContext = createContext(
   {} as InterpreterFrom<typeof audioPlayerMachine>,
 );
 
+const FETCH_ERROR_EVENT_TYPES = [
+  'error.platform.fetchReciter',
+  'error.platform.fetchCustomReciter',
+];
+
 const LOCAL_STORAGE_PERSISTENCE_EVENT_TRIGGER = [
   'CHANGE_RECITER',
   'SET_INITIAL_CONTEXT',
   'SET_PLAYBACK_SPEED',
   'UPDATE_VOLUME',
+  ...FETCH_ERROR_EVENT_TYPES,
 ];
 
 export const AudioPlayerMachineProvider = ({ children }) => {
@@ -44,7 +50,8 @@ export const AudioPlayerMachineProvider = ({ children }) => {
     },
     (state) => {
       const { playbackRate, reciterId, volume } = state.context;
-      if (state.matches('VISIBLE.FAILED')) {
+      const isFetchError = FETCH_ERROR_EVENT_TYPES.includes(state.event.type);
+      if (state.matches('VISIBLE.FAILED') || isFetchError) {
         toast(t('error.general'), { status: ToastStatus.Error });
       }
 

@@ -225,4 +225,50 @@
   --body-ink-secondary: #9fa8b7;
   --body-accent-gold: #d9a441;
   --body-calligraphy-color: #f3efe6;
+
+  // Manuscript Dock Audio Player Tokens (Tahajjud Midnight)
+  --player-dock-bg: rgba(16, 27, 46, 0.96);
+  --player-dock-border-outer: rgba(217, 164, 65, 0.36);
+  --player-dock-border-inner: rgba(217, 164, 65, 0.16);
+  --player-dock-shadow: 0 18px 44px rgba(4, 9, 18, 0.62), 0 4px 14px rgba(4, 9, 18, 0.4);
+  --player-pill-bg: #16243d;
+  --player-pill-bg-hover: #1d2f4f;
+  --player-pill-border: #243452;
+  --player-pill-border-hover: rgba(217, 164, 65, 0.48);
+  --player-primary-bg: #2fa8a0;
+  --player-primary-hover: #3bc0b7;
+  --player-primary-fg: #0b1320;
+  --player-primary-shadow: 0 4px 14px rgba(4, 9, 18, 0.5), 0 1px 4px rgba(47, 168, 160, 0.22);
+  --player-primary-shadow-hover: 0 6px 18px rgba(4, 9, 18, 0.6), 0 2px 6px rgba(47, 168, 160, 0.28);
+  --player-accent-gold: #d9a441;
+  --player-accent-gold-bg: rgba(217, 164, 65, 0.16);
+  --player-accent-gold-border: rgba(217, 164, 65, 0.45);
+  --player-ink-primary: #f3efe6;
+  --player-ink-secondary: #9fa8b7;
+  --player-track-bg: #1b2a44;
+  --player-track-buffered: rgba(217, 164, 65, 0.26);
+  --player-thumb-bg: #d9a441;
+  --player-popover-bg: #101b2e;
+  --player-popover-border: rgba(217, 164, 65, 0.36);
+  --player-popover-shadow: 0 18px 48px rgba(4, 9, 18, 0.72), 0 4px 12px rgba(4, 9, 18, 0.42);
+
+  // Illuminated Surah Reader Tokens (Tahajjud Midnight)
+  --reader-canvas-bg: #0b1320;
+  --reader-header-bg: rgba(11, 19, 32, 0.92);
+  --reader-header-border: rgba(217, 164, 65, 0.22);
+  --reader-pill-bg: #16243d;
+  --reader-pill-border: #243452;
+  --reader-pill-active-bg: #2fa8a0;
+  --reader-pill-active-fg: #0b1320;
+  --reader-cartouche-fill: #143a47;
+  --reader-cartouche-stroke: #2fa8a0;
+  --reader-cartouche-gold: #d9a441;
+  --reader-cartouche-bg: #101b2e;
+  --reader-ayah-active-bg: #101b2e;
+  --reader-ayah-active-border-outer: rgba(217, 164, 65, 0.36);
+  --reader-ayah-active-border-inner: rgba(217, 164, 65, 0.16);
+  --reader-ayah-active-shadow: 0 12px 32px rgba(4, 9, 18, 0.52), 0 2px 8px rgba(217, 164, 65, 0.08);
+  --reader-word-highlight-bg: rgba(47, 168, 160, 0.22);
+  --reader-word-highlight-fg: #5ad4cc;
+  --reader-verse-divider: rgba(217, 164, 65, 0.14);
 }

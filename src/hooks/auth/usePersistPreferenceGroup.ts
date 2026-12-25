@@ -163,6 +163,10 @@ const usePersistPreferenceGroup = (): PersistPreferences => {
             });
         } else {
           action();
+
+          if (successCallback) {
+            successCallback();
+          }
         }
       },
       onSettingsChange: (

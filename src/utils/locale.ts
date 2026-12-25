@@ -356,6 +356,24 @@ export const getLocaleNameByFullName = (fullName: string): string =>
   LOCALE_NAME[LOCALE_NAME_TO_CODE[fullName]];
 
 /**
+ * Converts a canonical English language name (e.g. 'english', 'persian') to its ISO locale code (e.g. 'en', 'fa').
+ *
+ * @param {string | undefined} fullName
+ * @returns {string | undefined}
+ */
+export const getLocaleCodeByFullName = (fullName?: string): string | undefined => {
+  if (!fullName) return undefined;
+  const normalized = fullName.trim().toLowerCase();
+  if (LOCALE_NAME_TO_CODE[normalized]) {
+    return LOCALE_NAME_TO_CODE[normalized];
+  }
+  const matchedEntry = Object.entries(LOCALE_TO_LANGUAGE_NAME).find(
+    ([, name]) => name.toLowerCase() === normalized,
+  );
+  return matchedEntry?.[0];
+};
+
+/**
  * Converts a locale code (e.g. 'fa', 'en', 'ar') to its canonical English language name (e.g. 'persian', 'english', 'arabic').
  *
  * @param {string} locale

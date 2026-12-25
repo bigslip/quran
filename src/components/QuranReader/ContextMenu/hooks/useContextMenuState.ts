@@ -79,7 +79,7 @@ const useContextMenuState = () => {
   }, [verseKey, chapterData]);
 
   // Event handlers
-  const handleSidebarToggle = (e: React.MouseEvent) => {
+  const handleSidebarToggle = (e: React.MouseEvent | React.KeyboardEvent): void => {
     logEvent(`sidebar_navigation_${isSidebarNavigationVisible ? 'close' : 'open'}_trigger`);
     e.stopPropagation();
 

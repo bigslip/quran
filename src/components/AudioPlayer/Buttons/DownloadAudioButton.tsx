@@ -4,14 +4,18 @@ import { useSelector as useXstateSelector } from '@xstate/react';
 import useTranslation from 'next-translate/useTranslation';
 import { useDispatch, useSelector } from 'react-redux';
 
-import PopoverMenu from '@/dls/PopoverMenu/PopoverMenu';
+import styles from './DownloadAudioButton.module.scss';
+
+import Button, { ButtonShape, ButtonVariant } from '@/dls/Button/Button';
 import Spinner, { SpinnerSize } from '@/dls/Spinner/Spinner';
 import DownloadIcon from '@/icons/download.svg';
 import { selectIsDownloadingAudio, setIsDownloadingAudio } from '@/redux/slices/AudioPlayer/state';
+import { TestId } from '@/tests/test-ids';
+import { withStopPropagation } from '@/utils/event';
 import { logButtonClick } from '@/utils/eventLogger';
 import { AudioPlayerMachineContext } from 'src/xstate/AudioPlayerMachineContext';
 
-export const download = (url: string, onDone: () => void) => {
+export const download = (url: string, onDone: () => void): void => {
   const splits = url.substring(url.lastIndexOf('/') + 1).split('?');
   const [filename] = splits;
   const xhr = new XMLHttpRequest();
@@ -35,7 +39,7 @@ export const download = (url: string, onDone: () => void) => {
   xhr.send();
 };
 
-const DownloadAudioButton = () => {
+const DownloadAudioButton: React.FC = () => {
   const { t } = useTranslation('common');
   const audioService = useContext(AudioPlayerMachineContext);
   const audioDataUrl = useXstateSelector(
@@ -45,23 +49,29 @@ const DownloadAudioButton = () => {
   const loading = useSelector(selectIsDownloadingAudio);
   const dispatch = useDispatch();
 
-  const onClick = () => {
+  const onClick = withStopPropagation(() => {
     if (!audioDataUrl) return;
     logButtonClick('audio_player_download');
     dispatch(setIsDownloadingAudio(true));
     download(audioDataUrl, () => {
       dispatch(setIsDownloadingAudio(false));
     });
-  };
+  });
 
   return (
-    <PopoverMenu.Item
+    <Button
+      tooltip={t('audio.player.download')}
+      ariaLabel={t('audio.player.download')}
+      shape={ButtonShape.Circle}
+      variant={ButtonVariant.Ghost}
+      className={styles.downloadButton}
       onClick={onClick}
       isDisabled={!audioDataUrl || loading}
-      icon={loading ? <Spinner size={SpinnerSize.Large} /> : <DownloadIcon />}
+      shouldFlipOnRTL={false}
+      data-testid={TestId.AUDIO_DOWNLOAD_BUTTON}
     >
-      {t('audio.player.download')}
-    </PopoverMenu.Item>
+      {loading ? <Spinner size={SpinnerSize.Small} isCentered={false} /> : <DownloadIcon />}
+    </Button>
   );
 };
 

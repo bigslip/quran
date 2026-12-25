@@ -149,5 +149,11 @@
 
 // AudioPlayer uses position: fixed; reserve vertical clearance so the bar never covers footer content
 .emptySpacePlaceholder {
-  block-size: constants.$audio-player-default-height;
+  block-size: calc(constants.$audio-player-default-height + env(safe-area-inset-bottom, 0px));
+
+  @include breakpoints.tablet {
+    block-size: calc(
+      constants.$audio-player-default-desktop-height + constants.$audio-player-desktop-bottom-offset
+    );
+  }
 }

@@ -10,7 +10,7 @@ import PageBookmarkAction from './PageBookmarkAction';
 import { toLocalizedNumber } from '@/utils/locale';
 
 interface PageInfoProps {
-  juzNumber: string;
+  juzNumber: string | null;
   hizbNumber: string;
   pageNumber: string | number;
   t: (key: string) => string;
@@ -18,8 +18,10 @@ interface PageInfoProps {
 }
 
 /**
- * Component for displaying Quran page information (juz, hizb, page numbers)
- * @returns {JSX.Element} A React component that displays page information including juz, hizb, and page numbers
+ * Component for displaying Quran page metadata (Juz, Hizb, Page numbers) and page bookmark action.
+ *
+ * @param {PageInfoProps} props
+ * @returns {JSX.Element}
  */
 const PageInfo: React.FC<PageInfoProps> = ({
   juzNumber,
@@ -27,7 +29,7 @@ const PageInfo: React.FC<PageInfoProps> = ({
   pageNumber,
   t,
   containerClassName,
-}) => {
+}): JSX.Element => {
   const { lang } = useTranslation();
 
   const localizedPageNumber = toLocalizedNumber(Number(pageNumber), lang);
@@ -39,13 +41,25 @@ const PageInfo: React.FC<PageInfoProps> = ({
     >
       <div className={styles.primaryInfo}>
         <PageBookmarkAction pageNumber={Number(pageNumber || 1)} />
-        <span>
+        <span className={styles.pageInfoPrimaryLabel}>
           {t('page')} {localizedPageNumber}
         </span>
       </div>
 
+      <span className={styles.pageInfoDivider} aria-hidden="true">
+        ·
+      </span>
+
       <p className={styles.secondaryInfo}>
-        {t('juz')} {juzNumber} / {t('hizb')} {hizbNumber}
+        <span>
+          {t('juz')} {juzNumber}
+        </span>
+        <span className={styles.pageInfoDot} aria-hidden="true">
+          ·
+        </span>
+        <span>
+          {t('hizb')} {hizbNumber}
+        </span>
       </p>
     </div>
   );

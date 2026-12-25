@@ -1,4 +1,50 @@
+@use 'src/styles/breakpoints';
+
+.settingsButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  border-radius: var(--border-radius-circle);
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--player-ink-secondary);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    color var(--transition-fast), transform var(--transition-fast);
+
+  @include breakpoints.tablet {
+    min-inline-size: 2.5rem;
+    min-block-size: 2.5rem;
+  }
+
+  &:hover {
+    color: var(--player-ink-primary);
+    background-color: var(--player-pill-bg-hover);
+    border-color: var(--reader-pill-border);
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-outline);
+    outline-offset: 2px;
+  }
+
+  @include breakpoints.reducedMotion {
+    transition: none;
+
+    &:active {
+      transform: none;
+    }
+  }
+}
+
 .settingsButtonIcon {
-  color: var(--color-blue-buttons-and-icons);
-  fill: var(--color-blue-buttons-and-icons);
+  color: currentColor;
+  fill: currentColor;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
 }

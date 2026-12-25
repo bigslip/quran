@@ -70,13 +70,8 @@ const useHandleOnboardingEvents = ({
     }
 
     if (group === OnboardingGroup.READING_EXPERIENCE) {
-      if (index === 4) {
-        window.dispatchEvent(new Event(OnboardingEvent.STEP_BEFORE_CHOOSING_RECITER_FROM_LIST));
-        return { automaticallyProceed: false };
-      }
-
       if (index === 3) {
-        window.dispatchEvent(new Event(OnboardingEvent.STEP_BEFORE_RECITER_LIST_ITEM_CLICK));
+        window.dispatchEvent(new Event(OnboardingEvent.STEP_BEFORE_CHOOSING_RECITER_FROM_LIST));
         return { automaticallyProceed: false };
       }
     }
@@ -122,18 +117,13 @@ const useHandleOnboardingEvents = ({
         window.dispatchEvent(new Event(OnboardingEvent.STEP_AFTER_PLAY_AUDIO_CLICK));
         return { automaticallyProceed: false };
       }
-      // if the user clicks next when the step is clicking on the dot icon to open the audio player settings menu
+      // if the user clicks next when the step is clicking on the reciter pill trigger
       if (index === 2) {
         window.dispatchEvent(new Event(OnboardingEvent.STEP_AFTER_AUDIO_PLAYER_TRIGGER));
         return { automaticallyProceed: false };
       }
-      // if the user clicks next when the step is clicking the reciters menu item in the audio player settings menu
-      if (index === 3) {
-        window.dispatchEvent(new Event(OnboardingEvent.STEP_AFTER_RECITER_LIST_ITEM_CLICK));
-        return { automaticallyProceed: false };
-      }
       // if the user clicks next when the step is choosing a reciter from the reciters list
-      if (index === 4) {
+      if (index === 3) {
         window.dispatchEvent(new Event(OnboardingEvent.STEP_AFTER_CHOOSING_RECITER_FROM_LIST));
         return { automaticallyProceed: false };
       }
